@@ -139,6 +139,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a3a6816ec8358f6ec38aa7dcfb695d5e9" id="r_a3a6816ec8358f6ec38aa7dcfb695d5e9"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a6816ec8358f6ec38aa7dcfb695d5e9">get_invM_pairs</a> (<a class="el" href="structFCCAnalyses_1_1VertexingUtils_1_1FCCAnalysesVertex.html">FCCAnalysesVertex</a> vertex, double m1=0.13957039, double m2=0.13957039)</td></tr>
 <tr class="memdesc:a3a6816ec8358f6ec38aa7dcfb695d5e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">returns the invariant mass of a two-track vertex CAUTION: m1 -&gt; mass of first track, m2 -&gt; mass of second track by default both pions  <br /></td></tr>
 <tr class="memitem:a45ec12d4bb45fa30b463b028a5ad956e" id="r_a45ec12d4bb45fa30b463b028a5ad956e"><td class="memItemLeft" align="right" valign="top">ROOT::VecOps::RVec&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45ec12d4bb45fa30b463b028a5ad956e">get_invM_pairs</a> (ROOT::VecOps::RVec&lt; <a class="el" href="structFCCAnalyses_1_1VertexingUtils_1_1FCCAnalysesVertex.html">FCCAnalysesVertex</a> &gt; vertices, double m1=0.13957039, double m2=0.13957039)</td></tr>
+<tr class="memdesc:a45ec12d4bb45fa30b463b028a5ad956e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Vector version of get_invM_pairs; -1 for vertices with more than two tracks.  <br /></td></tr>
 <tr class="memitem:aa9e50a50a2efce6ac9da055caa644a1b" id="r_aa9e50a50a2efce6ac9da055caa644a1b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9e50a50a2efce6ac9da055caa644a1b">get_invM</a> (<a class="el" href="structFCCAnalyses_1_1VertexingUtils_1_1FCCAnalysesVertex.html">FCCAnalysesVertex</a> vertex)</td></tr>
 <tr class="memdesc:aa9e50a50a2efce6ac9da055caa644a1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">returns the invariant mass of a vertex assuming all tracks to be pions  <br /></td></tr>
 <tr class="memitem:a8e15d309f1ad7d84dfc4db099010b9f3" id="r_a8e15d309f1ad7d84dfc4db099010b9f3"><td class="memItemLeft" align="right" valign="top">ROOT::VecOps::RVec&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e15d309f1ad7d84dfc4db099010b9f3">get_invM</a> (ROOT::VecOps::RVec&lt; <a class="el" href="structFCCAnalyses_1_1VertexingUtils_1_1FCCAnalysesVertex.html">FCCAnalysesVertex</a> &gt; vertices)</td></tr>
@@ -784,6 +785,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>returns the invariant mass of a two-track vertex CAUTION: m1 -&gt; mass of first track, m2 -&gt; mass of second track by default both pions </p>
+<p>returns -1 for vertices with more than two tracks </p>
 
 </div>
 </div>
@@ -810,6 +812,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Vector version of get_invM_pairs; -1 for vertices with more than two tracks. </p>
 
 </div>
 </div>
@@ -1404,6 +1408,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Return azimuthal angle (phi) of all reconstructed vertices wrt jets (or V0.vtx). </p>
+<p>nSV_jet must have one entry per jet, summing to the number of vertices; otherwise a warning is printed and an empty vector is returned </p>
 
 </div>
 </div>
@@ -1474,6 +1479,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Return polar angle (theta) of all reconstructed vertices wrt jets (or V0.vtx). </p>
+<p>nSV_jet must have one entry per jet, summing to the number of vertices; otherwise a warning is printed and an empty vector is returned </p>
 
 </div>
 </div>
