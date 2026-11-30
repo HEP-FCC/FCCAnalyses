@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16.9)
 
 
-project(FCCAnalyses VERSION 0.13.1
+project(FCCAnalyses VERSION 0.14.0
                     LANGUAGES CXX
 )
 

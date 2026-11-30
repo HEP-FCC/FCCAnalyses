@@ -23,7 +23,7 @@ def main():
     '''
     Starting point for fccanalysis command
     '''
-    parser = argparse.ArgumentParser(description='FCCAnalyses v0.13.1')
+    parser = argparse.ArgumentParser(description='FCCAnalyses v0.14.0')
 
     # Verbosity arguments
     verbosity_argument_group = parser.add_mutually_exclusive_group()
