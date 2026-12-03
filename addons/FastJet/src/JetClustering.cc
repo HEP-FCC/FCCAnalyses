@@ -1,7 +1,7 @@
 #include "FastJet/JetClustering.h"
 #include "FastJet/ExternalRecombiner.h"
 
-#include "FCCAnalyses/JetClusteringUtils.h"
+#include "FastJet/JetClusteringUtils.h"
 
 #include "fastjet/JetDefinition.hh"
 #include "fastjet/PseudoJet.hh"

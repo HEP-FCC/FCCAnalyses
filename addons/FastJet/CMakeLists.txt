@@ -9,6 +9,7 @@ fccanalyses_addon_build(FastJet
                         EXT_HEADERS ${FASTJET_INCLUDE_DIRS}
                         EXT_LIBS ${FASTJET_LIBRARIES}
                                  ROOT::MathCore
+                                 ROOT::Physics
                                  ROOT::ROOTVecOps
                         INSTALL_COMPONENT fastjet)
 
@@ -28,6 +29,7 @@ install(FILES
    ${CMAKE_CURRENT_LIST_DIR}/ExternalRecombiner.h
    ${CMAKE_CURRENT_LIST_DIR}/ValenciaPlugin.h
    ${CMAKE_CURRENT_LIST_DIR}/JetClustering.h
+   ${CMAKE_CURRENT_LIST_DIR}/JetClusteringUtils.h
    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/FastJet
    )
 

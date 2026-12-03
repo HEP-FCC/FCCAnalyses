@@ -8,7 +8,7 @@
 #include "fastjet/PseudoJet.hh"
 #include "fastjet/Selector.hh"
 // FCCAnalyses
-#include "FCCAnalyses/JetClusteringUtils.h"
+#include "FastJet/JetClusteringUtils.h"
 #include "FCCAnalyses/ReconstructedParticle.h"
 #include "FCCAnalyses/ReconstructedParticle2MC.h"
 #include "FCCAnalyses/ReconstructedParticle2Track.h"
