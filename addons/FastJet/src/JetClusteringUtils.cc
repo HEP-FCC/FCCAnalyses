@@ -162,7 +162,7 @@ get_theta(const ROOT::VecOps::RVec<fastjet::PseudoJet> &in) {
   return result;
 }
 
-sel_pt::sel_pt(float arg_min_pt) : m_min_pt(arg_min_pt){};
+sel_pt::sel_pt(float arg_min_pt) : m_min_pt(arg_min_pt) {};
 ROOT::VecOps::RVec<fastjet::PseudoJet>
 sel_pt::operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> in) {
   ROOT::VecOps::RVec<fastjet::PseudoJet> result;
@@ -328,7 +328,7 @@ resonanceBuilder::operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> legs) {
     return result;
   }
 }
-recoilBuilder::recoilBuilder(float arg_sqrts) : m_sqrts(arg_sqrts){};
+recoilBuilder::recoilBuilder(float arg_sqrts) : m_sqrts(arg_sqrts) {};
 double recoilBuilder::operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> in) {
   double result;
   auto recoil_p4 = TLorentzVector(0, 0, 0, m_sqrts);
