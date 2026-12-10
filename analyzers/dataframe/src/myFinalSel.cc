@@ -9,9 +9,9 @@ namespace FCCAnalyses{
 
 namespace myFinalSel{
 
-int selTauCand(ROOT::VecOps::RVec<float> mass,
-			         ROOT::VecOps::RVec<int> vertex_ind,
-			         ROOT::VecOps::RVec<float> vertex_chi2){
+int selTauCand(const ROOT::VecOps::RVec<float> &mass,
+               const ROOT::VecOps::RVec<int> &vertex_ind,
+               const ROOT::VecOps::RVec<float> &vertex_chi2) {
   float bestchi2=9999999.;
   int indbestchi2=-999;
   for (size_t i = 0; i < mass.size(); ++i){
@@ -26,21 +26,16 @@ int selTauCand(ROOT::VecOps::RVec<float> mass,
   return indbestchi2;
 }
 
-
-int selTauCandTM(ROOT::VecOps::RVec<int> mcvertex,
-			     ROOT::VecOps::RVec<int> truevertex,
-			     int CandInd){
+int selTauCandTM(const ROOT::VecOps::RVec<int> &mcvertex,
+                 const ROOT::VecOps::RVec<int> &truevertex, int CandInd) {
 
   int cand = mcvertex.at(CandInd);
   for (auto &p:truevertex)
     if (p==cand)return 1;
   return 0;
-
 }
 
-
-float get_min(ROOT::VecOps::RVec<float> in,
-			  float val){
+float get_min(const ROOT::VecOps::RVec<float> &in, float val) {
 
   float min=99999999.;
   for (auto &p:in){
@@ -52,8 +47,7 @@ float get_min(ROOT::VecOps::RVec<float> in,
   return min;
 }
 
-float get_max(ROOT::VecOps::RVec<float> in,
-			  float val){
+float get_max(const ROOT::VecOps::RVec<float> &in, float val) {
 
   float max=-9999999.;
   for (auto &p:in){
@@ -65,8 +59,7 @@ float get_max(ROOT::VecOps::RVec<float> in,
   return max;
 }
 
-float get_ave(ROOT::VecOps::RVec<float> in,
-			  float val){
+float get_ave(const ROOT::VecOps::RVec<float> &in, float val) {
 
   float ave=0.;
   float aven=0.;
@@ -83,10 +76,8 @@ float get_ave(ROOT::VecOps::RVec<float> in,
   return -999999.;
 }
 
-
-float get_min(ROOT::VecOps::RVec<float> in,
-			  ROOT::VecOps::RVec<int> ispv,
-			  int index){
+float get_min(const ROOT::VecOps::RVec<float> &in,
+              const ROOT::VecOps::RVec<int> &ispv, int index) {
   float min = 9999999.;
 
   for (size_t i = 0; i < in.size(); ++i){
@@ -97,9 +88,8 @@ float get_min(ROOT::VecOps::RVec<float> in,
   }
   return min;
 }
-float get_max(ROOT::VecOps::RVec<float> in,
-			  ROOT::VecOps::RVec<int> ispv,
-			  int index){
+float get_max(const ROOT::VecOps::RVec<float> &in,
+              const ROOT::VecOps::RVec<int> &ispv, int index) {
   float max = -9999999.;
 
   for (size_t i = 0; i < in.size(); ++i){
@@ -111,10 +101,8 @@ float get_max(ROOT::VecOps::RVec<float> in,
   return max;
 }
 
-
-float get_ave(ROOT::VecOps::RVec<float> in,
-			  ROOT::VecOps::RVec<int> ispv,
-			  int index){
+float get_ave(const ROOT::VecOps::RVec<float> &in,
+              const ROOT::VecOps::RVec<int> &ispv, int index) {
 
   float ave=0.;
   float aven=0.;

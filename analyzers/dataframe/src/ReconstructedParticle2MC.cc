@@ -6,12 +6,11 @@ namespace FCCAnalyses{
 
 namespace ReconstructedParticle2MC{
 
-
 ROOT::VecOps::RVec<float>
-getRP2MC_p(ROOT::VecOps::RVec<int> recind,
-				     ROOT::VecOps::RVec<int> mcind,
-				     ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-				     ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+getRP2MC_p(const ROOT::VecOps::RVec<int> &recind,
+           const ROOT::VecOps::RVec<int> &mcind,
+           const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+           const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   ROOT::VecOps::RVec<float> result;
   result.resize(reco.size(),-1.);
@@ -25,10 +24,10 @@ getRP2MC_p(ROOT::VecOps::RVec<int> recind,
 }
 
 ROOT::VecOps::RVec<TLorentzVector>
-getRP2MC_tlv(ROOT::VecOps::RVec<int> recind,
-				       ROOT::VecOps::RVec<int> mcind,
-				       ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-				       ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+getRP2MC_tlv(const ROOT::VecOps::RVec<int> &recind,
+             const ROOT::VecOps::RVec<int> &mcind,
+             const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+             const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   ROOT::VecOps::RVec<TLorentzVector> result;
   result.resize(reco.size(),TLorentzVector());
@@ -42,10 +41,10 @@ getRP2MC_tlv(ROOT::VecOps::RVec<int> recind,
 }
 
 ROOT::VecOps::RVec<float>
-getRP2MC_px(ROOT::VecOps::RVec<int> recind,
-				      ROOT::VecOps::RVec<int> mcind,
-				      ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-				      ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+getRP2MC_px(const ROOT::VecOps::RVec<int> &recind,
+            const ROOT::VecOps::RVec<int> &mcind,
+            const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+            const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   ROOT::VecOps::RVec<float> result;
   result.resize(reco.size(),-1.);
@@ -56,10 +55,10 @@ getRP2MC_px(ROOT::VecOps::RVec<int> recind,
 }
 
 ROOT::VecOps::RVec<float>
-getRP2MC_py(ROOT::VecOps::RVec<int> recind,
-				      ROOT::VecOps::RVec<int> mcind,
-				      ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-				      ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+getRP2MC_py(const ROOT::VecOps::RVec<int> &recind,
+            const ROOT::VecOps::RVec<int> &mcind,
+            const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+            const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   ROOT::VecOps::RVec<float> result;
   result.resize(reco.size(),-1.);
@@ -70,10 +69,10 @@ getRP2MC_py(ROOT::VecOps::RVec<int> recind,
 }
 
 ROOT::VecOps::RVec<float>
-getRP2MC_pz(ROOT::VecOps::RVec<int> recind,
-				      ROOT::VecOps::RVec<int> mcind,
-				      ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-				      ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+getRP2MC_pz(const ROOT::VecOps::RVec<int> &recind,
+            const ROOT::VecOps::RVec<int> &mcind,
+            const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+            const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   ROOT::VecOps::RVec<float> result;
   result.resize(reco.size(),-1.);
@@ -84,10 +83,10 @@ getRP2MC_pz(ROOT::VecOps::RVec<int> recind,
 }
 
 ROOT::VecOps::RVec<float>
-getRP2MC_pdg(ROOT::VecOps::RVec<int> recind,
-				       ROOT::VecOps::RVec<int> mcind,
-				       ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-				       ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+getRP2MC_pdg(const ROOT::VecOps::RVec<int> &recind,
+             const ROOT::VecOps::RVec<int> &mcind,
+             const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+             const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   ROOT::VecOps::RVec<float> result;
   result.resize(reco.size(),-1.);
@@ -97,11 +96,10 @@ getRP2MC_pdg(ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-ROOT::VecOps::RVec<float>
-getRP2MC_charge(ROOT::VecOps::RVec<int> recind,
-					  ROOT::VecOps::RVec<int> mcind,
-					  ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-					  ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+ROOT::VecOps::RVec<float> getRP2MC_charge(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   ROOT::VecOps::RVec<float> result;
   result.resize(reco.size(),-1.);
@@ -111,11 +109,10 @@ getRP2MC_charge(ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-ROOT::VecOps::RVec<float>
-getRP2MC_mass(ROOT::VecOps::RVec<int> recind,
-					ROOT::VecOps::RVec<int> mcind,
-					ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-					ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+ROOT::VecOps::RVec<float> getRP2MC_mass(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
   ROOT::VecOps::RVec<float> result;
   result.resize(reco.size(),-1.);
   for (unsigned int i=0; i<recind.size();i++) {
@@ -124,10 +121,9 @@ getRP2MC_mass(ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-ROOT::VecOps::RVec<int>
-getRP2MC_index(ROOT::VecOps::RVec<int> recind,
-					 ROOT::VecOps::RVec<int> mcind,
-					 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco) {
+ROOT::VecOps::RVec<int> getRP2MC_index(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco) {
   ROOT::VecOps::RVec<int> result;
   result.resize(reco.size(),-1.);
   for (size_t i=0; i<recind.size();i++) {
@@ -136,11 +132,9 @@ getRP2MC_index(ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-
-ROOT::VecOps::RVec< ROOT::VecOps::RVec<int> >
-getRP2MC_indexVec(ROOT::VecOps::RVec<int> recind,
-					    ROOT::VecOps::RVec<int> mcind,
-					    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco) {
+ROOT::VecOps::RVec<ROOT::VecOps::RVec<int>> getRP2MC_indexVec(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco) {
 
   ROOT::VecOps::RVec<ROOT::VecOps::RVec<int>> result;
   for (size_t i=0; i<reco.size();i++) {
@@ -154,12 +148,11 @@ getRP2MC_indexVec(ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-ROOT::VecOps::RVec<int>
-getRP2MC_index_test(ROOT::VecOps::RVec<int> recind,
-					      ROOT::VecOps::RVec<int> mcind,
-					      ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-					      ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
-					      ROOT::VecOps::RVec<int> parents) {
+ROOT::VecOps::RVec<int> getRP2MC_index_test(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc,
+    const ROOT::VecOps::RVec<int> &parents) {
   std::cout <<"=========NEW EVENT========="<<std::endl;
   ROOT::VecOps::RVec<int> result;
   result.resize(reco.size(),-1.);
@@ -193,14 +186,11 @@ getRP2MC_index_test(ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-
-
-ROOT::VecOps::RVec<int>
-getRP2MC_parentid (ROOT::VecOps::RVec<int> recind,
-					     ROOT::VecOps::RVec<int> mcind,
-					     ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-					     ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
-					     ROOT::VecOps::RVec<int> parents){
+ROOT::VecOps::RVec<int> getRP2MC_parentid(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc,
+    const ROOT::VecOps::RVec<int> &parents) {
   ROOT::VecOps::RVec<int> result;
   result.resize(reco.size(),-1.);
   for (unsigned int i=0; i<recind.size();i++) {
@@ -229,12 +219,10 @@ getRP2MC_parentid (ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-
-ROOT::VecOps::RVec<float>
-getRP2MC_p_func::operator() (ROOT::VecOps::RVec<int> recind,
-						       ROOT::VecOps::RVec<int> mcind,
-						       ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-						       ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+ROOT::VecOps::RVec<float> getRP2MC_p_func::operator()(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
   ROOT::VecOps::RVec<float> result;
   result.resize(reco.size(),-1.);
 
@@ -257,7 +245,6 @@ getRP2MC_p_func::operator() (ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-
 // -------------------------------------------------------------------------------------------------
 
 // -- select RecoParticles associated with MC particles of a given PDG_id
@@ -265,11 +252,10 @@ getRP2MC_p_func::operator() (ROOT::VecOps::RVec<int> recind,
 
 selRP_PDG::selRP_PDG( int arg_pdg,
 		      bool arg_chargedOnly ): m_PDG(arg_pdg), m_chargedOnly(arg_chargedOnly)  {} ;
-std::vector<edm4hep::ReconstructedParticleData>
-selRP_PDG::operator() (ROOT::VecOps::RVec<int> recind,
-						 ROOT::VecOps::RVec<int> mcind,
-						 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-						 ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+std::vector<edm4hep::ReconstructedParticleData> selRP_PDG::operator()(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   std::vector<edm4hep::ReconstructedParticleData> result;
 
@@ -290,11 +276,10 @@ selRP_PDG::operator() (ROOT::VecOps::RVec<int> recind,
 
 selRP_PDG_index::selRP_PDG_index( int arg_pdg,
 			    bool arg_chargedOnly ): m_PDG(arg_pdg), m_chargedOnly(arg_chargedOnly)  {} ;
-ROOT::VecOps::RVec<int>
-selRP_PDG_index::operator() (ROOT::VecOps::RVec<int> recind,
-						 ROOT::VecOps::RVec<int> mcind,
-						 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-						 ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+ROOT::VecOps::RVec<int> selRP_PDG_index::operator()(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   ROOT::VecOps::RVec<int> result;
 
@@ -318,11 +303,10 @@ selRP_PDG_index::operator() (ROOT::VecOps::RVec<int> recind,
 // -- select RecoParticles associated with a charged hadron :
 // -- take all charged RecoParticles that are not associated with  a MC lepton
 
-std::vector<edm4hep::ReconstructedParticleData>
-selRP_ChargedHadrons (ROOT::VecOps::RVec<int> recind,
-						ROOT::VecOps::RVec<int> mcind,
-						ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-						ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+std::vector<edm4hep::ReconstructedParticleData> selRP_ChargedHadrons(
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   std::vector<edm4hep::ReconstructedParticleData> result;
 
@@ -344,12 +328,11 @@ selRP_ChargedHadrons (ROOT::VecOps::RVec<int> recind,
 
 // -- select RecoParticles associated with a list of MC particles (passed by their index in the Particle block)
 
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
-selRP_matched_to_list( ROOT::VecOps::RVec<int>  mcParticles_indices,
-						 ROOT::VecOps::RVec<int> recind,
-						 ROOT::VecOps::RVec<int> mcind,
-						 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
-						 ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) {
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> selRP_matched_to_list(
+    const ROOT::VecOps::RVec<int> &mcParticles_indices,
+    const ROOT::VecOps::RVec<int> &recind, const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc) {
 
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  results;
 
@@ -382,18 +365,14 @@ selRP_matched_to_list( ROOT::VecOps::RVec<int>  mcParticles_indices,
   } // loop over the indices in the list
 
   return results;
-
 }
-
-
-
 
 // -------------------------------------------------------------------------------------------------
 
-int getTrack2MC_index (int track_index,
-						 					ROOT::VecOps::RVec<int> recind,
-						 ROOT::VecOps::RVec<int> mcind,
-						 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco) {
+int getTrack2MC_index(
+    int track_index, const ROOT::VecOps::RVec<int> &recind,
+    const ROOT::VecOps::RVec<int> &mcind,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &reco) {
   int mc_index = -1;
 
   for (std::size_t i = 0; i < recind.size(); i++) {

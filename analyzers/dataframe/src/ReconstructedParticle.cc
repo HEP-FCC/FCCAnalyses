@@ -20,7 +20,7 @@ namespace FCCAnalyses ::ReconstructedParticle {
 sel_type::sel_type(const int type) : m_type(type) {}
 
 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_type::operator()(
-    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -46,7 +46,7 @@ sel_absType::sel_absType(const int type) : m_type(type) {
 }
 
 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_absType::operator()(
-    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -66,7 +66,8 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_absType::operator()(
  *  sel_pt
  */
 sel_pt::sel_pt(float arg_min_pt) : m_min_pt(arg_min_pt) {};
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  sel_pt::operator() (ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_pt::operator()(
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -82,7 +83,8 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  sel_pt::operator() (ROOT
  *  sel_eta
  */
 sel_eta::sel_eta(float arg_min_eta) : m_min_eta(arg_min_eta) {};
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  sel_eta::operator() (ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_eta::operator()(
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -96,9 +98,9 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  sel_eta::operator() (ROO
   return result;
 }
 
-
 sel_p::sel_p(float arg_min_p, float arg_max_p) : m_min_p(arg_min_p), m_max_p(arg_max_p)  {};
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  sel_p::operator() (ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_p::operator()(
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -115,7 +117,8 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  sel_p::operator() (ROOT:
 
 sel_charge::sel_charge(int arg_charge, bool arg_abs){m_charge = arg_charge; m_abs = arg_abs;};
 
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  sel_charge::operator() (ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_charge::operator()(
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -128,7 +131,9 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  sel_charge::operator() (
 }
 
 resonanceBuilder::resonanceBuilder(float arg_resonance_mass) {m_resonance_mass = arg_resonance_mass;}
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> resonanceBuilder::operator()(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> legs) {
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
+resonanceBuilder::operator()(
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &legs) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   int n = legs.size();
   if (n >1) {
@@ -171,7 +176,7 @@ recoilBuilder::recoilBuilder(float arg_sqrts) : m_sqrts(arg_sqrts) {};
 
 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
 recoilBuilder::operator()(
-    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> inParticles) {
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &inParticles) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   auto recoil_p4 = TLorentzVector(0, 0, 0, m_sqrts);
 
@@ -192,7 +197,9 @@ recoilBuilder::operator()(
 };
 
 sel_axis::sel_axis(bool arg_pos): m_pos(arg_pos) {};
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_axis::operator()(ROOT::VecOps::RVec<float> angle, ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in){
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_axis::operator()(
+    const ROOT::VecOps::RVec<float> &angle,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   for (size_t i = 0; i < angle.size(); ++i) {
     if (m_pos==1 && angle.at(i)>0.) result.push_back(in.at(i));
@@ -201,9 +208,10 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_axis::operator()(ROOT
   return result;
 }
 
-
 sel_tag::sel_tag(bool arg_pass): m_pass(arg_pass) {};
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_tag::operator()(ROOT::VecOps::RVec<bool> tags, ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in){
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_tag::operator()(
+    const ROOT::VecOps::RVec<bool> &tags,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
   for (size_t i = 0; i < in.size(); ++i) {
     if (m_pass) {
@@ -216,58 +224,64 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_tag::operator()(ROOT:
   return result;
 }
 
-
-
 // Angular separation between the particles of a collection:
 //   arg_delta = 0 / 1 / 2 :   return delta_max, delta_min, delta_average
 
 angular_separationBuilder::angular_separationBuilder( int  arg_delta) : m_delta(arg_delta) {};
-float angular_separationBuilder::operator() ( ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+float angular_separationBuilder::operator()(
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
 
- float result = -9999;
+  float result = -9999;
 
- float dmax = -999;
- float dmin = 999;
- float sum = 0;
- float npairs = 0;
- for (std::size_t i = 0; i < in.size(); i++) {
-   if (in.at(i).energy < 0)
-     continue; // "dummy" particle - cf selRP_matched_to_list
-   TVector3 p1(in.at(i).momentum.x, in.at(i).momentum.y, in.at(i).momentum.z);
-   for (std::size_t j = i + 1; j < in.size(); j++) {
-     if (in.at(j).energy < 0)
-       continue; // "dummy" particle
-     TVector3 p2(in.at(j).momentum.x, in.at(j).momentum.y, in.at(j).momentum.z);
-     float delta_ij = fabs(p1.Angle(p2));
-     if (delta_ij > dmax)
-       dmax = delta_ij;
-     if (delta_ij < dmin)
-       dmin = delta_ij;
-     sum = sum + delta_ij;
-     npairs++;
-   }
- }
- float delta_max = dmax;
- float delta_min = dmin;
- float delta_ave = sum / npairs;
+  float dmax = -999;
+  float dmin = 999;
+  float sum = 0;
+  float npairs = 0;
+  for (std::size_t i = 0; i < in.size(); i++) {
+    if (in.at(i).energy < 0)
+      continue; // "dummy" particle - cf selRP_matched_to_list
+    TVector3 p1(in.at(i).momentum.x, in.at(i).momentum.y, in.at(i).momentum.z);
+    for (std::size_t j = i + 1; j < in.size(); j++) {
+      if (in.at(j).energy < 0)
+        continue; // "dummy" particle
+      TVector3 p2(in.at(j).momentum.x, in.at(j).momentum.y,
+                  in.at(j).momentum.z);
+      float delta_ij = fabs(p1.Angle(p2));
+      if (delta_ij > dmax)
+        dmax = delta_ij;
+      if (delta_ij < dmin)
+        dmin = delta_ij;
+      sum = sum + delta_ij;
+      npairs++;
+    }
+  }
+  float delta_max = dmax;
+  float delta_min = dmin;
+  float delta_ave = sum / npairs;
 
- if (m_delta == 0 ) result = delta_max;
- if (m_delta == 1 ) result = delta_min;
- if (m_delta == 2 ) result = delta_ave;
+  if (m_delta == 0)
+    result = delta_max;
+  if (m_delta == 1)
+    result = delta_min;
+  if (m_delta == 2)
+    result = delta_ave;
 
- return result;
+  return result;
 }
 
-
-ROOT::VecOps::RVec<float> get_pt(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in){
- ROOT::VecOps::RVec<float> result;
- for (size_t i = 0; i < in.size(); ++i) {
-   result.push_back(sqrt(in[i].momentum.x * in[i].momentum.x + in[i].momentum.y * in[i].momentum.y));
- }
- return result;
+ROOT::VecOps::RVec<float>
+get_pt(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
+  ROOT::VecOps::RVec<float> result;
+  for (size_t i = 0; i < in.size(); ++i) {
+    result.push_back(sqrt(in[i].momentum.x * in[i].momentum.x +
+                          in[i].momentum.y * in[i].momentum.y));
+  }
+  return result;
 }
 
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> merge(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> x, ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> y) {
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
+merge(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &x,
+      const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &y) {
   //to be keept as ROOT::VecOps::RVec
   std::vector<edm4hep::ReconstructedParticleData> result;
   result.reserve(x.size() + y.size());
@@ -277,8 +291,8 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> merge(ROOT::VecOps::RVec<
 }
 
 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
-remove(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> x,
-       ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> y) {
+remove(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &x,
+       const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &y) {
   //to be kept as ROOT::VecOps::RVec
   std::vector<edm4hep::ReconstructedParticleData> result;
   result.reserve( x.size() );
@@ -306,8 +320,8 @@ remove(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> x,
 }
 
 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
-get(ROOT::VecOps::RVec<int> indexes,
-    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> inParticles) {
+get(const ROOT::VecOps::RVec<int> &indexes,
+    const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &inParticles) {
   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
 
   for (const auto &index : indexes) {
@@ -318,18 +332,19 @@ get(ROOT::VecOps::RVec<int> indexes,
   return result;
 }
 
-TLorentzVector get_P4vis(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-    TLorentzVector P4sum;
-    for (auto & p: in) {
-      TLorentzVector tlv;
-      tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-      P4sum += tlv;
-    }
-    return P4sum;
+TLorentzVector
+get_P4vis(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
+  TLorentzVector P4sum;
+  for (auto &p : in) {
+    TLorentzVector tlv;
+    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
+    P4sum += tlv;
   }
+  return P4sum;
+}
 
-
-ROOT::VecOps::RVec<float> get_mass(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_mass(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.mass);
@@ -337,7 +352,8 @@ ROOT::VecOps::RVec<float> get_mass(ROOT::VecOps::RVec<edm4hep::ReconstructedPart
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_eta(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_eta(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -347,7 +363,8 @@ ROOT::VecOps::RVec<float> get_eta(ROOT::VecOps::RVec<edm4hep::ReconstructedParti
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_phi(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_phi(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -357,7 +374,8 @@ ROOT::VecOps::RVec<float> get_phi(ROOT::VecOps::RVec<edm4hep::ReconstructedParti
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_e(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_e(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.energy);
@@ -365,7 +383,8 @@ ROOT::VecOps::RVec<float> get_e(ROOT::VecOps::RVec<edm4hep::ReconstructedParticl
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_p(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_p(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -375,7 +394,8 @@ ROOT::VecOps::RVec<float> get_p(ROOT::VecOps::RVec<edm4hep::ReconstructedParticl
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_px(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_px(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.momentum.x);
@@ -383,8 +403,8 @@ ROOT::VecOps::RVec<float> get_px(ROOT::VecOps::RVec<edm4hep::ReconstructedPartic
   return result;
 }
 
-
-ROOT::VecOps::RVec<float> get_py(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_py(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.momentum.y);
@@ -392,7 +412,8 @@ ROOT::VecOps::RVec<float> get_py(ROOT::VecOps::RVec<edm4hep::ReconstructedPartic
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_pz(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_pz(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.momentum.z);
@@ -400,7 +421,8 @@ ROOT::VecOps::RVec<float> get_pz(ROOT::VecOps::RVec<edm4hep::ReconstructedPartic
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_charge(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_charge(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.charge);
@@ -408,7 +430,8 @@ ROOT::VecOps::RVec<float> get_charge(ROOT::VecOps::RVec<edm4hep::ReconstructedPa
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_y(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_y(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -418,7 +441,8 @@ ROOT::VecOps::RVec<float> get_y(ROOT::VecOps::RVec<edm4hep::ReconstructedParticl
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_theta(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_theta(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -428,7 +452,8 @@ ROOT::VecOps::RVec<float> get_theta(ROOT::VecOps::RVec<edm4hep::ReconstructedPar
   return result;
 }
 
-ROOT::VecOps::RVec<TLorentzVector> get_tlv(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
+ROOT::VecOps::RVec<TLorentzVector>
+get_tlv(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<TLorentzVector> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -438,7 +463,9 @@ ROOT::VecOps::RVec<TLorentzVector> get_tlv(ROOT::VecOps::RVec<edm4hep::Reconstru
   return result;
 }
 
-TLorentzVector get_tlv(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in, int index) {
+TLorentzVector
+get_tlv(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in,
+        int index) {
   TLorentzVector result;
   auto & p = in[index];
   result.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
@@ -452,7 +479,7 @@ TLorentzVector get_tlv(edm4hep::ReconstructedParticleData in) {
 }
 
 ROOT::VecOps::RVec<int>
-get_type(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in){
+get_type(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &in) {
   ROOT::VecOps::RVec<int> result;
   for (auto & p: in) {
 #if edm4hep_VERSION > EDM4HEP_VERSION(0, 10, 5)
@@ -464,16 +491,15 @@ get_type(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in){
   return result;
 }
 
-
-int get_n(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> x) {
+int get_n(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> &x) {
   int result =  x.size();
   return result;
 }
 
 ROOT::VecOps::RVec<bool>
-getJet_btag(ROOT::VecOps::RVec<int> index,
-            ROOT::VecOps::RVec<edm4hep::ParticleIDData> pid,
-            ROOT::VecOps::RVec<float> values) {
+getJet_btag(const ROOT::VecOps::RVec<int> &index,
+            const ROOT::VecOps::RVec<edm4hep::ParticleIDData> &pid,
+            const ROOT::VecOps::RVec<float> &values) {
   ROOT::VecOps::RVec<bool> result;
   result.resize(index.size());
 
@@ -484,7 +510,7 @@ getJet_btag(ROOT::VecOps::RVec<int> index,
   return result;
 }
 
-int getJet_ntags(ROOT::VecOps::RVec<bool> inBJetMask) {
+int getJet_ntags(const ROOT::VecOps::RVec<bool> &inBJetMask) {
   return std::count_if(inBJetMask.begin(), inBJetMask.end(),
                        [](bool bJet) { return bJet; });
 }

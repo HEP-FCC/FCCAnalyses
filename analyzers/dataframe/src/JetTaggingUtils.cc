@@ -5,8 +5,8 @@ namespace FCCAnalyses {
 namespace JetTaggingUtils {
 
 ROOT::VecOps::RVec<int>
-get_flavour(ROOT::VecOps::RVec<fastjet::PseudoJet> in,
-            ROOT::VecOps::RVec<edm4hep::MCParticleData> MCin) {
+get_flavour(const ROOT::VecOps::RVec<fastjet::PseudoJet> &in,
+            const ROOT::VecOps::RVec<edm4hep::MCParticleData> &MCin) {
   ROOT::VecOps::RVec<int> result(in.size(), 0);
 
   for (size_t i = 0; i < MCin.size(); ++i) {
@@ -58,9 +58,9 @@ get_flavour(ROOT::VecOps::RVec<fastjet::PseudoJet> in,
   return result;
 }
 
-ROOT::VecOps::RVec<int> get_btag(ROOT::VecOps::RVec<int> in, float efficiency,
-                                 float mistag_c, float mistag_l,
-                                 float mistag_g) {
+ROOT::VecOps::RVec<int> get_btag(const ROOT::VecOps::RVec<int> &in,
+                                 float efficiency, float mistag_c,
+                                 float mistag_l, float mistag_g) {
 
   ROOT::VecOps::RVec<int> result(in.size(), 0);
 
@@ -77,9 +77,9 @@ ROOT::VecOps::RVec<int> get_btag(ROOT::VecOps::RVec<int> in, float efficiency,
   return result;
 }
 
-ROOT::VecOps::RVec<int> get_ctag(ROOT::VecOps::RVec<int> in, float efficiency,
-                                 float mistag_b, float mistag_l,
-                                 float mistag_g) {
+ROOT::VecOps::RVec<int> get_ctag(const ROOT::VecOps::RVec<int> &in,
+                                 float efficiency, float mistag_b,
+                                 float mistag_l, float mistag_g) {
 
   ROOT::VecOps::RVec<int> result(in.size(), 0);
 
@@ -96,9 +96,9 @@ ROOT::VecOps::RVec<int> get_ctag(ROOT::VecOps::RVec<int> in, float efficiency,
   return result;
 }
 
-ROOT::VecOps::RVec<int> get_ltag(ROOT::VecOps::RVec<int> in, float efficiency,
-                                 float mistag_b, float mistag_c,
-                                 float mistag_g) {
+ROOT::VecOps::RVec<int> get_ltag(const ROOT::VecOps::RVec<int> &in,
+                                 float efficiency, float mistag_b,
+                                 float mistag_c, float mistag_g) {
 
   ROOT::VecOps::RVec<int> result(in.size(), 0);
 
@@ -115,9 +115,9 @@ ROOT::VecOps::RVec<int> get_ltag(ROOT::VecOps::RVec<int> in, float efficiency,
   return result;
 }
 
-ROOT::VecOps::RVec<int> get_gtag(ROOT::VecOps::RVec<int> in, float efficiency,
-                                 float mistag_b, float mistag_c,
-                                 float mistag_l) {
+ROOT::VecOps::RVec<int> get_gtag(const ROOT::VecOps::RVec<int> &in,
+                                 float efficiency, float mistag_b,
+                                 float mistag_c, float mistag_l) {
 
   ROOT::VecOps::RVec<int> result(in.size(), 0);
 
@@ -136,8 +136,8 @@ ROOT::VecOps::RVec<int> get_gtag(ROOT::VecOps::RVec<int> in, float efficiency,
 
 sel_tag::sel_tag(bool arg_pass) : m_pass(arg_pass){};
 ROOT::VecOps::RVec<fastjet::PseudoJet>
-sel_tag::operator()(ROOT::VecOps::RVec<bool> tags,
-                    ROOT::VecOps::RVec<fastjet::PseudoJet> in) {
+sel_tag::operator()(const ROOT::VecOps::RVec<bool> &tags,
+                    const ROOT::VecOps::RVec<fastjet::PseudoJet> &in) {
   ROOT::VecOps::RVec<fastjet::PseudoJet> result;
   for (size_t i = 0; i < in.size(); ++i) {
     if (m_pass) {

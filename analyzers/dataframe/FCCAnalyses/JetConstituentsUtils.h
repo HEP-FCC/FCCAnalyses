@@ -254,8 +254,9 @@ namespace FCCAnalyses {
     rv::RVec<FCCAnalysesJetConstituentsData> get_isNeutralHad(const rv::RVec<FCCAnalysesJetConstituents>& jcs);
 
     //countings
-    int count_jets(rv::RVec<FCCAnalysesJetConstituents> jets);
-    rv::RVec<int> count_consts(rv::RVec<FCCAnalysesJetConstituents> jets);
+    int count_jets(const rv::RVec<FCCAnalysesJetConstituents> &jets);
+    rv::RVec<int>
+    count_consts(const rv::RVec<FCCAnalysesJetConstituents> &jets);
     rv::RVec<int> count_type(const rv::RVec<FCCAnalysesJetConstituentsData>& isType);
 
 
@@ -288,7 +289,8 @@ namespace FCCAnalyses {
     /**
      * @brief all_invariant_masses takes an RVec of TLorentzVectors of jets and computes the invariant masses of all jet pairs, and returns an RVec with all invariant masses.
     */
-    rv::RVec<double> all_invariant_masses(rv::RVec<TLorentzVector> AllJets);
+    rv::RVec<double>
+    all_invariant_masses(const rv::RVec<TLorentzVector> &AllJets);
     rv::RVec<double> compute_residue_energy(const rv::RVec<TLorentzVector>& tlv_jet,
 					    const rv::RVec<TLorentzVector>& sum_tlv_jcs);
     rv::RVec<double> compute_residue_pt(const rv::RVec<TLorentzVector>& tlv_jet,

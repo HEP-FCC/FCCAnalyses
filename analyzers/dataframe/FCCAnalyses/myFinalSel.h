@@ -11,31 +11,23 @@ namespace FCCAnalyses{
 
 namespace myFinalSel{
 
-  int selTauCand( ROOT::VecOps::RVec<float> mass,
-		  ROOT::VecOps::RVec<int> vertex_ind,
-		  ROOT::VecOps::RVec<float> vertex_chi2);
+int selTauCand(const ROOT::VecOps::RVec<float> &mass,
+               const ROOT::VecOps::RVec<int> &vertex_ind,
+               const ROOT::VecOps::RVec<float> &vertex_chi2);
 
-  int selTauCandTM(ROOT::VecOps::RVec<int> mcvertex,
-		   ROOT::VecOps::RVec<int> truevertex,
-		   int CandInd);
+int selTauCandTM(const ROOT::VecOps::RVec<int> &mcvertex,
+                 const ROOT::VecOps::RVec<int> &truevertex, int CandInd);
 
-  float get_min(ROOT::VecOps::RVec<float> in,
-		float val);
-  float get_max(ROOT::VecOps::RVec<float> in,
-		float val);
-  float get_ave(ROOT::VecOps::RVec<float> in,
-		float val);
+float get_min(const ROOT::VecOps::RVec<float> &in, float val);
+float get_max(const ROOT::VecOps::RVec<float> &in, float val);
+float get_ave(const ROOT::VecOps::RVec<float> &in, float val);
 
-
-  float get_min(ROOT::VecOps::RVec<float> in,
-		ROOT::VecOps::RVec<int> ispv,
-		int index);
-  float get_max(ROOT::VecOps::RVec<float> in,
-		ROOT::VecOps::RVec<int> ispv,
-		int index);
-  float get_ave(ROOT::VecOps::RVec<float> in,
-		ROOT::VecOps::RVec<int> ispv,
-		int index);
+float get_min(const ROOT::VecOps::RVec<float> &in,
+              const ROOT::VecOps::RVec<int> &ispv, int index);
+float get_max(const ROOT::VecOps::RVec<float> &in,
+              const ROOT::VecOps::RVec<int> &ispv, int index);
+float get_ave(const ROOT::VecOps::RVec<float> &in,
+              const ROOT::VecOps::RVec<int> &ispv, int index);
 
 }//end NS myFinalSel
 
