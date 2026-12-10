@@ -245,7 +245,6 @@ tracks_dNdx(const ROOT::VecOps::RVec<edm4hep::TrackState> &someTrackStates,
 
 } // namespace FCCAnalyses::Tracks
 
-
 namespace FCCAnalyses::Tracks {
 void TrackDqdxHandler::addColl(
     const ROOT::VecOps::RVec<edm4hep::RecDqdxData> &dQdxColl,
@@ -289,4 +288,29 @@ createTrackDqdxHandler(const ROOT::VecOps::RVec<edm4hep::RecDqdxData> &dQdxColl,
 
   return trackDqdxHandler;
 }
+} // namespace FCCAnalyses::Tracks
+
+namespace FCCAnalyses::Tracks {
+
+float get_d0(TVector3 x, TVector3 p){
+  float D = x[1]*p[0]/sqrt(p[0]*p[0]+p[1]*p[1])-x[0]*p[1]/sqrt(p[0]*p[0]+p[1]*p[1]);
+  return D;
+}
+
+float get_z0(TVector3 x, TVector3 p){
+  float Z = x[2] - p[2]/sqrt(p[0]*p[0]+p[1]*p[1])*sqrt(x[0]*x[0] + x[1]*x[1] - pow(get_d0(x,p),2));
+  return Z;
+}
+
+ROOT::VecOps::RVec<float> get_trackd0(ROOT::VecOps::RVec<edm4hep::TrackState> in){
+  ROOT::VecOps::RVec<float> result;
+  for (auto & p: in) result.push_back(p.D0);
+  return result;
+}
+ROOT::VecOps::RVec<float> get_trackz0(ROOT::VecOps::RVec<edm4hep::TrackState> in){
+  ROOT::VecOps::RVec<float> result;
+  for (auto & p: in) result.push_back(p.Z0);
+  return result;
+}
+
 } // namespace FCCAnalyses::Tracks

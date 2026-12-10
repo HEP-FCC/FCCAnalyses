@@ -84,11 +84,11 @@ class RDFanalysis():
         df2 = (
             df
                 #a candidate is found with a mass
-               .Define("CUT_CandInd",     "myFinalSel::selTauCand(Tau23PiCandidates_mass, Tau23PiCandidates_vertex, Vertex_chi2 )")
+               .Define("CUT_CandInd",     "HeavyFlavour::selTauCand(Tau23PiCandidates_mass, Tau23PiCandidates_vertex, Vertex_chi2 )")
                .Filter("CUT_CandInd>-1")
 
-               .Define("CUT_CandTruth",   "myFinalSel::selTauCandTM(Tau23PiCandidates_mcvertex, TrueTau23PiBc_vertex, CUT_CandInd)")
-               .Define("CUT_CandTruth2",   "myFinalSel::selTauCandTM(Tau23PiCandidates_mcvertex, TrueTau23PiBu_vertex, CUT_CandInd)")
+               .Define("CUT_CandTruth",   "HeavyFlavour::selTauCandTM(Tau23PiCandidates_mcvertex, TrueTau23PiBc_vertex, CUT_CandInd)")
+               .Define("CUT_CandTruth2",   "HeavyFlavour::selTauCandTM(Tau23PiCandidates_mcvertex, TrueTau23PiBu_vertex, CUT_CandInd)")
 
                .Define("CUT_CandRho",      "if ((Tau23PiCandidates_rho1mass.at(CUT_CandInd)<1. && Tau23PiCandidates_rho2mass.at(CUT_CandInd)>0.6 && Tau23PiCandidates_rho2mass.at(CUT_CandInd)<1.0)|| (Tau23PiCandidates_rho2mass.at(CUT_CandInd)<1. && Tau23PiCandidates_rho1mass.at(CUT_CandInd)>0.6 && Tau23PiCandidates_rho1mass.at(CUT_CandInd)<1.)) return 1; else return 0;")
                .Filter("CUT_CandRho>0")
@@ -130,17 +130,17 @@ class RDFanalysis():
                .Define("EVT_CandPion3Z0",         "Tau23PiCandidates_pion3z0.at(CUT_CandInd)")
 
                .Define("EVT_Nominal_B_E", "float(91.1876 - EVT_ThrustEmin_E - EVT_ThrustEmax_E + sqrt(EVT_CandP*EVT_CandP + EVT_CandMass*EVT_CandMass))")
-               .Define("EVT_DVd0_min", "myFinalSel::get_min(DV_d0, EVT_CandD0)")
-               .Define("EVT_DVd0_max", "myFinalSel::get_max(DV_d0, EVT_CandD0)")
-               .Define("EVT_DVd0_ave", "myFinalSel::get_ave(DV_d0, EVT_CandD0)")
+               .Define("EVT_DVd0_min", "Utils::get_min(DV_d0, EVT_CandD0)")
+               .Define("EVT_DVd0_max", "Utils::get_max(DV_d0, EVT_CandD0)")
+               .Define("EVT_DVd0_ave", "Utils::get_ave(DV_d0, EVT_CandD0)")
 
-               .Define("EVT_DVz0_min", "myFinalSel::get_min(DV_z0, EVT_CandZ0)")
-               .Define("EVT_DVz0_max", "myFinalSel::get_max(DV_z0, EVT_CandZ0)")
-               .Define("EVT_DVz0_ave", "myFinalSel::get_ave(DV_z0, EVT_CandZ0)")
+               .Define("EVT_DVz0_min", "Utils::get_min(DV_z0, EVT_CandZ0)")
+               .Define("EVT_DVz0_max", "Utils::get_max(DV_z0, EVT_CandZ0)")
+               .Define("EVT_DVz0_ave", "Utils::get_ave(DV_z0, EVT_CandZ0)")
 
-               .Define("EVT_DVmass_min", "myFinalSel::get_min(Vertex_mass, Vertex_isPV, LOCAL_CandVtxInd)")
-               .Define("EVT_DVmass_max", "myFinalSel::get_max(Vertex_mass, Vertex_isPV, LOCAL_CandVtxInd)")
-               .Define("EVT_DVmass_ave", "myFinalSel::get_ave(Vertex_mass, Vertex_isPV, LOCAL_CandVtxInd)")
+               .Define("EVT_DVmass_min", "Utils::get_min(Vertex_mass, Vertex_isPV, LOCAL_CandVtxInd)")
+               .Define("EVT_DVmass_max", "Utils::get_max(Vertex_mass, Vertex_isPV, LOCAL_CandVtxInd)")
+               .Define("EVT_DVmass_ave", "Utils::get_ave(Vertex_mass, Vertex_isPV, LOCAL_CandVtxInd)")
                .Define("EVT_PVmass", "Vertex_mass.at(0)")
 
                .Define("MVAVec", ROOT.computeModel, ("EVT_CandMass",        "EVT_CandRho1Mass", "EVT_CandRho2Mass",

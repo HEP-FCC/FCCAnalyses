@@ -1,11 +1,11 @@
 #include "FCCAnalyses/Core/ReconstructedParticle2MC.h"
+#include "edm4hep/EDM4hepVersion.h"
 #include <cstddef>
 #include <iostream>
 
 namespace FCCAnalyses{
 
 namespace Core::ReconstructedParticle2MC{
-
 
 ROOT::VecOps::RVec<float>
 getRP2MC_p(ROOT::VecOps::RVec<int> recind,
@@ -136,7 +136,6 @@ getRP2MC_index(ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-
 ROOT::VecOps::RVec< ROOT::VecOps::RVec<int> >
 getRP2MC_indexVec(ROOT::VecOps::RVec<int> recind,
 					    ROOT::VecOps::RVec<int> mcind,
@@ -193,8 +192,6 @@ getRP2MC_index_test(ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-
-
 ROOT::VecOps::RVec<int>
 getRP2MC_parentid (ROOT::VecOps::RVec<int> recind,
 					     ROOT::VecOps::RVec<int> mcind,
@@ -229,7 +226,6 @@ getRP2MC_parentid (ROOT::VecOps::RVec<int> recind,
   return result;
 }
 
-
 ROOT::VecOps::RVec<float>
 getRP2MC_p_func::operator() (ROOT::VecOps::RVec<int> recind,
 						       ROOT::VecOps::RVec<int> mcind,
@@ -256,7 +252,6 @@ getRP2MC_p_func::operator() (ROOT::VecOps::RVec<int> recind,
   }
   return result;
 }
-
 
 // -------------------------------------------------------------------------------------------------
 
@@ -378,15 +373,11 @@ selRP_matched_to_list( ROOT::VecOps::RVec<int>  mcParticles_indices,
     // one preserves the mapping with the input list
     if ( ! found) results.push_back( dummy );
 
-
   } // loop over the indices in the list
 
   return results;
 
 }
-
-
-
 
 // -------------------------------------------------------------------------------------------------
 
@@ -412,3 +403,84 @@ int getTrack2MC_index (int track_index,
 }//end NS Core::ReconstructedParticle2MC
 
 }//end NS FCCAnalyses
+
+namespace FCCAnalyses::Core::ReconstructedParticle2MC {
+
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
+PID(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+	     ROOT::VecOps::RVec<int> recind,
+	     ROOT::VecOps::RVec<int> mcind,
+	     ROOT::VecOps::RVec<edm4hep::MCParticleData> mc){
+
+  for (size_t i = 0; i < recind.size(); ++i) {
+
+    //id a pion
+    if (fabs(mc.at(mcind.at(i)).PDG)==211){
+#if edm4hep_VERSION > EDM4HEP_VERSION(0, 10, 5)
+      recop.at(recind.at(i)).PDG = 211;
+#else
+      recop.at(recind.at(i)).type = 211;
+#endif
+      recop.at(recind.at(i)).mass = 0.13957039;
+      recop.at(recind.at(i)).energy = sqrt(pow(recop.at(recind.at(i)).momentum.x,2) +
+					   pow(recop.at(recind.at(i)).momentum.y,2) +
+					   pow(recop.at(recind.at(i)).momentum.z,2) +
+					   pow(recop.at(recind.at(i)).mass,2));
+    }
+    //id a kaon
+    else if (fabs(mc.at(mcind.at(i)).PDG)==321){
+#if edm4hep_VERSION > EDM4HEP_VERSION(0, 10, 5)
+      recop.at(recind.at(i)).PDG = 321;
+#else
+      recop.at(recind.at(i)).type = 321;
+#endif
+      recop.at(recind.at(i)).mass = 0.493677;
+      recop.at(recind.at(i)).energy = sqrt(pow(recop.at(recind.at(i)).momentum.x,2) +
+					   pow(recop.at(recind.at(i)).momentum.y,2) +
+					   pow(recop.at(recind.at(i)).momentum.z,2) +
+					   pow(recop.at(recind.at(i)).mass,2));
+    }
+    //id a proton
+    else if (fabs(mc.at(mcind.at(i)).PDG)==2212){
+#if edm4hep_VERSION > EDM4HEP_VERSION(0, 10, 5)
+      recop.at(recind.at(i)).PDG = 2212;
+#else
+      recop.at(recind.at(i)).type = 2212;
+#endif
+      recop.at(recind.at(i)).mass = 0.938272081;
+      recop.at(recind.at(i)).energy = sqrt(pow(recop.at(recind.at(i)).momentum.x,2) +
+					   pow(recop.at(recind.at(i)).momentum.y,2) +
+					   pow(recop.at(recind.at(i)).momentum.z,2) +
+					   pow(recop.at(recind.at(i)).mass,2));
+    }
+    //id an electron
+    else if (fabs(mc.at(mcind.at(i)).PDG)==11){
+#if edm4hep_VERSION > EDM4HEP_VERSION(0, 10, 5)
+      recop.at(recind.at(i)).PDG = 11;
+#else
+      recop.at(recind.at(i)).type = 11;
+#endif
+      recop.at(recind.at(i)).mass = 0.0005109989461;
+      recop.at(recind.at(i)).energy = sqrt(pow(recop.at(recind.at(i)).momentum.x,2) +
+					   pow(recop.at(recind.at(i)).momentum.y,2) +
+					   pow(recop.at(recind.at(i)).momentum.z,2) +
+					   pow(recop.at(recind.at(i)).mass,2));
+    }
+    //id an muon
+    else if (fabs(mc.at(mcind.at(i)).PDG)==13){
+#if edm4hep_VERSION > EDM4HEP_VERSION(0, 10, 5)
+      recop.at(recind.at(i)).PDG = 13;
+#else
+      recop.at(recind.at(i)).type = 13;
+#endif
+      recop.at(recind.at(i)).mass = 0.1056583745;
+      recop.at(recind.at(i)).energy = sqrt(pow(recop.at(recind.at(i)).momentum.x,2) +
+					   pow(recop.at(recind.at(i)).momentum.y,2) +
+					   pow(recop.at(recind.at(i)).momentum.z,2) +
+					   pow(recop.at(recind.at(i)).mass,2));
+    }
+  }
+  return recop;
+}
+
+} // namespace FCCAnalyses::Core::ReconstructedParticle2MC

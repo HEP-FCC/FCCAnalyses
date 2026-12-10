@@ -19,7 +19,6 @@
 
 #include "fastjet/JetDefinition.hh"
 
-
 namespace FCCAnalyses{
 
 /**
@@ -32,7 +31,6 @@ namespace Vertexing{
 
   /// from delphes: returns the momentum corresponding to a given track state
   TVector3 ParToP(TVectorD Par);
-
 
   /// Structure to keep useful track information that is related to the vertex
   struct FCCAnalysesVertex{
@@ -117,7 +115,7 @@ namespace Vertexing{
   ///////////////////////////////////////////////////
   /// functions used for SV reconstruction
 
-  /** returns a vector of all vertices (PV and SVs), e.g to use in myUtils::get_Vertex_d2PV
+  /** returns a vector of all vertices (PV and SVs), e.g to use in Vertexing::get_Vertex_d2PV
    *  first entry: PV, all subsequent entries: SVs
    */
   ROOT::VecOps::RVec<FCCAnalysesVertex> get_all_vertices( FCCAnalysesVertex PV,
@@ -303,8 +301,6 @@ namespace Vertexing{
   ROOT::VecOps::RVec<ROOT::VecOps::RVec<TVector3>> get_position_SV( ROOT::VecOps::RVec<ROOT::VecOps::RVec<FCCAnalysesVertex>> vertices ); 
   // --- for get_SV_jets --- //
 
-
-
 // --- Conversion methods between the Delphes and edm4hep conventions
 
 /// convert track parameters, from edm4hep to delphes conventions 
@@ -319,7 +315,6 @@ namespace Vertexing{
 /// convert track covariance matrix, from delphes to edm4hep conventions
   std::array<float, 21> Delphes2Edm4hep_TrackCovMatrix( const TMatrixDSym& cov, bool Units_mm ) ;
 
-
  /// --- Internal methods needed by the code of  Franco B:
   TVectorD get_trackParam( edm4hep::TrackState & atrack, bool Units_mm = false) ;
   TMatrixDSym get_trackCov( const edm4hep::TrackState &  atrack, bool Units_mm = false) ;
@@ -327,9 +322,149 @@ namespace Vertexing{
   TVectorD ParToACTS(TVectorD Par);
   TMatrixDSym CovToACTS(TMatrixDSym Cov,TVectorD Par);
 
-
-
 }//end NS Vertexing
 
 }//end NS FCCAnalyses
+
+namespace FCCAnalyses::Vertexing {
+
+  struct filter_PV{
+    filter_PV(bool arg_pv);
+    bool m_pv=true;
+    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> operator()(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in,
+								      ROOT::VecOps::RVec<int> index);
+  };
+
+  struct sel_PV {
+    sel_PV(bool arg_closest);
+    bool m_closest;
+    Vertexing::FCCAnalysesVertex operator()(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> pv);
+  };
+
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> get_MCVertexObject(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+									     ROOT::VecOps::RVec<int> ind);
+
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex>
+  merge_VertexObjet(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> in);
+
+  /// ComputeMomentaAtVertex controls whether updated_track_momentum_at_vertex
+  /// is filled for each returned vertex: it requires building a Delphes
+  /// VertexMore object, whose cost scales as O(ntracks^3) and dominates the
+  /// total runtime for events with many tracks. Set to false when only the
+  /// vertex position/chi2/primary flag is needed (e.g. hasPV()) -- see
+  /// https://github.com/HEP-FCC/FCCAnalyses/issues/378.
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> get_VertexObject(
+      ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> mcver,
+      ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
+      ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
+      ROOT::VecOps::RVec<int> recin, ROOT::VecOps::RVec<int> mcin,
+      bool ComputeMomentaAtVertex = true);
+
+  ROOT::VecOps::RVec<float> get_Vertex_mass(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+					    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco);
+
+  ROOT::VecOps::RVec<float> get_Vertex_x(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<float> get_Vertex_y(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<float> get_Vertex_z(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<float> get_Vertex_xErr(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<float> get_Vertex_yErr(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<float> get_Vertex_zErr(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<float> get_Vertex_chi2(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<int> get_Vertex_isPV(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<int> get_Vertex_ntracks(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<float> get_Vertex_d2PV(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+					    int comp);
+
+  ROOT::VecOps::RVec<float> get_Vertex_d2PVError(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+						 int comp);
+
+  ROOT::VecOps::RVec<int> get_Vertex_indMC(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+					   ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> mcver);
+
+  ROOT::VecOps::RVec<int> get_Vertex_indMC(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<float> get_Vertex_d2MC(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+					    ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> mcver,
+					    ROOT::VecOps::RVec<int> mcind,
+					    int comp);
+
+  std::vector<std::vector<int>> get_Vertex_ind(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<TVector3> get_MCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex);
+
+  ROOT::VecOps::RVec<float> get_MCVertex_x(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex);
+
+  ROOT::VecOps::RVec<float> get_MCVertex_y(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex);
+
+  ROOT::VecOps::RVec<float> get_MCVertex_z(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex);
+
+  ROOT::VecOps::RVec<int> get_NTracksMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex);
+
+  std::vector< std::vector<int> > get_MCindMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex);
+
+  std::vector<std::vector<int>> get_MCpdgMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex,
+						  ROOT::VecOps::RVec<edm4hep::MCParticleData> mc);
+
+  std::vector<std::vector<int>> get_MCpdgMotherMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex,
+							ROOT::VecOps::RVec<edm4hep::MCParticleData> mc);
+
+  std::vector<std::vector<int>> get_MCpdgGMotherMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex,
+							 ROOT::VecOps::RVec<edm4hep::MCParticleData> mc);
+
+  bool isPV(edm4hep::ReconstructedParticleData recop,
+	    ROOT::VecOps::RVec<int> pvindex);
+
+  float get_distanceVertex(edm4hep::VertexData v1,
+			   edm4hep::VertexData v2,
+			   int comp);
+
+  float get_distanceErrorVertex(edm4hep::VertexData v1,
+				edm4hep::VertexData v2,
+				int comp);
+
+  float get_distance(TVector3 v1,
+		     TVector3 v2);
+
+  float get_distance(edm4hep::Vector3f v1,
+		     TVector3 v2,
+		     int comp);
+
+  ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> get_RP_atVertex(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+									 ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  ROOT::VecOps::RVec<float> get_Vertex_thrusthemis_angle(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+							 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+							 ROOT::VecOps::RVec<float> thrust);
+
+  ROOT::VecOps::RVec<float> get_DVertex_thrusthemis_angle(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+							  ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+							  ROOT::VecOps::RVec<float> thrust);
+
+  ROOT::VecOps::RVec<int> get_Vertex_thrusthemis_emin(ROOT::VecOps::RVec<float> angle,
+						      float eneg,
+						      float epos);
+
+  ///index ==1 -> positive angle == minimum energy
+  ///index ==0 -> negative angle == maximum energy
+  ROOT::VecOps::RVec<int> get_Vertex_thrusthemis(ROOT::VecOps::RVec<float> angle,
+						 int index);
+
+  int get_PV_ntracks(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+  int hasPV(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex);
+
+  float get_dPV2DV_min(ROOT::VecOps::RVec<float> in);
+  float get_dPV2DV_max(ROOT::VecOps::RVec<float> in);
+  float get_dPV2DV_ave(ROOT::VecOps::RVec<float> in);
+
+} // namespace FCCAnalyses::Vertexing
+
 #endif

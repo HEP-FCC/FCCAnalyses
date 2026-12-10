@@ -359,4 +359,35 @@ namespace Core::ReconstructedParticle{
 
 }//end NS FCCAnalyses
 
+namespace FCCAnalyses::Core::ReconstructedParticle {
+
+  struct sel_PID {
+    sel_PID(int arg_PDG);
+    int m_PDG=211;
+    ROOT::VecOps::RVec<int> operator() (ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop);
+  };
+
+  float build_invmass(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+		      ROOT::VecOps::RVec<int> index);
+
+  TLorentzVector build_tlv(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+			   ROOT::VecOps::RVec<int> index);
+
+  ROOT::VecOps::RVec<float> get_mass(ROOT::VecOps::RVec<ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>> in,
+				     int index);
+
+  ROOT::VecOps::RVec<float> get_px(ROOT::VecOps::RVec<ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>> in,
+				   int index);
+
+  ROOT::VecOps::RVec<float> get_py(ROOT::VecOps::RVec<ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>> in,
+				   int index);
+
+  ROOT::VecOps::RVec<float> get_pz(ROOT::VecOps::RVec<ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>> in,
+				   int index);
+
+  /// return the momenta of the input ReconstructedParticles
+  float get_p(edm4hep::ReconstructedParticleData in);
+
+} // namespace FCCAnalyses::Core::ReconstructedParticle
+
 #endif /* FCCANALYSES_CORE_RECONSTRUCTEDPARTICLE_H */

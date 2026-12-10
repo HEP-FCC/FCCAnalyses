@@ -1,4 +1,4 @@
-#include "FCCAnalyses/myUtils.h"
+#include "FCCAnalyses/Vertexing.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/benchmark/catch_benchmark.hpp>
@@ -10,6 +10,6 @@ TEST_CASE("isPV", "[basics]") {
   ROOT::VecOps::RVec<int> index2 = {3, 1, 7};
 
   BENCHMARK("isPV") {
-        return FCCAnalyses::myUtils::isPV(p, index1);
+        return FCCAnalyses::Vertexing::isPV(p, index1);
   };
 }

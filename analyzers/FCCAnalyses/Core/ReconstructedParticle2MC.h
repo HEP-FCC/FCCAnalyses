@@ -37,7 +37,6 @@ namespace Core::ReconstructedParticle2MC{
 					 ROOT::VecOps::RVec<edm4hep::MCParticleData> mc) ;
   };
 
-
   /// select ReconstructedParticles with transverse momentum greater than a minimum value [GeV]
   struct getRP2MC_p_func {
     ROOT::VecOps::RVec<float>  operator() (ROOT::VecOps::RVec<int> recin,
@@ -111,7 +110,6 @@ namespace Core::ReconstructedParticle2MC{
 					       ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
 					       ROOT::VecOps::RVec<int> parents);
 
-
   /// Return the D0 of a track to a reconstructed particle
   ROOT::VecOps::RVec<int> getRP2MC_parentid (ROOT::VecOps::RVec<int> recin,
 					     ROOT::VecOps::RVec<int> mcin,
@@ -141,4 +139,14 @@ namespace Core::ReconstructedParticle2MC{
 }//end NS Core::ReconstructedParticle2MC
 
 }//end NS FCCAnalyses
+
+namespace FCCAnalyses::Core::ReconstructedParticle2MC {
+
+  ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> PID(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+							     ROOT::VecOps::RVec<int> recind,
+							     ROOT::VecOps::RVec<int> mcind,
+							     ROOT::VecOps::RVec<edm4hep::MCParticleData> mc);
+
+} // namespace FCCAnalyses::Core::ReconstructedParticle2MC
+
 #endif

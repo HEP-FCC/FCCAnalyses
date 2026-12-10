@@ -34,46 +34,46 @@ class RDFanalysis():
                #############################################
                ##               Build MC Vertex           ##
                #############################################
-               .Define("MCVertexObject", "myUtils::get_MCVertexObject(Particle, Particle0)")
+               .Define("MCVertexObject", "Vertexing::get_MCVertexObject(Particle, Particle0)")
 
                #############################################
                ##              Build Reco Vertex          ##
                #############################################
-               .Define("VertexObject", "myUtils::get_VertexObject(MCVertexObject,ReconstructedParticles,EFlowTrack_1,MCRecoAssociations0,MCRecoAssociations1)")
+               .Define("VertexObject", "Vertexing::get_VertexObject(MCVertexObject,ReconstructedParticles,EFlowTrack_1,MCRecoAssociations0,MCRecoAssociations1)")
 
                #############################################
                ##          Build PV var and filter        ##
                #############################################
-               .Define("EVT_hasPV",     "myUtils::hasPV(VertexObject)")
-               .Define("EVT_NtracksPV", "myUtils::get_PV_ntracks(VertexObject)")
+               .Define("EVT_hasPV",     "Vertexing::hasPV(VertexObject)")
+               .Define("EVT_NtracksPV", "Vertexing::get_PV_ntracks(VertexObject)")
                .Define("EVT_NVertex",   "VertexObject.size()")
                .Filter("EVT_hasPV==1")
 
                #############################################
                ##          Build new RecoP with PID       ##
                #############################################
-               .Define("RecoPartPID" ,"myUtils::PID(ReconstructedParticles, MCRecoAssociations0,MCRecoAssociations1,Particle)")
+               .Define("RecoPartPID" ,"ReconstructedParticle2MC::PID(ReconstructedParticles, MCRecoAssociations0,MCRecoAssociations1,Particle)")
 
                #############################################
                ##  Build new RecoP with PID at vertex     ##
                #############################################
-               .Define("RecoPartPIDAtVertex" ,"myUtils::get_RP_atVertex(RecoPartPID, VertexObject)")
+               .Define("RecoPartPIDAtVertex" ,"Vertexing::get_RP_atVertex(RecoPartPID, VertexObject)")
 
                #############################################
                ##        Build B0 -> MuMu candidates      ##
                #############################################
-               .Define("Bd2MuMuCandidates",         "myUtils::build_Bd2MuMu(VertexObject,RecoPartPIDAtVertex)")
+               .Define("Bd2MuMuCandidates",         "HeavyFlavour::build_Bd2MuMu(VertexObject,RecoPartPIDAtVertex)")
 
                #############################################
                ##       Filter B0 -> MuMu candidates      ##
                #############################################
-               .Define("EVT_NBd2MuMu",              "float(myUtils::getFCCAnalysesComposite_N(Bd2MuMuCandidates))")
+               .Define("EVT_NBd2MuMu",              "float(HeavyFlavour::getFCCAnalysesComposite_N(Bd2MuMuCandidates))")
                .Filter("EVT_NBd2MuMu==1")
 
                #############################################
                ##    Get the B0 -> MuMu candidate mass    ##
                #############################################
-               .Define("Bd2MuMu_mass",    "myUtils::getFCCAnalysesComposite_mass(Bd2MuMuCandidates)")
+               .Define("Bd2MuMu_mass",    "HeavyFlavour::getFCCAnalysesComposite_mass(Bd2MuMuCandidates)")
            )
         return df2
     #__________________________________________________________

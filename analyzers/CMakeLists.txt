@@ -17,12 +17,14 @@ set(core_sources
   FCCAnalyses/Core/MCParticle.cc
   FCCAnalyses/Core/ReconstructedParticle.cc
   FCCAnalyses/Core/ReconstructedParticle2MC.cc
+  FCCAnalyses/Core/Utils.cc
 )
 
 #--- Domains ------------------------------------------------------------------
 set(domain_headers
   FCCAnalyses/EventFilter.h
   FCCAnalyses/EventShape.h
+  FCCAnalyses/HeavyFlavour.h
   FCCAnalyses/Jets/Clustering.h
   FCCAnalyses/Jets/Constituents.h
   FCCAnalyses/Jets/Tagging.h
@@ -31,13 +33,11 @@ set(domain_headers
   FCCAnalyses/Vertexing.h
   FCCAnalyses/Vertexing/FinderLCFIPlus.h
   FCCAnalyses/Vertexing/FitterSimple.h
-  # To be split up into the domains above
-  FCCAnalyses/myFinalSel.h
-  FCCAnalyses/myUtils.h
 )
 set(domain_sources
   FCCAnalyses/EventFilter.cc
   FCCAnalyses/EventShape.cc
+  FCCAnalyses/HeavyFlavour.cc
   FCCAnalyses/Jets/Clustering.cc
   FCCAnalyses/Jets/Constituents.cc
   FCCAnalyses/Jets/FastJet/ExternalRecombiner.cc
@@ -49,8 +49,6 @@ set(domain_sources
   FCCAnalyses/Vertexing.cc
   FCCAnalyses/Vertexing/FinderLCFIPlus.cc
   FCCAnalyses/Vertexing/FitterSimple.cc
-  FCCAnalyses/myFinalSel.cc
-  FCCAnalyses/myUtils.cc
 )
 # Installed, but not part of the ROOT dictionary
 set(extra_headers

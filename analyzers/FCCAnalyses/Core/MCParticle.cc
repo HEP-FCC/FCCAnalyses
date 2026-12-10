@@ -37,8 +37,6 @@ ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_pdgID::operator() (ROOT::VecOps
   return result;
 }
 
-
-
 get_decay::get_decay(int arg_mother, int arg_daughters, bool arg_inf){m_mother=arg_mother; m_daughters=arg_daughters; m_inf=arg_inf;};
 bool get_decay::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in,  ROOT::VecOps::RVec<int> ind){
 
@@ -72,7 +70,6 @@ ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_pt::operator() (ROOT::VecOps::R
   return result;
 }
 
-
 filter_pdgID::filter_pdgID(int arg_pdgid, bool arg_abs){m_pdgid = arg_pdgid; m_abs = arg_abs;};
 bool  filter_pdgID::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
   for (size_t i = 0; i < in.size(); ++i) {
@@ -81,7 +78,6 @@ bool  filter_pdgID::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) 
   }
   return false;
 }
-
 
 get_EventPrimaryVertex::get_EventPrimaryVertex( int arg_genstatus) { m_genstatus = arg_genstatus; };
 TVector3 get_EventPrimaryVertex::operator() ( ROOT::VecOps::RVec<edm4hep::MCParticleData> in )  {
@@ -149,7 +145,6 @@ ROOT::VecOps::RVec<int> get_tree::operator() (ROOT::VecOps::RVec<edm4hep::MCPart
   //  if
   //  result.push_back(ind.at(j));
 
-
   std::cout << "Thomas logic"<<std::endl;
 
   for (size_t i = 0; i < in.size(); ++i) {
@@ -179,10 +174,6 @@ ROOT::VecOps::RVec<int> get_tree::operator() (ROOT::VecOps::RVec<edm4hep::MCPart
   return result;
 }
 
-
-
-
-
 ROOT::VecOps::RVec<float> get_pt(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
  ROOT::VecOps::RVec<float> result;
  for (size_t i = 0; i < in.size(); ++i) {
@@ -199,7 +190,6 @@ ROOT::VecOps::RVec<edm4hep::MCParticleData> mergeParticles(ROOT::VecOps::RVec<ed
   result.insert( result.end(), y.begin(), y.end() );
   return ROOT::VecOps::RVec(result);
 }
-
 
 ROOT::VecOps::RVec<float> get_time(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
   ROOT::VecOps::RVec<float> result;
@@ -291,8 +281,6 @@ ROOT::VecOps::RVec<edm4hep::Vector3d> get_endPoint(ROOT::VecOps::RVec<edm4hep::M
   }
   return result;
 }
-
-
 
 ROOT::VecOps::RVec<float> get_endPoint_x(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
   ROOT::VecOps::RVec<float> result;
@@ -433,10 +421,6 @@ int get_n(ROOT::VecOps::RVec<edm4hep::MCParticleData> x) {
   return result;
 }
 
-
-
-
-
 ROOT::VecOps::RVec<int> get_parentid(ROOT::VecOps::RVec<int> mcind, ROOT::VecOps::RVec<edm4hep::MCParticleData> mc, ROOT::VecOps::RVec<int> parents){
   ROOT::VecOps::RVec<int> result;
   /*std::cout <<"================== Full Truth=================" <<std::endl;
@@ -472,7 +456,6 @@ ROOT::VecOps::RVec<int> get_parentid(ROOT::VecOps::RVec<int> mcind, ROOT::VecOps
   return result;
 }
 
-
 // ----------------------------------------------------------------------------------------------------------------------------------
 
 // returns one MCParticle selected by its index in the particle block
@@ -485,7 +468,6 @@ edm4hep::MCParticleData sel_byIndex( int idx, ROOT::VecOps::RVec<edm4hep::MCPart
     }
     return dummy;
 }
-
 
 // ----------------------------------------------------------------------------------------------------------------------------------
 
@@ -550,7 +532,6 @@ std::vector<int> get_list_of_particles_from_decay(int i, ROOT::VecOps::RVec<edm4
   return res;
 }
 
-
 // ----------------------------------------------------------------------------------------------------------------------------------
 
 // obsolete: keep for the while, for backward compatibility
@@ -564,11 +545,6 @@ std::vector<int> list_of_particles_from_decay(int i, ROOT::VecOps::RVec<edm4hep:
    std::cout << " -------- OBSOLETE -----   call to get_list_of_particles_from_decay , please update your code ----- " << std::endl;
   return get_list_of_particles_from_decay( i, in, ind );
 }
-
-
-
-
-
 
 // ----------------------------------------------------------------------------------------------------------------------------------
 
@@ -585,7 +561,6 @@ ROOT::VecOps::RVec<int>  get_indices_MotherByIndex ( int imother,
    // If m_inclusiveDecay is true, then at least this list of daughters must be included in the decay
    // Returns a vector with the indices, in the Particle block, of the mother and of
    // the daughters - in the order defined by std::vector<int> pdg_daughters.
-
 
   ROOT::VecOps::RVec<int>  result;
 
@@ -677,7 +652,6 @@ ROOT::VecOps::RVec<int>  get_indices::operator() ( ROOT::VecOps::RVec<edm4hep::M
 get_indices_ExclusiveDecay::get_indices_ExclusiveDecay( int pdg_mother, std::vector<int> pdg_daughters, bool stableDaughters, bool chargeConjugate) : get_indices(pdg_mother, pdg_daughters, stableDaughters, chargeConjugate, chargeConjugate, false)  {
 };
 
-
 // --------------------------------------------------------------------------------------------------
 
 ROOT::VecOps::RVec<float> AngleBetweenTwoMCParticles( ROOT::VecOps::RVec<edm4hep::MCParticleData> p1, ROOT::VecOps::RVec<edm4hep::MCParticleData> p2 ) {
@@ -760,7 +734,6 @@ int get_lepton_origin(const edm4hep::MCParticleData &p,
  return result;
 }
 
-
 int get_lepton_origin(int index,
                       const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
                       const ROOT::VecOps::RVec<int> &ind){
@@ -769,7 +742,6 @@ int get_lepton_origin(int index,
   edm4hep::MCParticleData p = in[index];
   return get_lepton_origin( p, in, ind );
 }
-
 
 ROOT::VecOps::RVec<int> get_leptons_origin(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &particles,
                                            const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
@@ -788,3 +760,94 @@ ROOT::VecOps::RVec<int> get_leptons_origin(const ROOT::VecOps::RVec<edm4hep::MCP
 }//end NS Core::MCParticle
 
 }//end NS FCCAnalyses
+
+namespace FCCAnalyses::Core::MCParticle {
+
+ROOT::VecOps::RVec<int> get_MCMother1(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+					       ROOT::VecOps::RVec<int> ind){
+
+  ROOT::VecOps::RVec<int> result;
+    for (size_t i = 0; i < mc.size(); ++i){
+      if (mc.at(i).parents_begin==mc.at(i).parents_end)result.push_back(-1);
+      else result.push_back(ind.at(mc.at(i).parents_begin));
+    }
+  return result;
+}
+
+ROOT::VecOps::RVec<int> get_MCMother2(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+					       ROOT::VecOps::RVec<int> ind){
+
+  ROOT::VecOps::RVec<int> result;
+  for (size_t i = 0; i < mc.size(); ++i){
+    if (mc.at(i).parents_begin==mc.at(i).parents_end)result.push_back(-1);
+    else result.push_back(ind.at(mc.at(i).parents_end-1));
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<int> get_MCDaughter1(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+					       ROOT::VecOps::RVec<int> ind){
+
+  ROOT::VecOps::RVec<int> result;
+    for (size_t i = 0; i < mc.size(); ++i){
+      if (mc.at(i).daughters_begin==mc.at(i).daughters_end)result.push_back(-1);
+      else result.push_back(ind.at(mc.at(i).daughters_begin));
+    }
+  return result;
+}
+
+ROOT::VecOps::RVec<int> get_MCDaughter2(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+						 ROOT::VecOps::RVec<int> ind){
+
+  ROOT::VecOps::RVec<int> result;
+  for (size_t i = 0; i < mc.size(); ++i){
+    if (mc.at(i).daughters_begin==mc.at(i).daughters_end)result.push_back(-1);
+    else result.push_back(ind.at(mc.at(i).daughters_end-1));
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<int> getMC_daughter(int daughterindex,
+						ROOT::VecOps::RVec<edm4hep::MCParticleData> in,
+						ROOT::VecOps::RVec<int> ind){
+  ROOT::VecOps::RVec<int> result;
+  for (size_t i = 0; i < in.size(); ++i) {
+    if (daughterindex < 0 ||
+        static_cast<unsigned int>(daughterindex) >=
+            in.at(i).daughters_end - in.at(i).daughters_begin) {
+      result.push_back(-999);
+    } else {
+      result.push_back(ind.at(in.at(i).daughters_begin+daughterindex));
+    }
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<int> getMC_parent(int parentindex,
+					      ROOT::VecOps::RVec<edm4hep::MCParticleData> in,
+					      ROOT::VecOps::RVec<int> ind){
+  ROOT::VecOps::RVec<int> result;
+  for (size_t i = 0; i < in.size(); ++i) {
+    if (parentindex < 0 || static_cast<unsigned int>(parentindex) >=
+                               in.at(i).parents_end - in.at(i).parents_begin) {
+      result.push_back(-999);
+    } else {
+      result.push_back(ind.at(in.at(i).parents_begin+parentindex));
+    }
+  }
+  return result;
+}
+
+int getMC_parent(int parentindex,
+			  edm4hep::MCParticleData in,
+			  ROOT::VecOps::RVec<int> ind){
+  int result;
+  if (parentindex < 0 || static_cast<unsigned int>(parentindex) >=
+                             in.parents_end - in.parents_begin)
+    result = -999;
+  else
+    result = ind.at(in.parents_begin+parentindex);
+  return result;
+}
+
+} // namespace FCCAnalyses::Core::MCParticle

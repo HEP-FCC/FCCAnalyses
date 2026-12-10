@@ -5,7 +5,10 @@ find_catch_instance()
 set(filter_tests "")
 
 list(APPEND unittest_src unittest.cpp
-                         myutils.cpp
+                         HeavyFlavour.cpp
+                         MCParticle.cpp
+                         Tracks.cpp
+                         Vertexing.cpp
                          algorithms.cpp
                          ReconstructedParticle.cpp
 )

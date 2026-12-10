@@ -1,6 +1,8 @@
 #ifndef FCCANALYSES_TRACKS_H
 #define FCCANALYSES_TRACKS_H
 
+#include "TVector3.h"
+
 // Standard library
 #include <cmath>
 #include <vector>
@@ -157,6 +159,16 @@ tracks_dNdx(const ROOT::VecOps::RVec<edm4hep::TrackState> &someTrackStates,
             const ROOT::VecOps::RVec<edm4hep::TrackState> &allTrackStates,
             const ROOT::VecOps::RVec<edm4hep::TrackData> &tracksColl,
             const FCCAnalyses::Tracks::TrackDqdxHandler &dNdxHandler);
+} // namespace FCCAnalyses::Tracks
+
+namespace FCCAnalyses::Tracks {
+
+  float get_d0(TVector3 x, TVector3 p);
+  float get_z0(TVector3 x, TVector3 p);
+
+  ROOT::VecOps::RVec<float> get_trackd0(ROOT::VecOps::RVec<edm4hep::TrackState> in);
+  ROOT::VecOps::RVec<float> get_trackz0(ROOT::VecOps::RVec<edm4hep::TrackState> in);
+
 } // namespace FCCAnalyses::Tracks
 
 #endif /* FCCANALYSES_TRACKS_H */

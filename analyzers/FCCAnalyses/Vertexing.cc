@@ -1,5 +1,11 @@
 #include "FCCAnalyses/Vertexing.h"
+#include "edm4hep/EDM4hepVersion.h"
+#if __has_include("edm4hep/utils/bit_utils.h")
+#include "edm4hep/utils/bit_utils.h"
+#endif
+#include "FCCAnalyses/Core/ReconstructedParticle.h"
 #include "FCCAnalyses/Vertexing/FitterSimple.h"
+#include "FCCAnalyses/EventShape.h"
 #include <cstddef>
 
 #include "TrkUtil.h" // from delphes
@@ -1504,3 +1510,788 @@ get_invM_V0(ROOT::VecOps::RVec<double> invM, ROOT::VecOps::RVec<int> nSV_jet) {
 } // namespace Vertexing
 
 } // namespace FCCAnalyses
+
+namespace FCCAnalyses::Vertexing {
+
+float get_dPV2DV_min(ROOT::VecOps::RVec<float> in){
+  float result = 9999999.;
+  for (auto &p:in){
+    if (p<result && p>0)result=p;
+  }
+  return result;
+}
+
+float get_dPV2DV_max(ROOT::VecOps::RVec<float> in){
+  float result = -99999;
+  for (auto &p:in){
+    if (p>result)result=p;
+  }
+  return result;
+}
+
+float get_dPV2DV_ave(ROOT::VecOps::RVec<float> in){
+  float result=0.;
+  for (auto &p:in){
+    result+=p;
+  }
+  if (in.size()-1>0)result=result/(in.size()-1);
+  return result;
+}
+
+namespace {
+bool isPrimaryVtx(const edm4hep::VertexData& vertex) {
+#if EDM4HEP_BUILD_VERSION <= EDM4HEP_VERSION(0, 10, 5)
+  return vertex.primary == 1;
+#else
+  return edm4hep::utils::checkBit(vertex.type,
+                                  edm4hep::Vertex::BITPrimaryVertex);
+#endif
+}
+
+} // namespace
+
+int get_PV_ntracks(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+  int result=0;
+  for (auto &p:vertex){
+    if (isPrimaryVtx(p.vertex)) {
+      result=p.ntracks;
+      break;
+    }
+  }
+  return result;
+}
+
+int hasPV(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+  int result=0;
+  for (auto &p:vertex){
+    if (isPrimaryVtx(p.vertex)) {
+      result=1;
+      break;
+    }
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_mass(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+						   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco){
+
+  ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex){
+    ROOT::VecOps::RVec<int> reco_ind = p.reco_ind;
+    float mass = Core::ReconstructedParticle::build_invmass(reco, reco_ind);
+    result.push_back(mass);
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_x(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+    ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(p.vertex.position.x);
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_y(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+    ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(p.vertex.position.y);
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_z(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+  ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(p.vertex.position.z);
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_xErr(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+    ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(sqrt(p.vertex.covMatrix[0]));
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_yErr(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+    ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(sqrt(p.vertex.covMatrix[2]));
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_zErr(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+    ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(sqrt(p.vertex.covMatrix[5]));
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_chi2(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+  ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(p.vertex.chi2);
+  return result;
+}
+
+ROOT::VecOps::RVec<int> get_Vertex_isPV(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+  ROOT::VecOps::RVec<int> result;
+  for (auto &p:vertex)
+    result.push_back(isPrimaryVtx(p.vertex));
+  return result;
+}
+
+ROOT::VecOps::RVec<int> get_Vertex_ntracks(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+  ROOT::VecOps::RVec<int> result;
+  for (auto &p:vertex)
+    result.push_back(p.ntracks);
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_d2PV(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+						   int comp){
+  ROOT::VecOps::RVec<float> result;
+  Vertexing::FCCAnalysesVertex PV;
+  for (auto &p:vertex)
+    if (isPrimaryVtx(p.vertex)) PV=p;
+
+  for (auto &p:vertex){
+    if (isPrimaryVtx(p.vertex)) result.push_back(0);
+    else result.push_back(get_distanceVertex(PV.vertex,p.vertex, comp));
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_d2PVError(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+							int comp){
+  ROOT::VecOps::RVec<float> result;
+  Vertexing::FCCAnalysesVertex PV;
+  for (auto &p:vertex)
+    if (isPrimaryVtx(p.vertex)) PV=p;
+
+  for (auto &p:vertex){
+    if (isPrimaryVtx(p.vertex)) result.push_back(0);
+    else result.push_back(get_distanceErrorVertex(PV.vertex,p.vertex, comp));
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_d2MC(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+						   ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> mcver,
+						   ROOT::VecOps::RVec<int> mcind,
+						   int comp){
+  ROOT::VecOps::RVec<float> result;
+
+  for (size_t i = 0; i < vertex.size(); ++i){
+    edm4hep::Vector3f recov = vertex.at(i).vertex.position;
+    TVector3 mcv = mcver.at(mcind.at(i)).vertex;
+    result.push_back(get_distance(recov, mcv, comp));
+  }
+
+  return result;
+}
+
+ROOT::VecOps::RVec<int> get_Vertex_indMC(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+  ROOT::VecOps::RVec<int> result;
+  for (size_t i = 0; i < vertex.size(); ++i)
+    result.push_back(vertex.at(i).mc_ind);
+  return result;
+}
+
+ROOT::VecOps::RVec<int> get_Vertex_indMC(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+						  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> mcver){
+
+  ROOT::VecOps::RVec<int> result;
+  for (auto &p:vertex){
+    float distance = 99999999999.;
+    int index=-1;
+    for (size_t i = 0; i < mcver.size(); ++i){
+      float distance2 = sqrt( pow(p.vertex.position.x - mcver.at(i).vertex[0] ,2) +
+			      pow(p.vertex.position.y - mcver.at(i).vertex[1] ,2) +
+			      pow(p.vertex.position.z - mcver.at(i).vertex[2] ,2) );
+
+      if (distance2<distance){distance=distance2; index=i;}
+    }
+    if (index>-1)result.push_back(index);
+    else {
+      std::cout <<"problem index get_Vertex_indMC " << index << "  distance " << distance <<std::endl;
+      std::cout <<"reco vtx chi2 " << p.vertex.chi2 << " ntrk " << p.ntracks << "x,y,z="<<p.vertex.position.x<<", "<<p.vertex.position.y<<", "<<p.vertex.position.z<<std::endl;
+      for (size_t i = 0; i < mcver.size(); ++i)
+	std::cout <<"  mc vtx i=" << i << " ntrk " << mcver.at(i).mc_ind.size() << "x,y,z="<<mcver.at(i).vertex[0]<<", "<<mcver.at(i).vertex[1]<<", "<<mcver.at(i).vertex[2]<<std::endl;
+
+    }
+  }
+  return result;
+
+}
+
+ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex>
+get_VertexObject(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> mcver,
+                 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco,
+                 ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
+                 ROOT::VecOps::RVec<int> recin, ROOT::VecOps::RVec<int> mcin,
+                 bool ComputeMomentaAtVertex) {
+
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> result;
+
+  ROOT::VecOps::RVec< ROOT::VecOps::RVec<int> > rp2mc = Core::ReconstructedParticle2MC::getRP2MC_indexVec(recin, mcin, reco);
+
+  //for (auto &p: mcver){
+  for (size_t v = 0; v < mcver.size(); ++v){
+    ROOT::VecOps::RVec<int> mc_indRVec = mcver.at(v).mc_ind;
+    std::vector<int> mc_ind;
+
+    for (size_t i = 0; i < mc_indRVec.size(); ++i)mc_ind.push_back(mc_indRVec.at(i));
+
+    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles;
+    for (size_t i = 0; i < rp2mc.size(); ++i){
+      for (size_t j = 0; j < rp2mc.at(i).size(); ++j){
+
+	std::vector<int>::iterator it = std::find(mc_ind.begin(), mc_ind.end(), rp2mc.at(i).at(j));
+	if (it!=mc_ind.end() && fabs(reco.at(i).charge)>0)recoparticles.push_back(reco.at(i));
+      }
+    }
+
+    ROOT::VecOps::RVec<edm4hep::TrackState> tmptracks = Core::ReconstructedParticle::getRP2TRK( recoparticles, tracks );
+
+    if (recoparticles.size()<2)continue;
+
+    Vertexing::FCCAnalysesVertex TheVertex;
+    if (v == 0)
+      TheVertex = Vertexing::FitterSimple::VertexFitter(
+          1, recoparticles, tracks, true, 4.5, 20e-3, 300, 0., 0., 0.,
+          ComputeMomentaAtVertex);
+    //if (v==0) TheVertex = Vertexing::FitterSimple::VertexFitter(1,recoparticles, tracks);
+    else
+      TheVertex = Vertexing::FitterSimple::VertexFitter(0, recoparticles, tracks,
+                                                   false, 0., 0., 0., 0., 0.,
+                                                   0., ComputeMomentaAtVertex);
+    if (std::isnan(TheVertex.vertex.chi2))continue;
+    TheVertex.mc_ind=v;
+    result.push_back(TheVertex);
+  }
+  return result;
+}
+
+namespace {
+int globalmm=0;
+} // namespace
+ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex>
+merge_VertexObjet(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> in) {
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> result;
+  std::cout<<"============================"<<std::endl;
+  for (size_t i = 0; i < in.size()-1; ++i){
+    edm4hep::VertexData vi = in.at(i).vertex;
+    const auto& vi_covMatrix = vi.covMatrix;
+    for (size_t j = i+1; j < in.size(); ++j){
+      edm4hep::VertexData vj = in.at(j).vertex;
+      const auto& vj_covMatrix = vj.covMatrix;
+      float dist = get_distanceVertex(vi,vj,-1);
+      float err1 = sqrt(vi_covMatrix[0]+vj_covMatrix[0]+vi_covMatrix[2]+vj_covMatrix[2]+vi_covMatrix[5]+vj_covMatrix[5]);
+      float err2 = get_distanceErrorVertex(vi,vj,-1);
+      if (dist<err1 || dist<err2){
+        globalmm+=1;
+        std::cout << globalmm << "  i,j=" << i << ", " << j << "  d= " << dist
+                  << "  err1  " << err1 << "  err2  " << err2
+                  << " ntrk v1,v2=" << in.at(i).ntracks << ", "
+                  << in.at(j).ntracks << "  isPV="
+#if EDM4HEP_BUILD_VERSION <= EDM4HEP_VERSION(0, 10, 5)
+                  << vi.primary << ", " << vj.primary
+#else
+                  << edm4hep::utils::checkBit(vi.type,
+                                              edm4hep::Vertex::BITPrimaryVertex)
+                  << ", "
+                  << edm4hep::utils::checkBit(vj.type,
+                                              edm4hep::Vertex::BITPrimaryVertex)
+#endif
+                  << std::endl;
+      }
+    }
+  }
+  //return result;
+  return in;
+}
+
+std::vector<std::vector<int>> get_Vertex_ind(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+  std::vector<std::vector<int>> result;
+  for (auto &p:vertex){
+    std::vector<int> tmp;
+    for (size_t i = 0; i < p.reco_ind.size(); ++i) tmp.push_back(p.reco_ind.at(i));
+    result.push_back(tmp);
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<TVector3> get_MCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex){
+  ROOT::VecOps::RVec<TVector3> result;
+  for (auto &p:vertex)
+    result.push_back(p.vertex);
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_MCVertex_x(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex){
+  ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(p.vertex[0]);
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_MCVertex_y(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex){
+  ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(p.vertex[1]);
+  return result;
+}
+ROOT::VecOps::RVec<float> get_MCVertex_z(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex){
+  ROOT::VecOps::RVec<float> result;
+  for (auto &p:vertex)
+    result.push_back(p.vertex[2]);
+  return result;
+}
+ROOT::VecOps::RVec<int> get_NTracksMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex){
+  ROOT::VecOps::RVec<int> result;
+  for (auto &p:vertex)
+    result.push_back(p.mc_ind.size());
+  return result;
+}
+
+std::vector<std::vector<int>> get_MCindMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex){
+  std::vector<std::vector<int>> result;
+  for (auto &p:vertex){
+    std::vector<int> tmp;
+    for (size_t i = 0; i < p.mc_ind.size(); ++i) tmp.push_back(p.mc_ind.at(i));
+    result.push_back(tmp);
+  }
+  return result;
+}
+
+std::vector<std::vector<int>> get_MCpdgMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex,
+							 ROOT::VecOps::RVec<edm4hep::MCParticleData> mc){
+  std::vector<std::vector<int>> result;
+  for (auto &p:vertex){
+    std::vector<int> tmp;
+    for (size_t i = 0; i < p.mc_ind.size(); ++i) tmp.push_back(mc.at(p.mc_ind.at(i)).PDG);
+    for (size_t i = 0; i < p.mc_indneutral.size(); ++i) tmp.push_back(mc.at(p.mc_indneutral.at(i)).PDG);
+    result.push_back(tmp);
+  }
+  return result;
+}
+
+std::vector<std::vector<int>> get_MCpdgMotherMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex,
+							       ROOT::VecOps::RVec<edm4hep::MCParticleData> mc){
+  std::vector<std::vector<int>> result;
+  for (auto &p:vertex){
+    std::vector<int> tmp;
+    for (size_t i = 0; i < p.mother_ind.size(); ++i) tmp.push_back(mc.at(p.mother_ind.at(i)).PDG);
+    result.push_back(tmp);
+  }
+  return result;
+}
+
+std::vector<std::vector<int>> get_MCpdgGMotherMCVertex(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> vertex,
+								ROOT::VecOps::RVec<edm4hep::MCParticleData> mc){
+  std::vector<std::vector<int>> result;
+  for (auto &p:vertex){
+    std::vector<int> tmp;
+    for (size_t i = 0; i < p.gmother_ind.size(); ++i) tmp.push_back(mc.at(p.gmother_ind.at(i)).PDG);
+    result.push_back(tmp);
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> get_MCVertexObject(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+										    ROOT::VecOps::RVec<int> ind){
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertexMC> result;
+  ROOT::VecOps::RVec<TVector3> tmpvec;
+  ROOT::VecOps::RVec<int> tmpvecint;
+  for (size_t i = 0; i < mc.size(); ++i) {
+    if (mc.at(i).charge==0)continue;
+    if (mc.at(i).generatorStatus==1){
+      TVector3 tmp;
+      tmp[0]=mc.at(i).vertex.x;
+      tmp[1]=mc.at(i).vertex.y;
+      tmp[2]=mc.at(i).vertex.z;
+      tmpvec.push_back(tmp);
+      tmpvecint.push_back(i);
+    }
+  }
+
+  for (size_t i = 0; i < tmpvec.size(); ++i) {
+    bool vertexfound=false;
+    TVector3 vertexPos(tmpvec.at(i)[0],tmpvec.at(i)[1],tmpvec.at(i)[2]);
+
+    if (result.size()==0){
+      Vertexing::FCCAnalysesVertexMC vertex;
+      ROOT::VecOps::RVec<int> vertexIndices;
+      vertexIndices.push_back(tmpvecint.at(i));
+      vertex.vertex=vertexPos;
+      vertex.mc_ind = vertexIndices;
+      result.push_back(vertex);
+    }
+    else{
+      for (size_t j = 0; j < result.size(); ++j) {
+	if (get_distance(result.at(j).vertex,vertexPos)<0.00001){
+	  result.at(j).mc_ind.push_back(tmpvecint.at(i));
+	  vertexfound=true;
+	  break;
+	}
+      }
+      if (vertexfound==false){
+	Vertexing::FCCAnalysesVertexMC vertex;
+	ROOT::VecOps::RVec<int> ind2;
+	ind2.push_back(tmpvecint.at(i));
+	vertex.vertex=vertexPos;
+	vertex.mc_ind=ind2;
+	result.push_back(vertex);
+      }
+    }
+  }
+
+ //adding the neutrals
+  for (auto& p:result) {
+    ROOT::VecOps::RVec<int> mc_indneutral;
+    for (size_t i = 0; i < mc.size(); ++i) {
+      if (mc.at(i).charge!=0)continue;
+      if (mc.at(i).generatorStatus==1){
+	TVector3 vertexPos(mc.at(i).vertex.x,mc.at(i).vertex.y,mc.at(i).vertex.z);
+	if (get_distance(p.vertex,vertexPos)<0.000001) mc_indneutral.push_back(i);
+      }
+    }
+    p.mc_indneutral=mc_indneutral;
+  }
+
+  //adding the mother particles
+  for (auto& p:result) {
+    std::vector<int> mother_ind;
+
+    //std::cout <<"n part="<<p.mc_ind.size()<<"  x=" << p.vertex[0] <<"  y=" << p.vertex[1] <<"  z=" << p.vertex[2] <<std::endl;
+    ROOT::VecOps::RVec<int> mc_ind = p.mc_ind;
+    for (size_t i = 0; i < mc_ind.size(); ++i){
+
+      //std::cout << "i="<< i << "  mc_ind  "<< mc_ind.at(i) <<"  parent begin " << mc.at(mc_ind.at(i)).parents_begin <<"  parent end " << mc.at(mc_ind.at(i)).parents_end << " end-beg  "  << mc.at(mc_ind.at(i)).parents_end-mc.at(mc_ind.at(i)).parents_begin<< std::endl;
+
+      for (size_t j = mc.at(mc_ind.at(i)).parents_begin; j < mc.at(mc_ind.at(i)).parents_end; ++j){
+	//std::cout << "     j="<<j << "  index  " << ind.at(j) << "  PDG ID " << mc.at(ind.at(j)).PDG << std::endl;
+	std::vector<int>::iterator it = std::find(mother_ind.begin(), mother_ind.end(), ind.at(j));
+	if (it==mother_ind.end())mother_ind.push_back(ind.at(j));
+      }
+    }
+
+    ROOT::VecOps::RVec<int> mother_indRVec;
+    for (size_t i = 0; i < mother_ind.size(); ++i)mother_indRVec.push_back(mother_ind.at(i));
+    p.mother_ind = mother_indRVec;
+    //std::cout << "found n mothers="<<mother_ind.size()<<std::endl;
+
+  }
+
+  //adding the grand mother particles
+  for (auto& p:result) {
+    std::vector<int> gmother_ind;
+
+    //std::cout <<"n part="<<p.mc_ind.size()<<"  x=" << p.vertex[0] <<"  y=" << p.vertex[1] <<"  z=" << p.vertex[2] <<std::endl;
+    ROOT::VecOps::RVec<int> mc_ind = p.mother_ind;
+    for (size_t i = 0; i < mc_ind.size(); ++i){
+
+      //std::cout << "i="<< i << "  mc_ind  "<< mc_ind.at(i) <<"  parent begin " << mc.at(mc_ind.at(i)).parents_begin <<"  parent end " << mc.at(mc_ind.at(i)).parents_end << " end-beg  "  << mc.at(mc_ind.at(i)).parents_end-mc.at(mc_ind.at(i)).parents_begin<< std::endl;
+
+      for (size_t j = mc.at(mc_ind.at(i)).parents_begin; j < mc.at(mc_ind.at(i)).parents_end; ++j){
+	//std::cout << "     j="<<j << "  index  " << ind.at(j) << "  PDG ID " << mc.at(ind.at(j)).PDG << std::endl;
+	std::vector<int>::iterator it = std::find(gmother_ind.begin(), gmother_ind.end(), ind.at(j));
+	if (it==gmother_ind.end())gmother_ind.push_back(ind.at(j));
+      }
+    }
+
+    ROOT::VecOps::RVec<int> gmother_indRVec;
+    for (size_t i = 0; i < gmother_ind.size(); ++i)gmother_indRVec.push_back(gmother_ind.at(i));
+    p.gmother_ind = gmother_indRVec;
+    //std::cout << "found n mothers="<<mother_ind.size()<<std::endl;
+
+  }
+
+  /*std::cout <<"nvx MC  " << result.size()<<std::endl;
+  for (size_t j = 0; j < result.size(); ++j)
+  std::cout <<"n part="<<result.at(j).mc_ind.size()<<"  x=" << result.at(j).vertex[0] <<"  y=" << result.at(j).vertex[1] <<"  z=" << result.at(j).vertex[2] <<std::endl;*/
+
+  return result;
+}
+
+float get_distance(edm4hep::Vector3f v1,
+			    TVector3 v2,
+			    int comp){
+
+  float result;
+  if      (comp==0) result = v1.x - v2[0];
+  else if (comp==1) result = v1.y - v2[1];
+  else if (comp==2) result = v1.z - v2[2];
+
+  else              result = sqrt( pow( v1.x - v2[0], 2) +
+				   pow( v1.y - v2[1], 2) +
+				   pow( v1.z - v2[2], 2));
+  return result;
+
+}
+
+float get_distance(TVector3 v1, TVector3 v2){
+
+  return sqrt( pow( v1[0] - v2[0], 2) +
+	       pow( v1[1] - v2[1], 2) +
+	       pow( v1[2] - v2[2], 2));
+}
+
+float get_distanceVertex(edm4hep::VertexData v1, edm4hep::VertexData v2, int comp){
+
+  float result;
+  if      (comp==0) result = v1.position.x - v2.position.x;
+  else if (comp==1) result = v1.position.y - v2.position.y;
+  else if (comp==2) result = v1.position.z - v2.position.z;
+
+  else              result = sqrt( pow( v1.position.x - v2.position.x, 2) +
+				   pow( v1.position.y - v2.position.y, 2) +
+				   pow( v1.position.z - v2.position.z, 2));
+  return result;
+
+}
+
+float get_distanceErrorVertex(edm4hep::VertexData v1, edm4hep::VertexData v2, int comp){
+
+  const auto& v1_covMatrix = v1.covMatrix;
+  const auto& v2_covMatrix = v2.covMatrix;
+
+  //when error on x, y, z only
+  if      (comp==0) return sqrt(v1_covMatrix[0]+v2_covMatrix[0]);
+  else if (comp==1) return sqrt(v1_covMatrix[2]+v2_covMatrix[2]);
+  else if (comp==2) return sqrt(v1_covMatrix[5]+v2_covMatrix[5]);
+
+  float result;
+
+  edm4hep::Vector3f v1_position = v1.position;
+  edm4hep::Vector3f v2_position = v2.position;
+
+  float distance = get_distanceVertex(v1, v2, comp);
+
+  float x =
+    (v1_position[0]-v2_position[0])*(v1_covMatrix[0]+v2_covMatrix[0]) +
+    (v1_position[1]-v2_position[1])*(v1_covMatrix[1]+v2_covMatrix[1]) +
+    (v1_position[2]-v2_position[2])*(v1_covMatrix[3]+v2_covMatrix[3]) ;
+
+  float y =
+    (v1_position[0]-v2_position[0])*(v1_covMatrix[1]+v2_covMatrix[1]) +
+    (v1_position[1]-v2_position[1])*(v1_covMatrix[2]+v2_covMatrix[2]) +
+    (v1_position[2]-v2_position[2])*(v1_covMatrix[4]+v2_covMatrix[4]) ;
+
+  float z =
+    (v1_position[0]-v2_position[0])*(v1_covMatrix[3]+v2_covMatrix[3]) +
+    (v1_position[1]-v2_position[1])*(v1_covMatrix[4]+v2_covMatrix[4]) +
+    (v1_position[2]-v2_position[2])*(v1_covMatrix[5]+v2_covMatrix[5]) ;
+
+  //\sigma_d = (\vec{x}_1-\vec{x}_2)^t\{C_1+C_2|}(\vec{x}_1-\vec{x}_2)/d^2
+  //Where d is the distance between the two vertices
+  //= \Sqrt((\vec{x}_1-\vec{x}_2)^t(\vec{x}_1-\vec{x}_2))
+
+  x = x*(v1_position[0]-v2_position[0]);
+  y = y*(v1_position[1]-v2_position[1]);
+  z = z*(v1_position[2]-v2_position[2]);
+
+  result = x+y+z;
+  if (result>0)
+    result = sqrt((result)/pow(distance,2));
+  else result=0;
+
+  /*
+  TVectorD x1(3);
+  x1(0) = v1_position[0];
+  x1(1) = v1_position[1];
+  x1(2) = v1_position[2];
+
+  TVectorD x2(3);
+  x2(0) = v2_position[0];
+  x2(1) = v2_position[1];
+  x2(2) = v2_position[2];
+
+  TVectorD xdiff = x1-x2;
+
+  TMatrixDSym C1(3);
+  C1[0][0] = v1_covMatrix[0];
+
+  C1[1][0] = v1_covMatrix[1];
+  C1[1][1] = v1_covMatrix[2];
+
+  C1[0][1] = v1_covMatrix[1];
+
+  C1[2][0] = v1_covMatrix[3];
+  C1[2][1] = v1_covMatrix[4];
+  C1[2][2] = v1_covMatrix[5];
+
+  C1[0][2] = v1_covMatrix[3];
+  C1[1][2] = v1_covMatrix[4];
+
+  TMatrixDSym C2(3);
+  C2[0][0] = v2_covMatrix[0];
+
+  C2[1][0] = v2_covMatrix[1];
+  C2[1][1] = v2_covMatrix[2];
+
+  C2[0][1] = v2_covMatrix[1];
+
+  C2[2][0] = v2_covMatrix[3];
+  C2[2][1] = v2_covMatrix[4];
+  C2[2][2] = v2_covMatrix[5];
+
+  C2[0][2] = v2_covMatrix[3];
+  C2[1][2] = v2_covMatrix[4];
+
+  TMatrixDSym Csum = C1+C2;
+  Double_t d = TMath::Sqrt(xdiff(0)*xdiff(0) +xdiff(1)*xdiff(1) +xdiff(2)*xdiff(2));
+  TVectorD xDir = (1./d)*xdiff;
+  //
+  Double_t sig_d = TMath::Sqrt(Csum.Similarity(xDir));
+
+  std::cout << "my result " << result << "  FB  " << sig_d <<std::endl;
+  */
+
+  return result;
+}
+
+sel_PV::sel_PV(bool arg_closest):m_closest(arg_closest){};
+Vertexing::FCCAnalysesVertex
+sel_PV::operator()(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> pv){
+
+  Vertexing::FCCAnalysesVertex result;
+
+  float min=999999;
+  for (auto& p: pv){
+    edm4hep::VertexData v = p.vertex;
+    float dist=sqrt( pow( v.position.x, 2) + pow( v.position.y, 2) + pow( v.position.z, 2));
+    if (dist < min) {min=dist; result = p;}
+  }
+  return result;
+}
+
+filter_PV::filter_PV(bool arg_pv):m_pv(arg_pv){};
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
+filter_PV::operator()(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in,
+			       ROOT::VecOps::RVec<int> index){
+
+  ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
+
+  for (auto & p: in) {
+    bool found=false;
+    for (size_t i = 0; i < index.size(); ++i) {
+      const int track_index = index.at(i);
+      if (track_index >= 0 &&
+          p.tracks_begin == static_cast<unsigned int>(track_index)) {
+        found = true;
+        break;
+      }
+    }
+    if (found==false && m_pv==false)result.push_back(p);
+    else if (found==true && m_pv==true)result.push_back(p);
+  }
+  return result;
+}
+
+bool isPV(edm4hep::ReconstructedParticleData recop, ROOT::VecOps::RVec<int> pvindex){
+
+  for (size_t i = 0; i < pvindex.size(); ++i) {
+    const int track_index = pvindex.at(i);
+    if (track_index >= 0 &&
+        recop.tracks_begin == static_cast<unsigned int>(track_index))
+      return true;
+  }
+  return false;
+}
+
+ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> get_RP_atVertex(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+										ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex){
+
+  for (auto &p:vertex){
+    ROOT::VecOps::RVec<int> reco_ind = p.reco_ind;
+    ROOT::VecOps::RVec< TVector3 >  updated_track_momentum_at_vertex = p.updated_track_momentum_at_vertex;
+
+    for (size_t i = 0; i < reco_ind.size(); ++i) {
+      recop.at(reco_ind.at(i)).momentum.x = updated_track_momentum_at_vertex.at(i).Px();
+      recop.at(reco_ind.at(i)).momentum.y = updated_track_momentum_at_vertex.at(i).Py();
+      recop.at(reco_ind.at(i)).momentum.z = updated_track_momentum_at_vertex.at(i).Pz();
+      //recop.at(reco_ind.at(i)).mass = 0.13957039;
+      recop.at(reco_ind.at(i)).energy = sqrt(pow(updated_track_momentum_at_vertex.at(i).Px(),2) +
+					     pow(updated_track_momentum_at_vertex.at(i).Py(),2) +
+					     pow(updated_track_momentum_at_vertex.at(i).Pz(),2) +
+					     pow(recop.at(reco_ind.at(i)).mass,2));
+    }
+  }
+  return recop;
+}
+
+ROOT::VecOps::RVec<float> get_Vertex_thrusthemis_angle(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+								ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+								ROOT::VecOps::RVec<float> thrust){
+  ROOT::VecOps::RVec<float> result;
+
+  for (auto &p:vertex){
+    ROOT::VecOps::RVec<int> reco_ind = p.reco_ind;
+    TLorentzVector tlv;
+    for (auto &i:reco_ind){
+      TLorentzVector tlvtmp = Core::ReconstructedParticle::get_tlv(recop.at(i));
+      tlv+=tlvtmp;
+    }
+
+    float angle = EventShape::getAxisCosTheta(thrust, tlv.Px(), tlv.Py(), tlv.Pz());
+    result.push_back(angle);
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<float> get_DVertex_thrusthemis_angle(ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vertex,
+								ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
+								ROOT::VecOps::RVec<float> thrust){
+  ROOT::VecOps::RVec<float> result;
+
+  for (auto &p:vertex){
+    if (isPrimaryVtx(p.vertex))continue;
+    ROOT::VecOps::RVec<int> reco_ind = p.reco_ind;
+    TLorentzVector tlv;
+    for (auto &i:reco_ind){
+      TLorentzVector tlvtmp = Core::ReconstructedParticle::get_tlv(recop.at(i));
+      tlv+=tlvtmp;
+    }
+
+    float angle = EventShape::getAxisCosTheta(thrust, tlv.Px(), tlv.Py(), tlv.Pz());
+    result.push_back(angle);
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<int> get_Vertex_thrusthemis(ROOT::VecOps::RVec<float> angle,
+							int index){
+  ROOT::VecOps::RVec<int> result;
+  for (auto &p:angle){
+
+    //positive angle == min energy
+    if (index==1){
+      if( p>0.) result.push_back(1);
+      else result.push_back(0);
+    }
+
+    else if (index==0){
+      if( p>0.) result.push_back(0);
+      else result.push_back(1);
+    }
+    else std::cout <<"unidentified index in get_Vertex_thrusthemis" <<std::endl;
+  }
+  return result;
+}
+
+ROOT::VecOps::RVec<int> get_Vertex_thrusthemis_emin(ROOT::VecOps::RVec<float> angle,
+							     float eneg,
+							     float epos){
+  ROOT::VecOps::RVec<int> result;
+  for (auto &p:angle){
+
+    if (eneg<epos && p<0.) result.push_back(1);
+    else if (eneg>epos && p>0.) result.push_back(1);
+    else result.push_back(0);
+  }
+  return result;
+
+}
+
+} // namespace FCCAnalyses::Vertexing

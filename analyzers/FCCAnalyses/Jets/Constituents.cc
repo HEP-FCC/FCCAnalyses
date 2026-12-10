@@ -127,7 +127,8 @@ namespace FCCAnalyses
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_p(const rv::RVec<FCCAnalysesJetConstituents> &jcs)
     {
-      return cast_constituent(jcs, Core::ReconstructedParticle::get_p);
+      return cast_constituent(jcs, static_cast<rv::RVec<float> (*)(rv::RVec<edm4hep::ReconstructedParticleData>)>(
+                                       Core::ReconstructedParticle::get_p));
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_e(const rv::RVec<FCCAnalysesJetConstituents> &jcs)

@@ -92,3 +92,13 @@ TEST_CASE("sel_absType__neg_type", "[ReconstructedParticle]") {
   REQUIRE_THROWS_AS(FCCAnalyses::Core::ReconstructedParticle::sel_absType(-17),
                     std::invalid_argument);
 }
+
+TEST_CASE("get_p", "[basics]") {
+  edm4hep::ReconstructedParticleData p;
+  p.momentum.x = 1.;
+  p.momentum.y = 2.;
+  p.momentum.z = 2.;
+  p.mass = -1e3;
+
+  REQUIRE(FCCAnalyses::Core::ReconstructedParticle::get_p(p) == Catch::Approx(3.));
+}

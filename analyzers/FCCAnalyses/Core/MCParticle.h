@@ -82,7 +82,6 @@ namespace Core::MCParticle{
     TLorentzVector  operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
   };
 
-
  /// return a list of indices that correspond to a given MC decay. The list contains the index of the mother, followed by the indices of the daughters, in the order specified. If m_inclusiveDecay is true, the list of daughters is the minimum required for the mother's decay (otherwise, the list is the exact daughters required for the mother's decay). In case there are several such decays in the event, keep only the first one.
   struct get_indices{
     get_indices( int pdg_mother, std::vector<int> pdg_daughters, bool stableDaughters, bool chargeConjugateMother, bool chargeConjugateDaughters, bool inclusiveDecay ) ;
@@ -115,7 +114,6 @@ namespace Core::MCParticle{
 								     bool m_stableDaughters,
                                         			     ROOT::VecOps::RVec<edm4hep::MCParticleData> in ,
 								     ROOT::VecOps::RVec<int> ind);
-
 
   /// return the parent index of a given list of MC particles
   ROOT::VecOps::RVec<int> get_parentid(ROOT::VecOps::RVec<int> mcind, ROOT::VecOps::RVec<edm4hep::MCParticleData> mc, ROOT::VecOps::RVec<int> parents);
@@ -225,7 +223,6 @@ namespace Core::MCParticle{
                                                  ROOT::VecOps::RVec<edm4hep::MCParticleData> in,
                                                  ROOT::VecOps::RVec<int> ind);
 
-
   /// return the pdg ID of the parent of a lepton (pre-FSR)
   int get_lepton_origin(int idx,
                         const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
@@ -239,8 +236,39 @@ namespace Core::MCParticle{
                                              const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
                                              const ROOT::VecOps::RVec<int> &ind);
 
-
 }//end NS Core::MCParticle
 
 }//end NS FCCAnalyses
+
+namespace FCCAnalyses::Core::MCParticle {
+
+  ROOT::VecOps::RVec<int> get_MCMother1(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+					ROOT::VecOps::RVec<int> ind);
+
+  ROOT::VecOps::RVec<int> get_MCMother2(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+					ROOT::VecOps::RVec<int> ind);
+
+  ROOT::VecOps::RVec<int> get_MCDaughter1(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+					  ROOT::VecOps::RVec<int> ind);
+
+  ROOT::VecOps::RVec<int> get_MCDaughter2(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+					  ROOT::VecOps::RVec<int> ind);
+
+  ROOT::VecOps::RVec<int> get_MCMother2(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
+					ROOT::VecOps::RVec<int> ind);
+
+  ROOT::VecOps::RVec<int> getMC_daughter(int daughterindex,
+					 ROOT::VecOps::RVec<edm4hep::MCParticleData> in,
+					 ROOT::VecOps::RVec<int> ind);
+
+  ROOT::VecOps::RVec<int> getMC_parent(int parentindex,
+				       ROOT::VecOps::RVec<edm4hep::MCParticleData> in,
+				       ROOT::VecOps::RVec<int> ind);
+
+  int getMC_parent(int parentindex,
+		   edm4hep::MCParticleData in,
+		   ROOT::VecOps::RVec<int> ind);
+
+} // namespace FCCAnalyses::Core::MCParticle
+
 #endif
