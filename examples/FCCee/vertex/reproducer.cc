@@ -14,13 +14,13 @@ R__LOAD_LIBRARY(libFCCAnalyses)
 #include "edm4hep/TrackState.h"
 #include "edm4hep/TrackCollection.h"
 
-#include "VertexFinderActs.h"
+#include "FCCAnalyses/Vertexing/FinderActs.h"
 #include "ROOT/RVec.hxx"
 
 void reproducer()
 {
 
-  gInterpreter->ProcessLine("#include \"VertexFinderActs.h\"");
+  gInterpreter->ProcessLine("#include \"FCCAnalyses/Vertexing/FinderActs.h\"");
   gSystem->Load("libpodio");
   gSystem->Load("libpodioDict");
   gSystem->Load("libpodioRootIO");

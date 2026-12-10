@@ -152,6 +152,7 @@ install(PROGRAMS bin/fccanalysis DESTINATION "${CMAKE_INSTALL_BINDIR}")
 
 file(GLOB _run_python_files python/*.py)
 install(FILES ${_run_python_files} DESTINATION ${CMAKE_INSTALL_PREFIX}/python)
+install(FILES doc/migration/v0.15.0.yaml DESTINATION ${CMAKE_INSTALL_PREFIX}/share/migration)
 install(PROGRAMS
   scripts/dirac/run_dirac_submission.sh
   scripts/dirac/run_fccanalysis.sh

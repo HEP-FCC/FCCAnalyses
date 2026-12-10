@@ -29,6 +29,16 @@ set_tests_properties(
 )
 
 add_test(
+  NAME migration_map
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/scripts/check_migration_map.py
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+)
+set_tests_properties(
+  migration_map
+  PROPERTIES LABELS "unit;migration"
+)
+
+add_test(
   NAME grid_submission_worker_wrapper
   COMMAND ${CMAKE_CURRENT_LIST_DIR}/scripts/test_run_fccanalysis.sh
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
