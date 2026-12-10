@@ -52,8 +52,8 @@ def get_file_path(url, filename):
 weaver_preproc = get_file_path(url_preproc, local_preproc)
 weaver_model = get_file_path(url_model, local_model)
 
-from addons.ONNXRuntime.jetFlavourHelper import JetFlavourHelper
-from addons.FastJet.jetClusteringHelper import (
+from analyzers.Jets.jetFlavourHelper import JetFlavourHelper
+from analyzers.Jets.jetClusteringHelper import (
     ExclusiveJetClusteringHelper,
 )
 

@@ -10,7 +10,7 @@
 #include "edm4hep/ReconstructedParticleData.h"
 #include "edm4hep/MCParticleData.h"
 #include "edm4hep/ParticleIDData.h"
-#include "ReconstructedParticle2MC.h"
+#include "FCCAnalyses/Core/ReconstructedParticle2MC.h"
 
 
 namespace FCCAnalyses { namespace ZHfunctions {

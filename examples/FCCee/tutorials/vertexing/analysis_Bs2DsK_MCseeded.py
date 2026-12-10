@@ -20,8 +20,8 @@ ReconstructedDs_code='''
 //      -- tracks in input = the DsTracks
 //
 
-#include "FCCAnalyses/VertexFitterSimple.h"
-#include "FCCAnalyses/VertexingUtils.h"
+#include "FCCAnalyses/Vertexing/FitterSimple.h"
+#include "FCCAnalyses/Vertexing.h"
 
 
 ROOT::VecOps::RVec<edm4hep::TrackState>  ReconstructedDs( ROOT::VecOps::RVec<edm4hep::TrackState>  tracks,
@@ -102,8 +102,8 @@ ROOT::VecOps::RVec<edm4hep::TrackState>  ReconstructedDs( ROOT::VecOps::RVec<edm
 
 Momentum_ReconstructedDs_code='''
 
-#include "FCCAnalyses/VertexFitterSimple.h"
-#include "FCCAnalyses/VertexingUtils.h"
+#include "FCCAnalyses/Vertexing/FitterSimple.h"
+#include "FCCAnalyses/Vertexing.h"
 
 TVector3 Momentum_ReconstructedDs( edm4hep::TrackState Ds_pseudoTrack ) {
 
@@ -121,8 +121,8 @@ TVector3 Momentum_ReconstructedDs( edm4hep::TrackState Ds_pseudoTrack ) {
 
 
 Tracks_for_the_Bs_vertex_code='''
-#include "FCCAnalyses/VertexingUtils.h"
-#include "FCCAnalyses/ReconstructedParticle.h"
+#include "FCCAnalyses/Vertexing.h"
+#include "FCCAnalyses/Core/ReconstructedParticle.h"
 
 ROOT::VecOps::RVec<edm4hep::TrackState>  tracks_for_fitting_the_Bs_vertex(
                                 ROOT::VecOps::RVec<edm4hep::TrackState>  ReconstructedDs,

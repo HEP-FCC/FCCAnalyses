@@ -90,8 +90,8 @@ local_model = "{}/{}.onnx".format(model_dir, model_name)
 weaver_preproc = get_file_path(url_preproc, local_preproc)
 weaver_model = get_file_path(url_model, local_model)
 
-from addons.ONNXRuntime.jetFlavourHelper import JetFlavourHelper
-from addons.FastJet.jetClusteringHelper import ExclusiveJetClusteringHelper
+from analyzers.Jets.jetFlavourHelper import JetFlavourHelper
+from analyzers.Jets.jetClusteringHelper import ExclusiveJetClusteringHelper
 
 output_branches = []
 

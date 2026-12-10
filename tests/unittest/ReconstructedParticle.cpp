@@ -1,5 +1,5 @@
 // FCCAnalyses
-#include "FCCAnalyses/ReconstructedParticle.h"
+#include "FCCAnalyses/Core/ReconstructedParticle.h"
 
 // Catch2
 #include "catch2/catch_approx.hpp"

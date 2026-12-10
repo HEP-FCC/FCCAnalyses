@@ -24,8 +24,8 @@
 #include <edm4hep/SimCalorimeterHitCollection.h>
 
 // FCCAnalyses
-#include "FCCAnalyses/SmearObjects.h"
-#include "FCCAnalyses/VertexingUtils.h"
+#include "FCCAnalyses/Smearing.h"
+#include "FCCAnalyses/Vertexing.h"
 
 const std::string getKey4hepOsAndStackType() {
   std::string result;

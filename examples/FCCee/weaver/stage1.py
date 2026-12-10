@@ -4,8 +4,8 @@ from examples.FCCee.weaver.config import (
     variables_event,
 )
 
-from addons.ONNXRuntime.jetFlavourHelper import JetFlavourHelper
-from addons.FastJet.jetClusteringHelper import ExclusiveJetClusteringHelper
+from analyzers.Jets.jetFlavourHelper import JetFlavourHelper
+from analyzers.Jets.jetClusteringHelper import ExclusiveJetClusteringHelper
 
 testFile = 'https://fccsw.web.cern.ch/fccsw/analysis/test-samples/' \
            'edm4hep099/wzp6_ee_nunuH_Hss_ecm240.root'

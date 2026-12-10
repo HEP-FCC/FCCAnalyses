@@ -38,10 +38,10 @@ function(add_integration_test _testname)
           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
           )
   set_property(TEST fccanalysisrun_${_testname} APPEND PROPERTY ENVIRONMENT
-    LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}/analyzers/dataframe:$ENV{LD_LIBRARY_PATH}
+    LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}/analyzers:$ENV{LD_LIBRARY_PATH}
     PYTHONPATH=${CMAKE_SOURCE_DIR}/python:${INSTALL_SHARE_DIR}/examples:${CMAKE_BINARY_DIR}:$ENV{PYTHONPATH}
     PATH=${CMAKE_SOURCE_DIR}/bin:${CMAKE_BINARY_DIR}:$ENV{PATH}
-    ROOT_INCLUDE_PATH=${CMAKE_SOURCE_DIR}/analyzers/dataframe:$ENV{ROOT_INCLUDE_PATH}
+    ROOT_INCLUDE_PATH=${CMAKE_SOURCE_DIR}/analyzers:$ENV{ROOT_INCLUDE_PATH}
     TEST_INPUT_DATA_DIR=${TEST_INPUT_DATA_DIR}
     )
 endfunction()
@@ -52,10 +52,10 @@ function(add_generic_test _testname _testcmd)
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_property(TEST ${_testname}
                APPEND PROPERTY ENVIRONMENT
-               LD_LIBRARY_PATH=${CMAKE_INSTALL_FULL_LIBDIR}:${CMAKE_BINARY_DIR}/analyzers/dataframe:$ENV{LD_LIBRARY_PATH}
+               LD_LIBRARY_PATH=${CMAKE_INSTALL_FULL_LIBDIR}:${CMAKE_BINARY_DIR}/analyzers:$ENV{LD_LIBRARY_PATH}
                PYTHONPATH=${CMAKE_SOURCE_DIR}/python:$ENV{PYTHONPATH}
                PATH=${CMAKE_SOURCE_DIR}/bin:${CMAKE_BINARY_DIR}:$ENV{PATH}
-               ROOT_INCLUDE_PATH=${CMAKE_INSTALL_FULL_LIBDIR}:${CMAKE_SOURCE_DIR}/analyzers/dataframe:$ENV{ROOT_INCLUDE_PATH}
+               ROOT_INCLUDE_PATH=${CMAKE_INSTALL_FULL_LIBDIR}:${CMAKE_SOURCE_DIR}/analyzers:$ENV{ROOT_INCLUDE_PATH}
                TEST_INPUT_DATA_DIR=${TEST_INPUT_DATA_DIR})
 endfunction()
 
@@ -66,46 +66,10 @@ function(add_standalone_test _testname)
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
   )
   set_property(TEST fccanalysis_standalone_${_testname} APPEND PROPERTY ENVIRONMENT
-               LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}/e4hsource:${CMAKE_BINARY_DIR}/analyzers/dataframe:$ENV{LD_LIBRARY_PATH}
+               LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}/e4hsource:${CMAKE_BINARY_DIR}/analyzers:$ENV{LD_LIBRARY_PATH}
                PYTHONPATH=${CMAKE_SOURCE_DIR}/python:$ENV{PYTHONPATH}
                PATH=${CMAKE_SOURCE_DIR}/bin:${CMAKE_BINARY_DIR}:$ENV{PATH}
-               ROOT_INCLUDE_PATH=${CMAKE_BINARY_DIR}/e4hsource:${CMAKE_SOURCE_DIR}/analyzers/dataframe:$ENV{ROOT_INCLUDE_PATH}
+               ROOT_INCLUDE_PATH=${CMAKE_BINARY_DIR}/e4hsource:${CMAKE_SOURCE_DIR}/analyzers:$ENV{ROOT_INCLUDE_PATH}
                TEST_INPUT_DATA_DIR=${TEST_INPUT_DATA_DIR}
   )
 endfunction()
-
-macro(fccanalyses_addon_build _name)
-  set(options)
-  set(one_val)
-  set(multi_vals SOURCES EXT_LIBS EXT_HEADERS INSTALL_COMPONENT)
-  cmake_parse_arguments(ARG "${options}" "${one_val}" "${multi_vals}" ${ARGN})
-  if(ARG_SOURCES)
-    set(sources)
-    foreach(_s ${ARG_SOURCES})
-      file(GLOB s "${_s}")
-      list(APPEND sources ${s})
-    endforeach()
-    add_library(${_name} SHARED ${sources})
-    target_include_directories(${_name} PUBLIC $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/addons>
-                                               $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/analyzers/dataframe>)
-    if(ARG_EXT_LIBS)
-      target_link_libraries(${_name} PUBLIC ${ARG_EXT_LIBS})
-    endif()
-    if(ARG_EXT_HEADERS)
-      target_include_directories(${_name} PUBLIC ${ARG_EXT_HEADERS})
-    endif()
-  else() # interfacing library (only includes)
-    add_library(${_name} INTERFACE)
-  endif()
-  if(ARG_INSTALL_COMPONENT)
-    list(APPEND ADDONS_LIBRARIES ${_name})
-    set(ADDONS_LIBRARIES ${ADDONS_LIBRARIES} PARENT_SCOPE)
-    #----- installation rules
-    install(TARGETS ${_name}
-            EXPORT FCCAnalysesTargets
-            RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT bin
-            LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT shlib
-            PUBLIC_HEADER DESTINATION "${INSTALL_INCLUDE_DIR}/${_name}"
-            COMPONENT ${ARG_INSTALL_COMPONENT})
-  endif()
-endmacro()

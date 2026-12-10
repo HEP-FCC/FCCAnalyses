@@ -28,3 +28,17 @@ catch_discover_tests(unittest
     TEST_SPEC ${filter_tests} # discover only tests that are known to not fail
     TEST_DL_PATHS $<TARGET_FILE_DIR:FCCAnalyses> # Path to the current FCCAnalyses shared library
 )
+
+if(WITH_ONNX)
+  add_executable(onnxruntime-unittest onnxtest.cpp)
+  target_link_libraries(onnxruntime-unittest PRIVATE Catch2::Catch2WithMain
+                                             PUBLIC FCCAnalyses)
+  target_compile_definitions(onnxruntime-unittest PUBLIC
+                             "-DTEST_INPUT_DATA_DIR=${TEST_INPUT_DATA_DIR}")
+  catch_discover_tests(onnxruntime-unittest
+      WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
+      TEST_PREFIX "UT_"
+      TEST_SPEC ${filter_tests}
+      TEST_DL_PATHS $<TARGET_FILE_DIR:FCCAnalyses>
+  )
+endif()

@@ -53,6 +53,11 @@ set(INSTALL_SHARE_DIR "${CMAKE_INSTALL_PREFIX}/share" CACHE PATH
 
 find_package(ROOT REQUIRED COMPONENTS ROOTVecOps ROOTDataFrame TMVA TMVAUtils)
 find_package(EDM4HEP REQUIRED)  # will find also podio
+# EDM4HEP's package version file accepts only the same major version, hence
+# the explicit check
+if(EDM4HEP_VERSION VERSION_LESS 0.99.2)
+  message(FATAL_ERROR "EDM4hep >= 0.99.2 is required, found ${EDM4HEP_VERSION}!")
+endif()
 find_package(TBB REQUIRED COMPONENTS tbb)
 
 # need to use our own FindFastJet.cmake
@@ -106,6 +111,17 @@ if(WITH_ONNX)
   endif()
 endif()
 
+if(WITH_ONNX)
+  find_package(nlohmann_json QUIET)
+  if(nlohmann_json_FOUND)
+  elseif(WITH_ONNX STREQUAL AUTO)
+    message(WARNING "nlohmann's JSON library not found. Skipping ONNX-dependent analyzers.")
+    set(WITH_ONNX OFF)
+  else()
+    message(FATAL_ERROR "Failed to locate nlohmann's JSON library!")
+  endif()
+endif()
+
 if(WITH_ONNX AND BUILD_TESTING) # currently these files are only needed by ONNX-parts
 # Grab the test files into a cached directory
   if(NOT DEFINED CACHE{TEST_INPUT_DATA_DIR})
@@ -151,9 +167,7 @@ install(DIRECTORY examples DESTINATION ${CMAKE_INSTALL_PREFIX}/share/examples)
 
 #--- Descend into subdirectories ----------------------------------------------
 
-set(ADDONS_LIBRARIES CACHE STRING "List of external libraries the RDF utilities will be linked against")
-add_subdirectory(addons)
-add_subdirectory(analyzers/dataframe)
+add_subdirectory(analyzers)
 
 if(FCCANALYSES_DOCUMENTATION)
   include(cmake/FCCAnalysesDoxygen.cmake)

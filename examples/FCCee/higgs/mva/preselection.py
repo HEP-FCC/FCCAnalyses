@@ -1,5 +1,5 @@
 
-from addons.TMVAHelper.TMVAHelper import TMVAHelperXGB
+from analyzers.ML.TMVAHelper import TMVAHelperXGB
 
 # list of processes (mandatory)
 processList = {

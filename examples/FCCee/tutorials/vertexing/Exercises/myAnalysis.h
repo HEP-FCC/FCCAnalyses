@@ -15,13 +15,13 @@
 #include "ROOT/RVec.hxx"
 #include "edm4hep/ReconstructedParticle.h"
 
-#include "FCCAnalyses/VertexingUtils.h"
+#include "FCCAnalyses/Vertexing.h"
 
 #include "TLorentzVector.h"
 #include "edm4hep/ReconstructedParticleData.h"
 
-#include "FCCAnalyses/ReconstructedParticle2Track.h"
-#include "FCCAnalyses/VertexFitterSimple.h"
+#include "FCCAnalyses/Core/ReconstructedParticle.h"
+#include "FCCAnalyses/Vertexing/FitterSimple.h"
 
 #include <random>
 #include <chrono>

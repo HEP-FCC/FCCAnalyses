@@ -7,8 +7,8 @@
 #include "edm4hep/MCParticleData.h"
 #include "edm4hep/SimCalorimeterHitData.h"
 // FCCAnalyses
-#include "FCCAnalyses/ReconstructedParticle2MC.h"
-#include "FCCAnalyses/SmearObjects.h"
+#include "FCCAnalyses/Core/ReconstructedParticle2MC.h"
+#include "FCCAnalyses/Smearing.h"
 
 int main(int argc, const char *argv[]) {
 #if ROOT_VERSION_CODE >= ROOT_VERSION(6, 36, 0)

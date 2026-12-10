@@ -1,4 +1,4 @@
-#include "FCCAnalyses/JetClusteringUtilsSource.h"
+#include "FCCAnalyses/PodioSource/JetClustering.h"
 
 // Catch2
 #include "catch2/catch_test_macros.hpp"

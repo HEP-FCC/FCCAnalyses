@@ -11,8 +11,8 @@ model_name = "TRAINING_70M_7labels_4GPUs_newKey4Hep_LongJob2"
 weaver_preproc = "{}/{}_preprocess.json".format(model_dir, model_name)
 weaver_model = "{}/{}_best_epoch_state.onnx".format(model_dir, model_name)
 
-from addons.ONNXRuntime.jetFlavourHelper import JetFlavourHelper
-from addons.FastJet.jetClusteringHelper import ExclusiveJetClusteringHelper
+from analyzers.Jets.jetFlavourHelper import JetFlavourHelper
+from analyzers.Jets.jetClusteringHelper import ExclusiveJetClusteringHelper
 
 jetFlavourHelper = None
 jetClusteringHelper = None
