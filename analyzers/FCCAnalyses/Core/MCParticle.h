@@ -119,13 +119,13 @@ namespace Core::MCParticle{
   ROOT::VecOps::RVec<float> get_time(ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
 
   /// return the PDG of the input MCParticles
-  ROOT::VecOps::RVec<float> get_pdg(ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
+  ROOT::VecOps::RVec<int> get_pdg(ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
 
   /// return the generator status of the input MCParticles
-  ROOT::VecOps::RVec<float> get_genStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
+  ROOT::VecOps::RVec<int> get_genStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
 
   /// return the simulation status of the input MCParticles
-  ROOT::VecOps::RVec<float> get_simStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
+  ROOT::VecOps::RVec<int> get_simStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
 
   /// return the production vertex of the input MCParticles
   ROOT::VecOps::RVec<edm4hep::Vector3d> get_vertex(ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
