@@ -1,4 +1,5 @@
 #include "FCCAnalyses/Vertexing.h"
+#include "FCCAnalyses/Core/Constants.h"
 #include "edm4hep/EDM4hepVersion.h"
 #if __has_include("edm4hep/utils/bit_utils.h")
 #include "edm4hep/utils/bit_utils.h"
@@ -523,7 +524,7 @@ double get_invM(FCCAnalysesVertex vertex) {
       vertex.updated_track_momentum_at_vertex;
 
   TLorentzVector p4_vtx;
-  const double m = 0.13957039; // pion mass
+  const double m = Core::Constants::m_pi; // pion mass
 
   for (TVector3 p_tr : p_tracks) {
     TLorentzVector p4_tr;
@@ -546,7 +547,7 @@ get_invM(ROOT::VecOps::RVec<FCCAnalysesVertex> vertices) {
         vertex.updated_track_momentum_at_vertex;
 
     TLorentzVector p4_vtx;
-    const double m = 0.13957039; // pion mass
+    const double m = Core::Constants::m_pi; // pion mass
 
     for (TVector3 p_tr : p_tracks) {
       TLorentzVector p4_tr;
@@ -614,7 +615,7 @@ double get_trackE(edm4hep::TrackState track) {
 
   double result;
 
-  const double m_pi = 0.13957039;
+  const double m_pi = Core::Constants::m_pi;
 
   TVectorD par = get_trackParam(track);
   TVector3 p = ParToP(par);
@@ -1139,7 +1140,7 @@ get_invM(ROOT::VecOps::RVec<ROOT::VecOps::RVec<FCCAnalysesVertex>> vertices) {
           vertex.updated_track_momentum_at_vertex;
       //
       TLorentzVector p4_vtx;
-      const double m = 0.13957039; // pion mass
+      const double m = Core::Constants::m_pi; // pion mass
       //
       for (TVector3 p_tr : p_tracks) {
         TLorentzVector p4_tr;
@@ -2211,7 +2212,7 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> get_RP_atVertex(ROOT::Vec
       recop.at(reco_ind.at(i)).momentum.x = updated_track_momentum_at_vertex.at(i).Px();
       recop.at(reco_ind.at(i)).momentum.y = updated_track_momentum_at_vertex.at(i).Py();
       recop.at(reco_ind.at(i)).momentum.z = updated_track_momentum_at_vertex.at(i).Pz();
-      //recop.at(reco_ind.at(i)).mass = 0.13957039;
+      //recop.at(reco_ind.at(i)).mass = Core::Constants::m_pi;
       recop.at(reco_ind.at(i)).energy = sqrt(pow(updated_track_momentum_at_vertex.at(i).Px(),2) +
 					     pow(updated_track_momentum_at_vertex.at(i).Py(),2) +
 					     pow(updated_track_momentum_at_vertex.at(i).Pz(),2) +

@@ -6,6 +6,7 @@
 #include <vector>
 // ROOT
 #include "ROOT/RVec.hxx"
+#include "FCCAnalyses/Core/Kinematics.h"
 #include "TLorentzVector.h"
 // EDM4hep
 #include "edm4hep/ReconstructedParticleData.h"
@@ -68,11 +69,7 @@ struct recoilBuilder {
   };
 
   /// select ReconstructedParticles with transverse momentum greater than a minimum value [GeV]
-  struct sel_pt {
-    sel_pt(float arg_min_pt);
-    float m_min_pt = 1.; //> transverse momentum threshold [GeV]
-    ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  operator() (ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in);
-  };
+  using sel_pt = Kinematics::sel_pt<edm4hep::ReconstructedParticleData>;
 
   /// select ReconstructedParticles with absolute pseudorapidity less than a maximum absolute value
   struct sel_eta {

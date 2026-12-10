@@ -1,4 +1,5 @@
 #include "FCCAnalyses/Core/MCParticle.h"
+#include "FCCAnalyses/Core/Constants.h"
 #include <algorithm>
 #include <cstddef>
 #include <iostream>
@@ -57,19 +58,6 @@ bool get_decay::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in,  ROO
   return result;
 }
 
-sel_pt::sel_pt(float arg_min_pt) : m_min_pt(arg_min_pt) {};
-ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_pt::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<edm4hep::MCParticleData> result;
-  result.reserve(in.size());
-  for (size_t i = 0; i < in.size(); ++i) {
-    auto & p = in[i];
-    if (std::sqrt(std::pow(p.momentum.x,2) + std::pow(p.momentum.y,2)) > m_min_pt) {
-      result.emplace_back(p);
-    }
-  }
-  return result;
-}
-
 filter_pdgID::filter_pdgID(int arg_pdgid, bool arg_abs){m_pdgid = arg_pdgid; m_abs = arg_abs;};
 bool  filter_pdgID::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
   for (size_t i = 0; i < in.size(); ++i) {
@@ -105,7 +93,7 @@ TLorentzVector get_EventPrimaryVertexP4::operator() ( ROOT::VecOps::RVec<edm4hep
   for (auto & p: in) {
      if ( p.generatorStatus == m_genstatus ) {   // generator status code for the incoming particles of the hardest subprocess
        // vertex.time is in s, convert in mm here.
-       TLorentzVector res( p.vertex.x, p.vertex.y, p.vertex.z, p.time * 1.0e3 * 2.99792458e+8);
+       TLorentzVector res( p.vertex.x, p.vertex.y, p.vertex.z, p.time * 1.0e3 * Constants::c_light);
        result = res;
        found_py8 = true;
        break;
@@ -116,7 +104,7 @@ TLorentzVector get_EventPrimaryVertexP4::operator() ( ROOT::VecOps::RVec<edm4hep
      for (auto & p: in) {
         if ( p.generatorStatus == 4 ) {   // HepMC beam particles (Herwig, Sherpa, ...)
           // vertex.time is in s, convert in mm here.
-          TLorentzVector res( p.vertex.x, p.vertex.y, p.vertex.z, p.time * 1.0e3 * 2.99792458e+8);
+          TLorentzVector res( p.vertex.x, p.vertex.y, p.vertex.z, p.time * 1.0e3 * Constants::c_light);
           result = res;
           found_beam = true;
           break;
@@ -128,7 +116,7 @@ TLorentzVector get_EventPrimaryVertexP4::operator() ( ROOT::VecOps::RVec<edm4hep
      for (auto & p: in) {
         if ( p.parents_begin == p.parents_end ) {   // generators with neither convention (Whizard/STDHEP has only status 1 and 2): the beam particles are the only parentless particles
           // vertex.time is in s, convert in mm here.
-          TLorentzVector res( p.vertex.x, p.vertex.y, p.vertex.z, p.time * 1.0e3 * 2.99792458e+8);
+          TLorentzVector res( p.vertex.x, p.vertex.y, p.vertex.z, p.time * 1.0e3 * Constants::c_light);
           result = res;
           break;
         }
@@ -175,11 +163,7 @@ ROOT::VecOps::RVec<int> get_tree::operator() (ROOT::VecOps::RVec<edm4hep::MCPart
 }
 
 ROOT::VecOps::RVec<float> get_pt(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
- ROOT::VecOps::RVec<float> result;
- for (size_t i = 0; i < in.size(); ++i) {
-   result.push_back(sqrt(in[i].momentum.x * in[i].momentum.x + in[i].momentum.y * in[i].momentum.y));
- }
- return result;
+  return Kinematics::get_pt(in);
 }
 
 ROOT::VecOps::RVec<edm4hep::MCParticleData> mergeParticles(ROOT::VecOps::RVec<edm4hep::MCParticleData> x, ROOT::VecOps::RVec<edm4hep::MCParticleData> y) {
@@ -307,31 +291,15 @@ ROOT::VecOps::RVec<float> get_endPoint_z(ROOT::VecOps::RVec<edm4hep::MCParticleD
 }
 
 ROOT::VecOps::RVec<float> get_mass(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.mass);
-  }
-  return result;
+  return Kinematics::get_mass(in);
 }
 
 ROOT::VecOps::RVec<float> get_eta(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.Eta());
-  }
-  return result;
+  return Kinematics::get_eta(in);
 }
 
 ROOT::VecOps::RVec<float> get_phi(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.Phi());
-  }
-  return result;
+  return Kinematics::get_phi(in);
 }
 
 ROOT::VecOps::RVec<float> get_e(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
@@ -345,80 +313,39 @@ ROOT::VecOps::RVec<float> get_e(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) 
 }
 
 ROOT::VecOps::RVec<float> get_p(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.P());
-  }
-  return result;
+  return Kinematics::get_p(in);
 }
 
 ROOT::VecOps::RVec<float> get_px(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.momentum.x);
-  }
-  return result;
+  return Kinematics::get_px(in);
 }
 
 ROOT::VecOps::RVec<float> get_py(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.momentum.y);
-  }
-  return result;
+  return Kinematics::get_py(in);
 }
 
 ROOT::VecOps::RVec<float> get_pz(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.momentum.z);
-  }
-  return result;
+  return Kinematics::get_pz(in);
 }
 
 ROOT::VecOps::RVec<float> get_charge(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.charge);
-  }
-  return result;
+  return Kinematics::get_charge(in);
 }
 
 ROOT::VecOps::RVec<float> get_y(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.Rapidity());
-  }
-  return result;
+  return Kinematics::get_y(in);
 }
 
 ROOT::VecOps::RVec<float> get_theta(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.Theta());
-  }
-  return result;
+  return Kinematics::get_theta(in);
 }
 
 ROOT::VecOps::RVec<TLorentzVector> get_tlv(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-  ROOT::VecOps::RVec<TLorentzVector> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv);
-  }
-  return result;
+  return Kinematics::get_tlv(in);
 }
 
 int get_n(ROOT::VecOps::RVec<edm4hep::MCParticleData> x) {
-  int result =  x.size();
-  return result;
+  return Kinematics::get_n(x);
 }
 
 ROOT::VecOps::RVec<int> get_parentid(ROOT::VecOps::RVec<int> mcind, ROOT::VecOps::RVec<edm4hep::MCParticleData> mc, ROOT::VecOps::RVec<int> parents){

@@ -1,4 +1,5 @@
 #include "FCCAnalyses/Smearing.h"
+#include "FCCAnalyses/Core/Constants.h"
 #include <cstddef>
 
 // std
@@ -407,7 +408,7 @@ ROOT::VecOps::RVec<edm4hep::TrackerHit3DData> SmearedTracksTOF::operator()(
 
   TLorentzVector gen_p4;
 
-  float c_light = 2.99792458e+8;
+  float c_light = Core::Constants::c_light;
   float mm_to_sec = 1e-03 / c_light;
 
   edm4hep::TrackerHit3DData thits_0, thits_1, thits_2;

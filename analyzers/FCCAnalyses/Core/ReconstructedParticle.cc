@@ -1,4 +1,5 @@
 #include "FCCAnalyses/Core/ReconstructedParticle.h"
+#include "FCCAnalyses/Core/Constants.h"
 #include <cstddef>
 
 // Standard library
@@ -65,19 +66,6 @@ ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> sel_absType::operator()(
 /*
  *  sel_pt
  */
-sel_pt::sel_pt(float arg_min_pt) : m_min_pt(arg_min_pt) {};
-ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>  sel_pt::operator() (ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> result;
-  result.reserve(in.size());
-  for (size_t i = 0; i < in.size(); ++i) {
-    auto & p = in[i];
-    if (std::sqrt(std::pow(p.momentum.x,2) + std::pow(p.momentum.y,2)) > m_min_pt) {
-      result.emplace_back(p);
-    }
-  }
-  return result;
-}
-
 /*
  *  sel_eta
  */
@@ -255,11 +243,7 @@ float angular_separationBuilder::operator() ( ROOT::VecOps::RVec<edm4hep::Recons
 }
 
 ROOT::VecOps::RVec<float> get_pt(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in){
- ROOT::VecOps::RVec<float> result;
- for (size_t i = 0; i < in.size(); ++i) {
-   result.push_back(sqrt(in[i].momentum.x * in[i].momentum.x + in[i].momentum.y * in[i].momentum.y));
- }
- return result;
+  return Kinematics::get_pt(in);
 }
 
 ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> merge(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> x, ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> y) {
@@ -324,31 +308,15 @@ TLorentzVector get_P4vis(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> 
   }
 
 ROOT::VecOps::RVec<float> get_mass(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.mass);
-  }
-  return result;
+  return Kinematics::get_mass(in);
 }
 
 ROOT::VecOps::RVec<float> get_eta(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.Eta());
-  }
-  return result;
+  return Kinematics::get_eta(in);
 }
 
 ROOT::VecOps::RVec<float> get_phi(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.Phi());
-  }
-  return result;
+  return Kinematics::get_phi(in);
 }
 
 ROOT::VecOps::RVec<float> get_e(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
@@ -360,75 +328,35 @@ ROOT::VecOps::RVec<float> get_e(ROOT::VecOps::RVec<edm4hep::ReconstructedParticl
 }
 
 ROOT::VecOps::RVec<float> get_p(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.P());
-  }
-  return result;
+  return Kinematics::get_p(in);
 }
 
 ROOT::VecOps::RVec<float> get_px(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.momentum.x);
-  }
-  return result;
+  return Kinematics::get_px(in);
 }
 
 ROOT::VecOps::RVec<float> get_py(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.momentum.y);
-  }
-  return result;
+  return Kinematics::get_py(in);
 }
 
 ROOT::VecOps::RVec<float> get_pz(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.momentum.z);
-  }
-  return result;
+  return Kinematics::get_pz(in);
 }
 
 ROOT::VecOps::RVec<float> get_charge(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    result.push_back(p.charge);
-  }
-  return result;
+  return Kinematics::get_charge(in);
 }
 
 ROOT::VecOps::RVec<float> get_y(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.Rapidity());
-  }
-  return result;
+  return Kinematics::get_y(in);
 }
 
 ROOT::VecOps::RVec<float> get_theta(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<float> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv.Theta());
-  }
-  return result;
+  return Kinematics::get_theta(in);
 }
 
 ROOT::VecOps::RVec<TLorentzVector> get_tlv(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in) {
-  ROOT::VecOps::RVec<TLorentzVector> result;
-  for (auto & p: in) {
-    TLorentzVector tlv;
-    tlv.SetXYZM(p.momentum.x, p.momentum.y, p.momentum.z, p.mass);
-    result.push_back(tlv);
-  }
-  return result;
+  return Kinematics::get_tlv(in);
 }
 
 TLorentzVector get_tlv(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in, int index) {
@@ -458,8 +386,7 @@ get_type(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in){
 }
 
 int get_n(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> x) {
-  int result =  x.size();
-  return result;
+  return Kinematics::get_n(x);
 }
 
 ROOT::VecOps::RVec<bool>
@@ -523,15 +450,21 @@ float get_trackMom(edm4hep::TrackState &atrack) {
     return result;
   }
 
+  namespace {
+  /// Bz [T] from the track curvature omega [1/mm] and the particle pT
+  double bz_from_omega(const edm4hep::ReconstructedParticleData& p, const edm4hep::TrackState& track) {
+    const double a = Constants::c_light * 1e3 * 1e-15; //[omega] = 1/mm
+    double pt= sqrt(p.momentum.x * p.momentum.x + p.momentum.y * p.momentum.y);
+    return track.omega / a * pt * std::copysign(1.0, p.charge);
+  }
+  } // namespace
+
   ROOT::VecOps::RVec<float> getRP2TRK_Bz(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>& rps, const ROOT::VecOps::RVec<edm4hep::TrackState>& tracks) {
-    const double c_light = 2.99792458e8;
-    const double a = c_light * 1e3 * 1e-15; //[omega] = 1/mm
     ROOT::VecOps::RVec<float> out;
 
     for(auto & p: rps) {
       if(p.tracks_begin < tracks.size()) {
-	double pt= sqrt(p.momentum.x * p.momentum.x + p.momentum.y * p.momentum.y);
-	double Bz= tracks.at(p.tracks_begin).omega / a * pt * std::copysign(1.0, p.charge);
+	double Bz= bz_from_omega(p, tracks.at(p.tracks_begin));
 	out.push_back(Bz);
       } else {
 	out.push_back(-9.);
@@ -541,15 +474,11 @@ float get_trackMom(edm4hep::TrackState &atrack) {
   }
 
   float Bz(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>& rps, const ROOT::VecOps::RVec<edm4hep::TrackState>& tracks) {
-    const double c_light =  2.99792458e8;// speed of light m/sec;
-    const double a = c_light * 1e3 * 1e-15; //[omega] = 1/mm
-
     double Bz = -9;
 
     for(auto & p: rps) {
       if(p.tracks_begin < tracks.size()) {
-        double pt= sqrt(p.momentum.x * p.momentum.x + p.momentum.y * p.momentum.y);
-        Bz= tracks.at(p.tracks_begin).omega / a * pt * std::copysign(1.0, p.charge);
+        Bz= bz_from_omega(p, tracks.at(p.tracks_begin));
       }
     }
     return Bz;
@@ -560,7 +489,7 @@ float get_trackMom(edm4hep::TrackState &atrack) {
 					const TLorentzVector& V, // primary vertex
 					const float& Bz) {
 
-    const double cSpeed = 2.99792458e8 * 1.0e-9;
+    const double cSpeed = Constants::c_light * 1.0e-9;
 
     ROOT::VecOps::RVec<float> out;
 
@@ -602,7 +531,7 @@ float get_trackMom(edm4hep::TrackState &atrack) {
                                         const TLorentzVector& V, // primary vertex
                                         const float& Bz) {
 
-    const double cSpeed = 2.99792458e8 * 1.0e-9; //Reduced speed of light ???
+    const double cSpeed = Constants::c_light * 1.0e-9; //Reduced speed of light ???
 
     ROOT::VecOps::RVec<float> out;
 
@@ -650,7 +579,7 @@ float get_trackMom(edm4hep::TrackState &atrack) {
 					const TLorentzVector& V, // primary vertex
 					const float& Bz) {
 
-    const double cSpeed = 2.99792458e8 * 1.0e-9; //Reduced speed of light ???
+    const double cSpeed = Constants::c_light * 1.0e-9; //Reduced speed of light ???
 
     ROOT::VecOps::RVec<float> out;
 
@@ -687,7 +616,7 @@ float get_trackMom(edm4hep::TrackState &atrack) {
 				       const ROOT::VecOps::RVec<edm4hep::TrackState>& tracks,
 				       const float& Bz) {
 
-    const double cSpeed = 2.99792458e8 * 1.0e3 * 1.0e-15;
+    const double cSpeed = Constants::c_light * 1.0e3 * 1.0e-15;
     ROOT::VecOps::RVec<float> out;
 
     for (const auto & rp: in) {

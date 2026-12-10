@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "ROOT/RVec.hxx"
+#include "FCCAnalyses/Core/Kinematics.h"
 #include "TLorentzVector.h"
 #include "edm4hep/MCParticleData.h"
 #include "edm4hep/ParticleIDData.h"
@@ -31,11 +32,7 @@ namespace Core::MCParticle{
   };
 
   /// select MCParticles with transverse momentum greater than a minimum value [GeV]
-  struct sel_pt {
-    sel_pt(float arg_min_pt);
-    float m_min_pt = 20; //> transverse momentum threshold [GeV]
-    ROOT::VecOps::RVec<edm4hep::MCParticleData>  operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in);
-  };
+  using sel_pt = Kinematics::sel_pt<edm4hep::MCParticleData>;
 
   /// select MCParticles with their status
   struct sel_genStatus {

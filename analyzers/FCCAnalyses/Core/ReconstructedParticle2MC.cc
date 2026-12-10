@@ -1,4 +1,5 @@
 #include "FCCAnalyses/Core/ReconstructedParticle2MC.h"
+#include "FCCAnalyses/Core/Constants.h"
 #include "edm4hep/EDM4hepVersion.h"
 #include <cstddef>
 #include <iostream>
@@ -421,7 +422,7 @@ PID(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recop,
 #else
       recop.at(recind.at(i)).type = 211;
 #endif
-      recop.at(recind.at(i)).mass = 0.13957039;
+      recop.at(recind.at(i)).mass = Constants::m_pi;
       recop.at(recind.at(i)).energy = sqrt(pow(recop.at(recind.at(i)).momentum.x,2) +
 					   pow(recop.at(recind.at(i)).momentum.y,2) +
 					   pow(recop.at(recind.at(i)).momentum.z,2) +

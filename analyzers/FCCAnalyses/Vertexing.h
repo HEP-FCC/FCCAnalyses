@@ -2,6 +2,7 @@
 #define FCCANALYSES_VERTEXING_H
 
 #include <cmath>
+#include "FCCAnalyses/Core/Constants.h"
 #include <vector>
 
 #include "ROOT/RVec.hxx"
@@ -130,14 +131,14 @@ namespace Vertexing{
    */
   /// returns -1 for vertices with more than two tracks
   double get_invM_pairs( FCCAnalysesVertex vertex,
-			 double m1 = 0.13957039,
-			 double m2 = 0.13957039) ;
+			 double m1 = Core::Constants::m_pi,
+			 double m2 = Core::Constants::m_pi) ;
 
   /// Vector version of get_invM_pairs;
   /// -1 for vertices with more than two tracks
   ROOT::VecOps::RVec<double> get_invM_pairs( ROOT::VecOps::RVec<FCCAnalysesVertex> vertices,
-					     double m1 = 0.13957039,
-					     double m2 = 0.13957039 ) ;  
+					     double m1 = Core::Constants::m_pi,
+					     double m2 = Core::Constants::m_pi ) ;  
 
   /** returns the invariant mass of a vertex
    *  assuming all tracks to be pions

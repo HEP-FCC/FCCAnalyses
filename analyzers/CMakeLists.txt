@@ -6,6 +6,8 @@
 
 #--- Core: basics, MC and reconstructed particles ------------------------------
 set(core_headers
+  FCCAnalyses/Core/Constants.h
+  FCCAnalyses/Core/Kinematics.h
   FCCAnalyses/Core/Logger.h
   FCCAnalyses/Core/MCParticle.h
   FCCAnalyses/Core/ReconstructedParticle.h

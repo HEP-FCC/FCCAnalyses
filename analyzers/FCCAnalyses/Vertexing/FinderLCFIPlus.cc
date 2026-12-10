@@ -2,6 +2,7 @@
 // contact: kunal.gautam@cern.ch
 
 #include "FCCAnalyses/Vertexing/FinderLCFIPlus.h"
+#include "FCCAnalyses/Core/Constants.h"
 #include <cstddef>
 #include <iostream>
 
@@ -11,7 +12,7 @@ namespace Vertexing::FinderLCFIPlus{
 
 const bool debug_me = false;
 // if particle masses defined in a dedicated file, call those rather than defining here
-const double m_pi = 0.13957039; // pi+- mass [GeV]
+const double m_pi = Core::Constants::m_pi; // pi+- mass [GeV]
 const double m_p  = 0.93827208; // p+- mass [GeV]
 const double m_e  = 0.00051099; // e+- mass [GeV]
 //

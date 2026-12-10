@@ -1,4 +1,5 @@
 #include "FCCAnalyses/Jets/Constituents.h"
+#include "FCCAnalyses/Core/Constants.h"
 
 #include <cstddef>
 // EDM4hep
@@ -760,7 +761,7 @@ namespace FCCAnalyses
               // compute path length wrt to PV
               float L = std::sqrt((X - V.X()) * (X - V.X()) + (Y - V.Y()) * (Y - V.Y()) + (Z - V.Z()) * (Z - V.Z())) * 0.001;
               // std::cout << "tof n: " << T << "  -  L: " << L << std::endl;
-              float beta = L / (tof * 2.99792458e+8);
+              float beta = L / (tof * Core::Constants::c_light);
               float E = ct.at(j).energy;
               // std::cout << "tof: " << tof << " - L: " << L << " - beta: " << beta << " - energy: " << E <<" - true PID: "<<abs(pids.at(j))<<std::endl;
               if (beta < 1. && beta > 0.)
@@ -801,7 +802,7 @@ namespace FCCAnalyses
               // float Tin = trackerhits.at(trackdata.at(ct.at(j).tracks_begin).trackerHits_begin).time;
 
               // time given by primary vertex
-              float Tin = V.T() * 1e-3 / 2.99792458e+8;
+              float Tin = V.T() * 1e-3 / Core::Constants::c_light;
 
               float Tout = trackerhits.at(trackdata.at(ct.at(j).tracks_begin).trackerHits_end - 1).time; // one track and 3 hits per recon. particle are assumed
               float tof = (Tout - Tin);
@@ -809,7 +810,7 @@ namespace FCCAnalyses
               // TODO: path length will have to be re-calculated from vertex position
               float L = track_L.at(ct.at(j).tracks_begin) * 0.001;
               // std::cout << "tof: " << tof << "  -  L: " << L << std::endl;
-              float beta = L / (tof * 2.99792458e+8);
+              float beta = L / (tof * Core::Constants::c_light);
               float p = std::sqrt(ct.at(j).momentum.x * ct.at(j).momentum.x + ct.at(j).momentum.y * ct.at(j).momentum.y + ct.at(j).momentum.z * ct.at(j).momentum.z);
               // std::cout << "tof: " << tof << " - L: " << L << " - beta: " << beta << " - momentum: " << p << " - mtof: " << p * std::sqrt(1/(beta*beta)-1) << std::endl;
               if (beta < 1. && beta > 0.)
@@ -818,7 +819,7 @@ namespace FCCAnalyses
               }
               else
               {
-                tmp.push_back(0.13957039);
+                tmp.push_back(Core::Constants::m_pi);
               }
             }
           }
