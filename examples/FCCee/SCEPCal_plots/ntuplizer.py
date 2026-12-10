@@ -9,6 +9,7 @@ ROOT.gSystem.Load("libFCCAnalyses")
 ROOT.gErrorIgnoreLevel = ROOT.kFatal
 _fcc  = ROOT.dummyLoader
 ROOT.gInterpreter.Declare("using namespace FCCAnalyses;")
+ROOT.gInterpreter.Declare("using namespace FCCAnalyses::Core;")
 
 
 parser = argparse.ArgumentParser()

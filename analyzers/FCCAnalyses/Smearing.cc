@@ -14,7 +14,7 @@
 #include "FCCAnalyses/Vertexing/FitterSimple.h"
 #include "FCCAnalyses/Vertexing.h"
 
-namespace FCCAnalyses ::SmearObjects {
+namespace FCCAnalyses::Smearing {
 
 // -------------------------------------------------------------------------------------------
 
@@ -25,7 +25,7 @@ TVectorD TrackParamFromMC_DelphesConv(edm4hep::MCParticleData aMCParticle) {
   TVector3 x(1e-3 * aMCParticle.vertex.x, 1e-3 * aMCParticle.vertex.y,
              1e-3 * aMCParticle.vertex.z); // mm to m
   float Q = aMCParticle.charge;
-  TVectorD param = VertexingUtils::XPtoPar(x, p, Q); // convention Franco
+  TVectorD param = Vertexing::XPtoPar(x, p, Q); // convention Franco
 
   return param;
 }
@@ -101,10 +101,10 @@ ROOT::VecOps::RVec<edm4hep::TrackState> SmearedTracks::operator()(
     TVectorD mcTrackParam = TrackParamFromMC_DelphesConv(MCpart);
     // and in edm4hep convention
     TVectorD mcTrackParam_edm4hep =
-        VertexingUtils::Delphes2Edm4hep_TrackParam(mcTrackParam, false);
+        Vertexing::Delphes2Edm4hep_TrackParam(mcTrackParam, false);
 
     // the covariance matrix of the track, in Delphes's convention
-    TMatrixDSym Cov = VertexingUtils::get_trackCov(track);
+    TMatrixDSym Cov = Vertexing::get_trackCov(track);
 
     // if the covMat of the track is pathological (numerical precision issue,
     // fraction of tracks = 5e-6): return original track
@@ -133,7 +133,7 @@ ROOT::VecOps::RVec<edm4hep::TrackState> SmearedTracks::operator()(
     }
 
     // back to the edm4hep conventions..
-    TVectorD smeared_param = VertexingUtils::Delphes2Edm4hep_TrackParam(
+    TVectorD smeared_param = Vertexing::Delphes2Edm4hep_TrackParam(
         smeared_param_delphes, false);
 
     smeared_track.D0 = smeared_param[0];
@@ -145,7 +145,7 @@ ROOT::VecOps::RVec<edm4hep::TrackState> SmearedTracks::operator()(
     // transform rescaled cov matrix from Delphes convention to EDM4hep
     // convention
     std::array<float, 21> covMatrix_edm4hep =
-        VertexingUtils::Delphes2Edm4hep_TrackCovMatrix(Cov, false);
+        Vertexing::Delphes2Edm4hep_TrackCovMatrix(Cov, false);
 
     smeared_track.covMatrix = covMatrix_edm4hep;
 
@@ -216,7 +216,7 @@ ROOT::VecOps::RVec<edm4hep::TrackState> mcTrackParameters(
     edm4hep::TrackState mcTrack;
     TVectorD mcTrackParam_delphes =
         TrackParamFromMC_DelphesConv(MCpart); // delphes convention, units = m
-    TVectorD mcTrackParam = VertexingUtils::Delphes2Edm4hep_TrackParam(
+    TVectorD mcTrackParam = Vertexing::Delphes2Edm4hep_TrackParam(
         mcTrackParam_delphes, false); // edm4hep convention
 
     mcTrack.D0 = mcTrackParam[0];
@@ -304,7 +304,7 @@ SmearedTracksdNdx::SmearedTracksdNdx(float scale, bool debug = false)
 ROOT::VecOps::RVec<edm4hep::RecDqdxData> SmearedTracksdNdx::operator()(
     const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
         &allRecoParticles,
-    const TrackUtils::TrackDqdxHandler &dNdxHandler,
+    const Tracks::TrackDqdxHandler &dNdxHandler,
     const ROOT::VecOps::RVec<float> &length,
     const ROOT::VecOps::RVec<int> &RP2MC_indices,
     const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mcParticles) {
@@ -645,4 +645,4 @@ SmearedReconstructedParticle::operator()(
   return result;
 }
 
-} // namespace FCCAnalyses::SmearObjects
+} // namespace FCCAnalyses::Smearing

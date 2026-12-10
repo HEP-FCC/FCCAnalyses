@@ -34,8 +34,8 @@ class RDFanalysis:
         df = jetFlavourHelper.define(df)
 
         ## compute invariant mass of two leading jets
-        df = df.Define("jet_p4", "JetConstituentsUtils::compute_tlv_jets({})".format(jetClusteringHelper.jets))
-        df = df.Define("event_invariant_mass", "JetConstituentsUtils::InvariantMass(jet_p4[0], jet_p4[1])")
+        df = df.Define("jet_p4", "Jets::Constituents::compute_tlv_jets({})".format(jetClusteringHelper.jets))
+        df = df.Define("event_invariant_mass", "Jets::Constituents::InvariantMass(jet_p4[0], jet_p4[1])")
 
         return df
 

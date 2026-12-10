@@ -44,8 +44,8 @@ def jet_sequence(df, collections, output_branches, tag=""):
         jets_p4 = "tlv_jets_{}".format(tag)
         mjj = "mjj_{}".format(tag)
 
-    df = df.Define(jets_p4, "JetConstituentsUtils::compute_tlv_jets({})".format(jetClusteringHelper.jets))
-    df = df.Define(mjj, "JetConstituentsUtils::InvariantMass({}[0], {}[1])".format(jets_p4, jets_p4))
+    df = df.Define(jets_p4, "Jets::Constituents::compute_tlv_jets({})".format(jetClusteringHelper.jets))
+    df = df.Define(mjj, "Jets::Constituents::InvariantMass({}[0], {}[1])".format(jets_p4, jets_p4))
     output_branches.append(mjj)
 
     ## define jet flavour tagging parameters

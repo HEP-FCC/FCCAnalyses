@@ -40,9 +40,9 @@ ROOT::VecOps::RVec<edm4hep::TrackState>  ReconstructedDs( ROOT::VecOps::RVec<edm
 
   for (Int_t i = 0; i < Ntr; i++) {
     edm4hep::TrackState t = tracks[i] ;
-    TVectorD par = FCCAnalyses::VertexingUtils::get_trackParam( t, Units_mm ) ;
+    TVectorD par = FCCAnalyses::Vertexing::get_trackParam( t, Units_mm ) ;
     trkPar[i] = new TVectorD( par );
-    TMatrixDSym Cov = FCCAnalyses::VertexingUtils::get_trackCov( t, Units_mm );
+    TMatrixDSym Cov = FCCAnalyses::Vertexing::get_trackCov( t, Units_mm );
     trkCov[i] = new TMatrixDSym ( Cov );
   }
 
@@ -76,7 +76,7 @@ ROOT::VecOps::RVec<edm4hep::TrackState>  ReconstructedDs( ROOT::VecOps::RVec<edm
   TVectorD  Ds_track_param  = vertexmore.GetVpar();
   TMatrixDSym cov = vertexmore.GetVcov();
 
-  TVectorD  Ds_track_param_edm4hep = FCCAnalyses::VertexingUtils::Delphes2Edm4hep_TrackParam( Ds_track_param, Units_mm );
+  TVectorD  Ds_track_param_edm4hep = FCCAnalyses::Vertexing::Delphes2Edm4hep_TrackParam( Ds_track_param, Units_mm );
   edm4hep::TrackState track;
   track.D0  = Ds_track_param_edm4hep[0] ;
   track.phi = Ds_track_param_edm4hep[1];
@@ -87,7 +87,7 @@ ROOT::VecOps::RVec<edm4hep::TrackState>  ReconstructedDs( ROOT::VecOps::RVec<edm
   // now the covariance matrix - lower-triangle :
 
   TMatrixDSym covM(5);
-  std::array<float, 21> covMatrix = FCCAnalyses::VertexingUtils::Delphes2Edm4hep_TrackCovMatrix( cov, Units_mm )  ;
+  std::array<float, 21> covMatrix = FCCAnalyses::Vertexing::Delphes2Edm4hep_TrackCovMatrix( cov, Units_mm )  ;
 
   track.covMatrix = covMatrix ;
 
@@ -107,8 +107,8 @@ Momentum_ReconstructedDs_code='''
 
 TVector3 Momentum_ReconstructedDs( edm4hep::TrackState Ds_pseudoTrack ) {
 
-  TVectorD Param = FCCAnalyses::VertexingUtils::get_trackParam( Ds_pseudoTrack );  // track parameters, Franco's convention
-  TVector3 result = FCCAnalyses::VertexingUtils::ParToP( Param );
+  TVectorD Param = FCCAnalyses::Vertexing::get_trackParam( Ds_pseudoTrack );  // track parameters, Franco's convention
+  TVector3 result = FCCAnalyses::Vertexing::ParToP( Param );
 
  return result;
 
@@ -266,10 +266,10 @@ class RDFanalysis():
                .Define("DsRecoParticles",   " ReconstructedParticle2MC::selRP_matched_to_list( Ds2KKPi_indices, MCRecoAssociations0,MCRecoAssociations1,ReconstructedParticles,Particle)")
 
                # the corresponding tracks - here, dummy particles, if any, are removed
-               .Define("DsTracks",  "ReconstructedParticle2Track::getRP2TRK( DsRecoParticles, EFlowTrack_1)" )
+               .Define("DsTracks",  "ReconstructedParticle::getRP2TRK( DsRecoParticles, EFlowTrack_1)" )
 
                # number of tracks used to reconstruct the Ds vertex
-               .Define("n_DsTracks", "ReconstructedParticle2Track::getTK_n( DsTracks )")
+               .Define("n_DsTracks", "ReconstructedParticle::getTK_n( DsTracks )")
 
                # ---------------------------------------------------------------------------------------
                # ------      Reco'ed vertex of the Ds
@@ -278,8 +278,8 @@ class RDFanalysis():
                # on the vertex fitting.
                # Note: no mass constraint is applied here. See the code of "ReconstructedDs" for an example
                # of how mass constraints can be applied.
-               .Define("DsVertexObject",  "VertexFitterSimple::VertexFitter_Tk( 3, DsTracks)" )
-               .Define("DsVertex",  "VertexingUtils::get_VertexData( DsVertexObject )")
+               .Define("DsVertexObject",  "Vertexing::FitterSimple::VertexFitter_Tk( 3, DsTracks)" )
+               .Define("DsVertex",  "Vertexing::get_VertexData( DsVertexObject )")
 
                # -------------------------------------------------------------------------------------------------------
 
@@ -293,7 +293,7 @@ class RDFanalysis():
                .Define("v_Ds_PseudoTrack",  "ReconstructedDs( DsTracks, true )")
 
                # Number of Ds pseudoTracks. In principle it should always be equal to one at this stage.
-               .Define("n_pdt", "ReconstructedParticle2Track::getTK_n( v_Ds_PseudoTrack )")
+               .Define("n_pdt", "ReconstructedParticle::getTK_n( v_Ds_PseudoTrack )")
                # but it is explicitely required to be non zero, otherwise the code that comes next would crash:
                .Filter("n_pdt > 0")
 
@@ -315,7 +315,7 @@ class RDFanalysis():
 
                # and the corresponding track
                .Define("v_RecoBachelorK", "ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> v; v.push_back( RecoBachelorK ); return v; ")
-               .Define("v_BachelorKTrack",  "ReconstructedParticle2Track::getRP2TRK(  v_RecoBachelorK, EFlowTrack_1)" )
+               .Define("v_BachelorKTrack",  "ReconstructedParticle::getRP2TRK(  v_RecoBachelorK, EFlowTrack_1)" )
 
                # Now we have the two tracks that we need for the Bs vertex :
                .Define("BsTracks",  "tracks_for_fitting_the_Bs_vertex( v_Ds_PseudoTrack, v_BachelorKTrack) ")
@@ -324,11 +324,11 @@ class RDFanalysis():
                # ---------------------------------------------------------------------------------------
                # ------      Reco'ed vertex of the Bs
 
-               .Define("BsVertexObject",  "VertexFitterSimple::VertexFitter_Tk( 2, BsTracks )" )
-               .Define("n_BsTracks", "ReconstructedParticle2Track::getTK_n( BsTracks )")
+               .Define("BsVertexObject",  "Vertexing::FitterSimple::VertexFitter_Tk( 2, BsTracks )" )
+               .Define("n_BsTracks", "ReconstructedParticle::getTK_n( BsTracks )")
 
                # This is the final Bs vertex
-               .Define("BsVertex",  "VertexingUtils::get_VertexData( BsVertexObject )")
+               .Define("BsVertex",  "Vertexing::get_VertexData( BsVertexObject )")
 
                
         )

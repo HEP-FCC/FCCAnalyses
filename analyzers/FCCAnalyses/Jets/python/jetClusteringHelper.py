@@ -50,32 +50,32 @@ class ExclusiveJetClusteringHelper:
         self.definition[part_q] = "ReconstructedParticle::get_charge({})".format(self.input_coll)
 
         # form fastjet pseudo jets
-        self.definition[pjetc] = "JetClusteringUtils::set_pseudoJets({}, {}, {}, {})".format(
+        self.definition[pjetc] = "Jets::Clustering::set_pseudoJets({}, {}, {}, {})".format(
             part_px, part_py, part_pz, part_e
         )
 
         # run jet clustering with all reconstructed particles. ee_kt_algorithm, R=1.5, inclusive clustering, E-scheme
-        self.definition[_jet] = "JetClustering::clustering_ee_kt(2, {}, 1, 0)({})".format(njets, pjetc)
+        self.definition[_jet] = "Jets::Clustering::clustering_ee_kt(2, {}, 1, 0)({})".format(njets, pjetc)
 
         # get the jets out of the struct
-        self.definition[jet] = "JetClusteringUtils::get_pseudoJets({})".format(_jet)
+        self.definition[jet] = "Jets::Clustering::get_pseudoJets({})".format(_jet)
 
         # get the jets constituents out of the struct
-        self.definition[_jetc] = "JetClusteringUtils::get_constituents({})".format(_jet)
+        self.definition[_jetc] = "Jets::Clustering::get_constituents({})".format(_jet)
 
         # get constituents
-        self.definition[jetc] = "JetConstituentsUtils::build_constituents_cluster({}, {})".format(
+        self.definition[jetc] = "Jets::Constituents::build_constituents_cluster({}, {})".format(
             self.input_coll, _jetc
         )
 
         # compute jet observables
-        self.definition[self.jet_obs["p"]] = "JetClusteringUtils::get_p({})".format(self.jets)
-        self.definition[self.jet_obs["e"]] = "JetClusteringUtils::get_e({})".format(self.jets)
-        self.definition[self.jet_obs["mass"]] = "JetClusteringUtils::get_m({})".format(self.jets)
-        self.definition[self.jet_obs["phi"]] = "JetClusteringUtils::get_phi({})".format(self.jets)
-        self.definition[self.jet_obs["theta"]] = "JetClusteringUtils::get_theta({})".format(self.jets)
-        self.definition[self.jet_obs["nconst"]] = "JetConstituentsUtils::count_consts({})".format(self.constituents)
-        self.definition[event_njet] = "JetConstituentsUtils::count_jets({})".format(self.constituents)
+        self.definition[self.jet_obs["p"]] = "Jets::Clustering::get_p({})".format(self.jets)
+        self.definition[self.jet_obs["e"]] = "Jets::Clustering::get_e({})".format(self.jets)
+        self.definition[self.jet_obs["mass"]] = "Jets::Clustering::get_m({})".format(self.jets)
+        self.definition[self.jet_obs["phi"]] = "Jets::Clustering::get_phi({})".format(self.jets)
+        self.definition[self.jet_obs["theta"]] = "Jets::Clustering::get_theta({})".format(self.jets)
+        self.definition[self.jet_obs["nconst"]] = "Jets::Constituents::count_consts({})".format(self.constituents)
+        self.definition[event_njet] = "Jets::Constituents::count_jets({})".format(self.constituents)
 
     def define(self, df):
 

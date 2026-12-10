@@ -38,9 +38,9 @@ using namespace Acts::UnitLiterals;
 
 namespace FCCAnalyses{
 
-namespace VertexFinderActs{
+namespace Vertexing::FinderActs{
 
-ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex>
+ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex>
 VertexFinderAMVF(ROOT::VecOps::RVec<edm4hep::TrackState> tracks ){
 
   using Propagator = Acts::Propagator<Acts::EigenStepper<>>;
@@ -152,12 +152,12 @@ VertexFinderAMVF(ROOT::VecOps::RVec<edm4hep::TrackState> tracks ){
     edm4hep::TrackState ti = tracks[i] ;
 
     //convert edm4hep track to FB track
-    TVectorD trackFB  = VertexingUtils::get_trackParam(ti);
-    TMatrixDSym covFB = VertexingUtils::get_trackCov(ti);
+    TVectorD trackFB  = Vertexing::get_trackParam(ti);
+    TMatrixDSym covFB = Vertexing::get_trackCov(ti);
 
     //use FB tool to convert to ACTS track
-    TVectorD trackACTS = VertexingUtils::ParToACTS(trackFB);
-    TMatrixDSym covACTS = VertexingUtils::CovToACTS(covFB,trackFB);
+    TVectorD trackACTS = Vertexing::ParToACTS(trackFB);
+    TMatrixDSym covACTS = Vertexing::CovToACTS(covFB,trackFB);
 
     //Acts::BoundTrackParameters::ParametersVector newTrackParams;
     Acts::BoundVector newTrackParams;
@@ -208,7 +208,7 @@ VertexFinderAMVF(ROOT::VecOps::RVec<edm4hep::TrackState> tracks ){
   std::vector<Acts::InputTrack> newTracks;
 
 
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> TheVertexColl;
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> TheVertexColl;
 
   if ( Ntr <= 1)
     return TheVertexColl;   // can not reconstruct a vertex with only one track...return an empty collection
@@ -233,7 +233,7 @@ VertexFinderAMVF(ROOT::VecOps::RVec<edm4hep::TrackState> tracks ){
 
   for (const auto& vtx : vertices) {
 
-    VertexingUtils::FCCAnalysesVertex TheVertex;
+    Vertexing::FCCAnalysesVertex TheVertex;
     edm4hep::VertexData edm4hep_vertex;
     ROOT::VecOps::RVec<float> reco_chi2;
     ROOT::VecOps::RVec< TVectorD >  updated_track_parameters;
@@ -295,6 +295,6 @@ VertexFinderAMVF(ROOT::VecOps::RVec<edm4hep::TrackState> tracks ){
   return TheVertexColl;
 }
 
-}//end NS VertexFinderActs
+}//end NS Vertexing::FinderActs
 
 }//end NS FCCAnalyses

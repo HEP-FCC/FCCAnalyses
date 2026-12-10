@@ -19,13 +19,15 @@
 #include "fastjet/JadePlugin.hh"
 #pragma GCC diagnostic pop
 
-#include "FCCAnalyses/Jets/FastJet/ValenciaPlugin.h"
+namespace fastjet::contrib {
+  class ValenciaPlugin;
+}
 
 /** Jet clustering interface.
 This represents a set functions and utilities to perfom jet clustering from a list of.
 */
 
-namespace JetClustering {
+namespace FCCAnalyses::Jets::Clustering {
   /** Structure to keep useful informations for the jets*/
   struct FCCAnalysesJet {
     std::vector<fastjet::PseudoJet> jets;
@@ -223,7 +225,7 @@ namespace JetClustering {
   };
   ///@}
 
-}  // namespace JetClustering
+}  // namespace FCCAnalyses::Jets::Clustering
 
 #include "fastjet/JetDefinition.hh"
 
@@ -236,7 +238,7 @@ namespace FCCAnalyses {
    * This represents a set functions and utilities to perform jet clustering
    * from a list of particles.
    */
-  namespace JetClusteringUtils {
+  namespace Jets::Clustering {
     /**
      * Maximum number of d_{n, n+1} that are kept in FCCAnalysesJet
      */
@@ -262,15 +264,15 @@ namespace FCCAnalyses {
                                                         const ROOT::VecOps::RVec<float>& m);
 
     /** Get fastjet pseudoJet after reconstruction from FCCAnalyses jets*/
-    ROOT::VecOps::RVec<fastjet::PseudoJet> get_pseudoJets(const JetClustering::FCCAnalysesJet& in);
+    ROOT::VecOps::RVec<fastjet::PseudoJet> get_pseudoJets(const Jets::Clustering::FCCAnalysesJet& in);
 
     /** Get fastjet constituents after reconstruction from FCCAnalyses jets*/
-    std::vector<std::vector<int>> get_constituents(const JetClustering::FCCAnalysesJet& in);
+    std::vector<std::vector<int>> get_constituents(const Jets::Clustering::FCCAnalysesJet& in);
 
     /// return the dmin corresponding to the recombination that went from n+1 to n jets
-    float get_exclusive_dmerge(const JetClustering::FCCAnalysesJet& in, int n);
+    float get_exclusive_dmerge(const Jets::Clustering::FCCAnalysesJet& in, int n);
 
-    float get_exclusive_dmerge_max(const JetClustering::FCCAnalysesJet& in, int n);
+    float get_exclusive_dmerge_max(const Jets::Clustering::FCCAnalysesJet& in, int n);
 
     /** Get jet px. Details. */
     ROOT::VecOps::RVec<float> get_px(const ROOT::VecOps::RVec<fastjet::PseudoJet>& in);
@@ -314,9 +316,9 @@ namespace FCCAnalyses {
     };
 
     /// Internal methods
-    JetClustering::FCCAnalysesJet initialise_FCCAnalysesJet();
+    Jets::Clustering::FCCAnalysesJet initialise_FCCAnalysesJet();
 
-    JetClustering::FCCAnalysesJet build_FCCAnalysesJet(const std::vector<fastjet::PseudoJet>& in,
+    Jets::Clustering::FCCAnalysesJet build_FCCAnalysesJet(const std::vector<fastjet::PseudoJet>& in,
                                                        const std::vector<float>& dmerge,
                                                        const std::vector<float>& dmerge_max);
 
@@ -340,7 +342,7 @@ namespace FCCAnalyses {
       float m_sqrts = 240.0;
       double operator() (ROOT::VecOps::RVec<fastjet::PseudoJet> in);
     };
-  }  // namespace JetClusteringUtils
+  }  // namespace Jets::Clustering
 }  // namespace FCCAnalyses
 
 #endif

@@ -57,9 +57,9 @@ TEST_CASE("dPV2DV_ave", "[basics]") {
 
 
 TEST_CASE("PV_ntracks", "[basics]") {
-  ROOT::VecOps::RVec<FCCAnalyses::VertexingUtils::FCCAnalysesVertex> vVec;
+  ROOT::VecOps::RVec<FCCAnalyses::Vertexing::FCCAnalysesVertex> vVec;
 
-  FCCAnalyses::VertexingUtils::FCCAnalysesVertex v1;
+  FCCAnalyses::Vertexing::FCCAnalysesVertex v1;
 #if EDM4HEP_BUILD_VERSION <= EDM4HEP_VERSION(0, 10, 5)
   v1.vertex.primary = 1;
 #else
@@ -68,7 +68,7 @@ TEST_CASE("PV_ntracks", "[basics]") {
   v1.ntracks = 7;
   vVec.push_back(v1);
 
-  FCCAnalyses::VertexingUtils::FCCAnalysesVertex v2;
+  FCCAnalyses::Vertexing::FCCAnalysesVertex v2;
 #if EDM4HEP_BUILD_VERSION <= EDM4HEP_VERSION(0, 10, 5)
   v2.vertex.primary = 0;
 #else
@@ -78,7 +78,7 @@ TEST_CASE("PV_ntracks", "[basics]") {
   v2.ntracks = 14;
   vVec.push_back(v2);
 
-  FCCAnalyses::VertexingUtils::FCCAnalysesVertex v3;
+  FCCAnalyses::Vertexing::FCCAnalysesVertex v3;
 #if EDM4HEP_BUILD_VERSION <= EDM4HEP_VERSION(0, 10, 5)
   v3.vertex.primary = -4;
 #else
@@ -95,9 +95,9 @@ TEST_CASE("PV_ntracks", "[basics]") {
 
 
 TEST_CASE("hasPV", "[basics]") {
-  ROOT::VecOps::RVec<FCCAnalyses::VertexingUtils::FCCAnalysesVertex> vVec1;
-  FCCAnalyses::VertexingUtils::FCCAnalysesVertex v1;
-  FCCAnalyses::VertexingUtils::FCCAnalysesVertex v2;
+  ROOT::VecOps::RVec<FCCAnalyses::Vertexing::FCCAnalysesVertex> vVec1;
+  FCCAnalyses::Vertexing::FCCAnalysesVertex v1;
+  FCCAnalyses::Vertexing::FCCAnalysesVertex v2;
 #if EDM4HEP_BUILD_VERSION <= EDM4HEP_VERSION(0, 10, 5)
   v1.vertex.primary = 1;
   v2.vertex.primary = 0;
@@ -108,9 +108,9 @@ TEST_CASE("hasPV", "[basics]") {
   vVec1.push_back(v1);
   vVec1.push_back(v2);
 
-  ROOT::VecOps::RVec<FCCAnalyses::VertexingUtils::FCCAnalysesVertex> vVec2;
-  FCCAnalyses::VertexingUtils::FCCAnalysesVertex v3;
-  FCCAnalyses::VertexingUtils::FCCAnalysesVertex v4;
+  ROOT::VecOps::RVec<FCCAnalyses::Vertexing::FCCAnalysesVertex> vVec2;
+  FCCAnalyses::Vertexing::FCCAnalysesVertex v3;
+  FCCAnalyses::Vertexing::FCCAnalysesVertex v4;
 #if EDM4HEP_BUILD_VERSION <= EDM4HEP_VERSION(0, 10, 5)
   v3.vertex.primary = 0;
   v4.vertex.primary = -4;

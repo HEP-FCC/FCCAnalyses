@@ -11,9 +11,8 @@
 
 // EDM4hep
 #include "edm4hep/EDM4hepVersion.h"
-#include "FCCAnalyses/Vertexing.h"
 
-namespace FCCAnalyses ::ReconstructedParticle {
+namespace FCCAnalyses::Core::ReconstructedParticle {
 
 /*
  *  sel_type
@@ -489,11 +488,25 @@ int getJet_ntags(ROOT::VecOps::RVec<bool> inBJetMask) {
   return std::count_if(inBJetMask.begin(), inBJetMask.end(),
                        [](bool bJet) { return bJet; });
 }
-} // namespace FCCAnalyses::ReconstructedParticle
+} // namespace FCCAnalyses::Core::ReconstructedParticle
 
 namespace FCCAnalyses{
 
-namespace ReconstructedParticle2Track{
+namespace Core::ReconstructedParticle{
+
+float get_trackMom(edm4hep::TrackState &atrack) {
+  double fB = 2; // 2 Tesla
+
+  float C = -0.5 * 1e3 * atrack.omega;
+  float phi0 = atrack.phi;
+  float ct = atrack.tanLambda;
+  //
+  float pt = fB * 0.2998 / TMath::Abs(2 * C);
+  TVector3 p(pt * TMath::Cos(phi0), pt * TMath::Sin(phi0), pt * ct);
+  float result = p.Mag();
+  return result;
+}
+
 
   ROOT::VecOps::RVec<float> 
   getRP2TRK_mom(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in,
@@ -501,7 +514,7 @@ namespace ReconstructedParticle2Track{
     ROOT::VecOps::RVec<float> result;
     for (auto & p: in) {
       if (p.tracks_begin<tracks.size())
-        result.push_back(VertexingUtils::get_trackMom(tracks.at(p.tracks_begin)));
+        result.push_back(get_trackMom(tracks.at(p.tracks_begin)));
       else result.push_back(std::nan(""));
     }
     return result;
@@ -1048,6 +1061,6 @@ hasTRK( ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in ) {
  return result ;
 }
 
-}//end NS ReconstructedParticle2Track
+}//end NS Core::ReconstructedParticle
 
 }//end NS FCCAnalyses

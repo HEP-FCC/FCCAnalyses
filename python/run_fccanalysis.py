@@ -630,6 +630,7 @@ def global_setup(config):
         ROOT.gInterpreter.Declare("using namespace FCCAnalyses::PodioSource;")
     else:
         ROOT.gInterpreter.Declare("using namespace FCCAnalyses;")
+        ROOT.gInterpreter.Declare("using namespace FCCAnalyses::Core;")
 
     if config['geometry-path'] is not None and \
             config['readout-name'] is not None:

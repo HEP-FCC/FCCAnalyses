@@ -25,7 +25,7 @@ namespace FCCAnalyses{
 /**
  * Vertexing utilities.
  */
-namespace VertexingUtils{
+namespace Vertexing{
 
   /// from delphes: returns track state parameters (delphes convention) for a given vertex (x), momentum (p) and charge
   TVectorD XPtoPar(TVector3 x, TVector3 p, Double_t Q);
@@ -303,7 +303,6 @@ namespace VertexingUtils{
   ROOT::VecOps::RVec<ROOT::VecOps::RVec<TVector3>> get_position_SV( ROOT::VecOps::RVec<ROOT::VecOps::RVec<FCCAnalysesVertex>> vertices ); 
   // --- for get_SV_jets --- //
 
-  float get_trackMom( edm4hep::TrackState & atrack );
 
 
 // --- Conversion methods between the Delphes and edm4hep conventions
@@ -330,7 +329,7 @@ namespace VertexingUtils{
 
 
 
-}//end NS VertexingUtils
+}//end NS Vertexing
 
 }//end NS FCCAnalyses
 #endif

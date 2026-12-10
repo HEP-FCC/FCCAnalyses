@@ -13,7 +13,7 @@
 
 namespace FCCAnalyses{
 
-namespace ReconstructedParticle2MC{
+namespace Core::ReconstructedParticle2MC{
 
    /// select ReconstructedParticles matched with a MC particle of a given PDG_id
   struct selRP_PDG {
@@ -138,7 +138,7 @@ namespace ReconstructedParticle2MC{
 			   ROOT::VecOps::RVec<int> mcind,
 			   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> reco);
 
-}//end NS ReconstructedParticle2MC
+}//end NS Core::ReconstructedParticle2MC
 
 }//end NS FCCAnalyses
 #endif

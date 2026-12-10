@@ -2,7 +2,7 @@
 
 namespace FCCAnalyses {
 
-namespace JetTaggingUtils {
+namespace Jets::Tagging {
 
 ROOT::VecOps::RVec<int>
 get_flavour(ROOT::VecOps::RVec<fastjet::PseudoJet> in,
@@ -151,6 +151,6 @@ sel_tag::operator()(ROOT::VecOps::RVec<bool> tags,
   return result;
 }
 
-} // namespace JetTaggingUtils
+} // namespace Jets::Tagging
 
 } // namespace FCCAnalyses

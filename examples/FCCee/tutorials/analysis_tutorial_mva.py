@@ -75,11 +75,11 @@ class RDFanalysis():
                 .Define("cells_layer",     "Utils::as_vector(maxEnergyCluster_cells_layer)")
 
                 #Call the inference
-                .Define("MVAVec", "WeaverUtils::get_weights(cells_e, cells_theta, cells_phi, cells_radius, cells_layer)")
+                .Define("MVAVec", "ML::Weaver::get_weights(cells_e, cells_theta, cells_phi, cells_radius, cells_layer)")
 
                 #The result is a vector (type photon or pi0) of vector (number of cluster)
-                .Define("Cluster_isPhoton", "WeaverUtils::get_weight(MVAVec, 0)")
-                .Define("Cluster_isPi0",    "WeaverUtils::get_weight(MVAVec, 1)")
+                .Define("Cluster_isPhoton", "ML::Weaver::get_weight(MVAVec, 0)")
+                .Define("Cluster_isPi0",    "ML::Weaver::get_weight(MVAVec, 1)")
 
               )
         return df2

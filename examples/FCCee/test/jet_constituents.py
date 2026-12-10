@@ -30,15 +30,15 @@ class RDFanalysis():
                ##          Aliases for # in python        ##
                #############################################
                .Alias("Jet0", "_Jet_tracks.index")
-               .Define("JetsConstituents", "JetConstituentsUtils::build_constituents(Jet, ReconstructedParticles)")
+               .Define("JetsConstituents", "Jets::Constituents::build_constituents(Jet, ReconstructedParticles)")
                 # constituents for one single jet
-               .Define("JC_Jet0", "JetConstituentsUtils::get_constituents(JetsConstituents, Jet0)")
-               .Define("JC_Jet0_pt", "JetConstituentsUtils::get_pt(JC_Jet0)")
-               .Define("JC_Jet0_e", "JetConstituentsUtils::get_e(JC_Jet0)")
-               .Define("JC_Jet0_theta", "JetConstituentsUtils::get_theta(JC_Jet0)")
-               .Define("JC_Jet0_phi", "JetConstituentsUtils::get_phi(JC_Jet0)")
-               .Define("JC_Jet0_pid", "JetConstituentsUtils::get_type(JC_Jet0)")
-               .Define("JC_Jet0_charge", "JetConstituentsUtils::get_charge(JC_Jet0)")
+               .Define("JC_Jet0", "Jets::Constituents::get_constituents(JetsConstituents, Jet0)")
+               .Define("JC_Jet0_pt", "Jets::Constituents::get_pt(JC_Jet0)")
+               .Define("JC_Jet0_e", "Jets::Constituents::get_e(JC_Jet0)")
+               .Define("JC_Jet0_theta", "Jets::Constituents::get_theta(JC_Jet0)")
+               .Define("JC_Jet0_phi", "Jets::Constituents::get_phi(JC_Jet0)")
+               .Define("JC_Jet0_pid", "Jets::Constituents::get_type(JC_Jet0)")
+               .Define("JC_Jet0_charge", "Jets::Constituents::get_charge(JC_Jet0)")
               )
         return df2
 

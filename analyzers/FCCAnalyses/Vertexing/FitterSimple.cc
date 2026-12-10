@@ -16,7 +16,7 @@
 
 namespace FCCAnalyses {
 
-namespace VertexFitterSimple {
+namespace Vertexing::FitterSimple {
 
 namespace {
 int supress_stdout() {
@@ -56,7 +56,7 @@ drop_track_with_bad_covariance(ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
                                bool Units_mm) {
   ROOT::VecOps::RVec<edm4hep::TrackState> good_tracks;
   for (auto &t : tracks) {
-    TMatrixDSym Cov = VertexingUtils::get_trackCov(t, Units_mm);
+    TMatrixDSym Cov = Vertexing::get_trackCov(t, Units_mm);
     if (TrkUtil::CheckPosDef(Cov)) {
       good_tracks.push_back(t);
       continue;
@@ -73,7 +73,7 @@ drop_track_with_bad_covariance(ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
   return good_tracks;
 }
 
-VertexingUtils::FCCAnalysesVertex VertexFitter(
+Vertexing::FCCAnalysesVertex VertexFitter(
     int Primary,
     ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
     ROOT::VecOps::RVec<edm4hep::TrackState> thetracks, bool BeamSpotConstraint,
@@ -84,11 +84,11 @@ VertexingUtils::FCCAnalysesVertex VertexFitter(
   // associations to RecoParticles ?) and thetracks = the collection of all
   // TrackState in the event
 
-  VertexingUtils::FCCAnalysesVertex thevertex;
+  Vertexing::FCCAnalysesVertex thevertex;
 
   // retrieve the tracks associated to the recoparticles
   ROOT::VecOps::RVec<edm4hep::TrackState> tracks =
-      ReconstructedParticle2Track::getRP2TRK(recoparticles, thetracks);
+      Core::ReconstructedParticle::getRP2TRK(recoparticles, thetracks);
 
   // and run the vertex fitter
 
@@ -119,7 +119,7 @@ VertexingUtils::FCCAnalysesVertex VertexFitter(
 
 // ---------------------------------------------------------------------------------------------------------------------------
 
-VertexingUtils::FCCAnalysesVertex
+Vertexing::FCCAnalysesVertex
 VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
                 bool BeamSpotConstraint, double bsc_sigmax, double bsc_sigmay,
                 double bsc_sigmaz, double bsc_x, double bsc_y, double bsc_z,
@@ -133,7 +133,7 @@ VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
 
 // ---------------------------------------------------------------------------------------------------------------------------
 
-VertexingUtils::FCCAnalysesVertex
+Vertexing::FCCAnalysesVertex
 VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
                 const ROOT::VecOps::RVec<edm4hep::TrackState> &alltracks,
                 bool BeamSpotConstraint, double bsc_sigmax, double bsc_sigmay,
@@ -154,7 +154,7 @@ VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
   // https://github.com/HEP-FCC/FCCeePhysicsPerformance/tree/master/General#generating-events-under-realistic-fcc-ee-environment-conditions
 
   // final results :
-  VertexingUtils::FCCAnalysesVertex TheVertex;
+  Vertexing::FCCAnalysesVertex TheVertex;
 
   edm4hep::VertexData result;
   ROOT::VecOps::RVec<float> reco_chi2;
@@ -171,7 +171,7 @@ VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
       for (std::size_t j = 0; j < alltracks.size();
            j++) { // the collection of all tracks
         edm4hep::TrackState tr2 = alltracks[j];
-        if (VertexingUtils::compare_Tracks(tr1, tr2)) {
+        if (Vertexing::compare_Tracks(tr1, tr2)) {
           reco_ind.push_back(j);
           break;
         }
@@ -198,9 +198,9 @@ VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
 
   for (Int_t i = 0; i < Ntr; i++) {
     edm4hep::TrackState t = tracks[i];
-    TVectorD par = VertexingUtils::get_trackParam(t, Units_mm);
+    TVectorD par = Vertexing::get_trackParam(t, Units_mm);
     trkPar[i] = new TVectorD(par);
-    TMatrixDSym Cov = VertexingUtils::get_trackCov(t, Units_mm);
+    TMatrixDSym Cov = Vertexing::get_trackCov(t, Units_mm);
     trkCov[i] = new TMatrixDSym(Cov);
   }
 
@@ -263,7 +263,7 @@ VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
     TVectorD updated_par =
         theVertexFit.GetNewPar(i); // updated track parameters
     TVectorD updated_par_edm4hep =
-        VertexingUtils::Delphes2Edm4hep_TrackParam(updated_par, Units_mm);
+        Vertexing::Delphes2Edm4hep_TrackParam(updated_par, Units_mm);
     updated_track_parameters.push_back(updated_par_edm4hep);
   }
 
@@ -321,7 +321,7 @@ get_PrimaryTracks(ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
   //  float CHI2MAX = 10;
 
   if (debug) {
-    std::cout << " ... enter in VertexFitterSimple::get_PrimaryTracks   Ntr = "
+    std::cout << " ... enter in Vertexing::FitterSimple::get_PrimaryTracks   Ntr = "
               << tracks.size() << std::endl;
   }
 
@@ -345,9 +345,9 @@ get_PrimaryTracks(ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
 
   for (Int_t i = 0; i < Ntr; i++) {
     edm4hep::TrackState t = tracks[i];
-    TVectorD par = VertexingUtils::get_trackParam(t);
+    TVectorD par = Vertexing::get_trackParam(t);
     trkPar[i] = new TVectorD(par);
-    TMatrixDSym Cov = VertexingUtils::get_trackCov(t);
+    TMatrixDSym Cov = Vertexing::get_trackCov(t);
     trkCov[i] = new TMatrixDSym(Cov);
   }
 
@@ -418,7 +418,7 @@ get_NonPrimaryTracks(ROOT::VecOps::RVec<edm4hep::TrackState> allTracks,
   for (auto &track : allTracks) {
     bool isInPrimary = false;
     for (auto &primary : primaryTracks) {
-      if (VertexingUtils::compare_Tracks(track, primary)) {
+      if (Vertexing::compare_Tracks(track, primary)) {
         isInPrimary = true;
         break;
       }
@@ -440,7 +440,7 @@ IsPrimary_forTracks(ROOT::VecOps::RVec<edm4hep::TrackState> allTracks,
   for (auto &track : allTracks) {
     bool isInPrimary = false;
     for (auto &primary : primaryTracks) {
-      if (VertexingUtils::compare_Tracks(track, primary)) {
+      if (Vertexing::compare_Tracks(track, primary)) {
         isInPrimary = true;
         break;
       }
@@ -450,6 +450,6 @@ IsPrimary_forTracks(ROOT::VecOps::RVec<edm4hep::TrackState> allTracks,
   return result;
 }
 
-} // namespace VertexFitterSimple
+} // namespace Vertexing::FitterSimple
 
 } // namespace FCCAnalyses

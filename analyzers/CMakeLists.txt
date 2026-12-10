@@ -27,7 +27,7 @@ set(domain_headers
   FCCAnalyses/Jets/Constituents.h
   FCCAnalyses/Jets/Tagging.h
   FCCAnalyses/Smearing.h
-  FCCAnalyses/Track.h
+  FCCAnalyses/Tracks.h
   FCCAnalyses/Vertexing.h
   FCCAnalyses/Vertexing/FinderLCFIPlus.h
   FCCAnalyses/Vertexing/FitterSimple.h
@@ -45,7 +45,7 @@ set(domain_sources
   FCCAnalyses/Jets/Tagging.cc
   FCCAnalyses/ML/TMVAHelper.cc
   FCCAnalyses/Smearing.cc
-  FCCAnalyses/Track.cc
+  FCCAnalyses/Tracks.cc
   FCCAnalyses/Vertexing.cc
   FCCAnalyses/Vertexing/FinderLCFIPlus.cc
   FCCAnalyses/Vertexing/FitterSimple.cc
@@ -54,8 +54,6 @@ set(domain_sources
 )
 # Installed, but not part of the ROOT dictionary
 set(extra_headers
-  FCCAnalyses/Jets/FastJet/ExternalRecombiner.h
-  FCCAnalyses/Jets/FastJet/ValenciaPlugin.h
   FCCAnalyses/ML/TMVAHelper.h
 )
 
@@ -70,8 +68,10 @@ if(WITH_DD4HEP)
 endif()
 
 if(WITH_ONNX)
-  list(APPEND domain_headers FCCAnalyses/Jets/Flavour.h)
+  list(APPEND domain_headers FCCAnalyses/Jets/Flavour.h
+                             FCCAnalyses/ML/Weaver.h)
   list(APPEND domain_sources FCCAnalyses/Jets/Flavour.cc
+                             FCCAnalyses/ML/Weaver.cc
                              FCCAnalyses/ML/ONNXRuntime.cc
                              FCCAnalyses/ML/WeaverInterface.cc)
   list(APPEND extra_headers FCCAnalyses/ML/ONNXRuntime.h

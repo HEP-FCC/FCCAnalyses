@@ -52,11 +52,11 @@ int main(int argc, const char *argv[]) {
       rdf.Alias("MCRecoAssociations0", "_MCRecoAssociations_from.index");
   auto rdf3 = rdf2.Alias("MCRecoAssociations1", "_MCRecoAssociations_to.index");
   auto rdf4 = rdf3.Define(
-      "RP_MC_index", FCCAnalyses::ReconstructedParticle2MC::getRP2MC_index,
+      "RP_MC_index", FCCAnalyses::Core::ReconstructedParticle2MC::getRP2MC_index,
       {"MCRecoAssociations0", "MCRecoAssociations1", "ReconstructedParticles"});
   auto rdf5 = rdf4.Define(
       "SmearedTracks",
-      FCCAnalyses::SmearObjects::SmearedTracks(2.0, 2.0, 2.0, 2.0, 2.0, true),
+      FCCAnalyses::Smearing::SmearedTracks(2.0, 2.0, 2.0, 2.0, 2.0, true),
       {"ReconstructedParticles", "_EFlowTrack_trackStates", "RP_MC_index",
        "Particle"});
   auto rdf6 = rdf5.Define(

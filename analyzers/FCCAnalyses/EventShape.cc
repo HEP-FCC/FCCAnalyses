@@ -19,7 +19,7 @@
 
 namespace FCCAnalyses{
 
-namespace Algorithms{
+namespace EventShape{
 
 sphericityFit::sphericityFit(const ROOT::VecOps::RVec<float> & arg_px,
 	                           const ROOT::VecOps::RVec<float> & arg_py,
@@ -168,7 +168,7 @@ ROOT::VecOps::RVec<float> minimize_thrust::operator()(const ROOT::VecOps::RVec<f
 }
 
 
-ROOT::VecOps::RVec<float> Algorithms::calculate_thrust::operator()(
+ROOT::VecOps::RVec<float> EventShape::calculate_thrust::operator()(
     const ROOT::VecOps::RVec<float>& px,
     const ROOT::VecOps::RVec<float>& py,
     const ROOT::VecOps::RVec<float>& pz) {
@@ -272,40 +272,40 @@ ROOT::VecOps::RVec<float> Algorithms::calculate_thrust::operator()(
   return result;
 }
 
-inline void Algorithms::calculate_thrust::mag2(float (&vec)[4]) {
+inline void EventShape::calculate_thrust::mag2(float (&vec)[4]) {
   vec[0] = vec[1]*vec[1] + vec[2]*vec[2] + vec[3]*vec[3];
 }
 
-inline float Algorithms::calculate_thrust::dot(float vec1[4], float vec2[4]) {
+inline float EventShape::calculate_thrust::dot(float vec1[4], float vec2[4]) {
   return vec1[1]*vec2[1] + vec1[2]*vec2[2] + vec1[3]*vec2[3];
 }
 
-inline void Algorithms::calculate_thrust::cross(float (&vec)[4], float vec1[4], float vec2[4]) {
+inline void EventShape::calculate_thrust::cross(float (&vec)[4], float vec1[4], float vec2[4]) {
   vec[1] = vec1[2]*vec2[3] - vec1[3]*vec2[2];
   vec[2] = vec1[3]*vec2[1] - vec1[1]*vec2[3];
   vec[3] = vec1[1]*vec2[2] - vec1[2]*vec2[1];
 }
 
-inline void Algorithms::calculate_thrust::unit(float (&vec)[4]) {
+inline void EventShape::calculate_thrust::unit(float (&vec)[4]) {
   float mag = std::sqrt(vec[0]);
   vec[1] = vec[1]/mag;
   vec[2] = vec[2]/mag;
   vec[3] = vec[3]/mag;
 }
 
-inline void Algorithms::calculate_thrust::plus(float (&vec)[4], float vecIn1[4], float vecIn2[4]) {
+inline void EventShape::calculate_thrust::plus(float (&vec)[4], float vecIn1[4], float vecIn2[4]) {
   vec[1] = vecIn1[1] + vecIn2[1];
   vec[2] = vecIn1[2] + vecIn2[2];
   vec[3] = vecIn1[3] + vecIn2[3];
 }
 
-inline void Algorithms::calculate_thrust::minus(float (&vecOut)[4], float vecIn1[4], float vecIn2[4]) {
+inline void EventShape::calculate_thrust::minus(float (&vecOut)[4], float vecIn1[4], float vecIn2[4]) {
   vecOut[1] = vecIn1[1] - vecIn2[1];
   vecOut[2] = vecIn1[2] - vecIn2[2];
   vecOut[3] = vecIn1[3] - vecIn2[3];
 }
 
-inline void Algorithms::calculate_thrust::copy(float (&vecOut)[4], float vecIn[4]) {
+inline void EventShape::calculate_thrust::copy(float (&vecOut)[4], float vecIn[4]) {
   vecOut[0] = vecIn[0];
   vecOut[1] = vecIn[1];
   vecOut[2] = vecIn[2];
@@ -470,14 +470,14 @@ jets_TwoHemispheres::jets_TwoHemispheres(int arg_sorted, int arg_recombination) 
    }
 };
 
-JetClustering::FCCAnalysesJet jets_TwoHemispheres::operator() ( 
+Jets::Clustering::FCCAnalysesJet jets_TwoHemispheres::operator() ( 
 					const ROOT::VecOps::RVec<float> & RP_px,
 					const ROOT::VecOps::RVec<float> & RP_py,
 					const ROOT::VecOps::RVec<float> & RP_pz,
 					const ROOT::VecOps::RVec<float> & RP_e,
 				        const ROOT::VecOps::RVec<float> & RP_costheta ) {
 
- JetClustering::FCCAnalysesJet result;
+ Jets::Clustering::FCCAnalysesJet result;
 
  std::vector<int> constituents_JetPlus;
  std::vector<int> constituents_JetMimus;
@@ -531,6 +531,6 @@ JetClustering::FCCAnalysesJet jets_TwoHemispheres::operator() (
 }
 
 
-}//end NS Algorithms
+}//end NS EventShape
 
 }//end NS FCCAnalyses

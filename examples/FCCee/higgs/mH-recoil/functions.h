@@ -53,7 +53,7 @@ Vec_rp resonanceBuilder_mass_recoil::resonanceBuilder_mass_recoil::operator()(Ve
 
                     if(m_use_MC_Kinematics) { // MC kinematics
                         int track_index = legs[i].tracks_begin;   // index in the Track array
-                        int mc_index = ReconstructedParticle2MC::getTrack2MC_index(track_index, recind, mcind, reco);
+                        int mc_index = Core::ReconstructedParticle2MC::getTrack2MC_index(track_index, recind, mcind, reco);
                         if (mc_index >= 0 && mc_index < mc.size()) {
                             leg_lv.SetXYZM(mc.at(mc_index).momentum.x, mc.at(mc_index).momentum.y, mc.at(mc_index).momentum.z, mc.at(mc_index).mass);
                         }

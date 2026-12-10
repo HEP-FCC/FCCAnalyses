@@ -4,6 +4,8 @@
 
 #include "ROOT/RVersion.hxx"
 
+namespace FCCAnalyses::ML {
+
 tmva_helper_xgb::tmva_helper_xgb(const std::string &filename,
                                  [[maybe_unused]] const std::string &name,
                                  const unsigned int nslots) {
@@ -34,3 +36,5 @@ tmva_helper_xgb::operator()(const ROOT::VecOps::RVec<float> vars) {
   auto &interpreter_data = m_interpreters[tbb_slot];
   return interpreter_data.Compute(vars);
 }
+
+} // namespace FCCAnalyses::ML

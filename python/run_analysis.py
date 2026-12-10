@@ -46,6 +46,7 @@ def initialize(args, rdf_module, anapath: str):
         ROOT.gInterpreter.Declare("using namespace FCCAnalyses::PodioSource;")
     else:
         ROOT.gInterpreter.Declare("using namespace FCCAnalyses;")
+        ROOT.gInterpreter.Declare("using namespace FCCAnalyses::Core;")
 
     geometry_file = get_element(rdf_module, "geometryFile")
     readout_name = get_element(rdf_module, "readoutName")

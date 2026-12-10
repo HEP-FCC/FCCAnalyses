@@ -71,33 +71,33 @@ class Analysis():
 
             #LOOSE WP
             .Define("b_tagged_jets_loose", "AnalysisFCChh::get_tagged_jets(Jet, Jet_HF_tags, _Jet_HF_tags_particle, _Jet_HF_tags_parameters, 0)") #bit 0 = loose WP, see: https://github.com/delphes/delphes/blob/master/cards/FCC/scenarios/FCChh_I.tcl
-            .Define("n_b_jets_loose", "FCCAnalyses::ReconstructedParticle::get_n(b_tagged_jets_loose)")
-            .Define("px_b_jets_loose",  "FCCAnalyses::ReconstructedParticle::get_px(b_tagged_jets_loose)")
-            .Define("py_b_jets_loose",  "FCCAnalyses::ReconstructedParticle::get_py(b_tagged_jets_loose)")
-            .Define("pz_b_jets_loose",  "FCCAnalyses::ReconstructedParticle::get_pz(b_tagged_jets_loose)")
-            .Define("E_b_jets_loose",  "FCCAnalyses::ReconstructedParticle::get_e(b_tagged_jets_loose)")
-            .Define("pT_b_jets_loose",  "FCCAnalyses::ReconstructedParticle::get_pt(b_tagged_jets_loose)")
-            .Define("eta_b_jets_loose",  "FCCAnalyses::ReconstructedParticle::get_eta(b_tagged_jets_loose)")
+            .Define("n_b_jets_loose", "FCCAnalyses::Core::ReconstructedParticle::get_n(b_tagged_jets_loose)")
+            .Define("px_b_jets_loose",  "FCCAnalyses::Core::ReconstructedParticle::get_px(b_tagged_jets_loose)")
+            .Define("py_b_jets_loose",  "FCCAnalyses::Core::ReconstructedParticle::get_py(b_tagged_jets_loose)")
+            .Define("pz_b_jets_loose",  "FCCAnalyses::Core::ReconstructedParticle::get_pz(b_tagged_jets_loose)")
+            .Define("E_b_jets_loose",  "FCCAnalyses::Core::ReconstructedParticle::get_e(b_tagged_jets_loose)")
+            .Define("pT_b_jets_loose",  "FCCAnalyses::Core::ReconstructedParticle::get_pt(b_tagged_jets_loose)")
+            .Define("eta_b_jets_loose",  "FCCAnalyses::Core::ReconstructedParticle::get_eta(b_tagged_jets_loose)")
 
             #MEDIUM WP
             .Define("b_tagged_jets_medium", "AnalysisFCChh::get_tagged_jets(Jet, Jet_HF_tags, _Jet_HF_tags_particle, _Jet_HF_tags_parameters, 1)") #bit 1 = medium WP, see: https://github.com/delphes/delphes/blob/master/cards/FCC/scenarios/FCChh_I.tcl
-            .Define("n_b_jets_medium", "FCCAnalyses::ReconstructedParticle::get_n(b_tagged_jets_medium)")
-            .Define("px_b_jets_medium",  "FCCAnalyses::ReconstructedParticle::get_px(b_tagged_jets_medium)")
-            .Define("py_b_jets_medium",  "FCCAnalyses::ReconstructedParticle::get_py(b_tagged_jets_medium)")
-            .Define("pz_b_jets_medium",  "FCCAnalyses::ReconstructedParticle::get_pz(b_tagged_jets_medium)")
-            .Define("E_b_jets_medium",  "FCCAnalyses::ReconstructedParticle::get_e(b_tagged_jets_medium)")
-            .Define("pT_b_jets_medium",  "FCCAnalyses::ReconstructedParticle::get_pt(b_tagged_jets_medium)")
-            .Define("eta_b_jets_medium",  "FCCAnalyses::ReconstructedParticle::get_eta(b_tagged_jets_medium)")
+            .Define("n_b_jets_medium", "FCCAnalyses::Core::ReconstructedParticle::get_n(b_tagged_jets_medium)")
+            .Define("px_b_jets_medium",  "FCCAnalyses::Core::ReconstructedParticle::get_px(b_tagged_jets_medium)")
+            .Define("py_b_jets_medium",  "FCCAnalyses::Core::ReconstructedParticle::get_py(b_tagged_jets_medium)")
+            .Define("pz_b_jets_medium",  "FCCAnalyses::Core::ReconstructedParticle::get_pz(b_tagged_jets_medium)")
+            .Define("E_b_jets_medium",  "FCCAnalyses::Core::ReconstructedParticle::get_e(b_tagged_jets_medium)")
+            .Define("pT_b_jets_medium",  "FCCAnalyses::Core::ReconstructedParticle::get_pt(b_tagged_jets_medium)")
+            .Define("eta_b_jets_medium",  "FCCAnalyses::Core::ReconstructedParticle::get_eta(b_tagged_jets_medium)")
 
             #TIGHT WP
             .Define("b_tagged_jets_tight", "AnalysisFCChh::get_tagged_jets(Jet, Jet_HF_tags, _Jet_HF_tags_particle, _Jet_HF_tags_parameters, 2)") #bit 2 = tight WP, see: https://github.com/delphes/delphes/blob/master/cards/FCC/scenarios/FCChh_I.tcl
-            .Define("n_b_jets_tight", "FCCAnalyses::ReconstructedParticle::get_n(b_tagged_jets_tight)")
-            .Define("px_b_jets_tight",  "FCCAnalyses::ReconstructedParticle::get_px(b_tagged_jets_tight)")
-            .Define("py_b_jets_tight",  "FCCAnalyses::ReconstructedParticle::get_py(b_tagged_jets_tight)")
-            .Define("pz_b_jets_tight",  "FCCAnalyses::ReconstructedParticle::get_pz(b_tagged_jets_tight)")
-            .Define("E_b_jets_tight",  "FCCAnalyses::ReconstructedParticle::get_e(b_tagged_jets_tight)")
-            .Define("pT_b_jets_tight",  "FCCAnalyses::ReconstructedParticle::get_pt(b_tagged_jets_tight)")
-            .Define("eta_b_jets_tight",  "FCCAnalyses::ReconstructedParticle::get_eta(b_tagged_jets_tight)")
+            .Define("n_b_jets_tight", "FCCAnalyses::Core::ReconstructedParticle::get_n(b_tagged_jets_tight)")
+            .Define("px_b_jets_tight",  "FCCAnalyses::Core::ReconstructedParticle::get_px(b_tagged_jets_tight)")
+            .Define("py_b_jets_tight",  "FCCAnalyses::Core::ReconstructedParticle::get_py(b_tagged_jets_tight)")
+            .Define("pz_b_jets_tight",  "FCCAnalyses::Core::ReconstructedParticle::get_pz(b_tagged_jets_tight)")
+            .Define("E_b_jets_tight",  "FCCAnalyses::Core::ReconstructedParticle::get_e(b_tagged_jets_tight)")
+            .Define("pT_b_jets_tight",  "FCCAnalyses::Core::ReconstructedParticle::get_pt(b_tagged_jets_tight)")
+            .Define("eta_b_jets_tight",  "FCCAnalyses::Core::ReconstructedParticle::get_eta(b_tagged_jets_tight)")
 
             ########################################### MC PARTICLES ########################################### 
 
@@ -116,24 +116,24 @@ class Analysis():
             .Define("bjets_tight_genmatched_b", "AnalysisFCChh::find_reco_matches(MC_b, b_tagged_jets_tight, 0.4)")
 
             #all genmatched
-            .Define("n_jets_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_n(jets_genmatched_b)")
-            .Define("pT_jets_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_pt(jets_genmatched_b)")
-            .Define("eta_jets_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_eta(jets_genmatched_b)")
+            .Define("n_jets_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_n(jets_genmatched_b)")
+            .Define("pT_jets_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_pt(jets_genmatched_b)")
+            .Define("eta_jets_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_eta(jets_genmatched_b)")
 
             #loose btag
-            .Define("n_bjets_loose_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_n(bjets_loose_genmatched_b)")
-            .Define("pT_bjets_loose_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_pt(bjets_loose_genmatched_b)")
-            .Define("eta_bjets_loose_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_eta(bjets_loose_genmatched_b)")
+            .Define("n_bjets_loose_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_n(bjets_loose_genmatched_b)")
+            .Define("pT_bjets_loose_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_pt(bjets_loose_genmatched_b)")
+            .Define("eta_bjets_loose_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_eta(bjets_loose_genmatched_b)")
 
             #medium btag
-            .Define("n_bjets_medium_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_n(bjets_medium_genmatched_b)")
-            .Define("pT_bjets_medium_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_pt(bjets_medium_genmatched_b)")
-            .Define("eta_bjets_medium_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_eta(bjets_medium_genmatched_b)")
+            .Define("n_bjets_medium_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_n(bjets_medium_genmatched_b)")
+            .Define("pT_bjets_medium_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_pt(bjets_medium_genmatched_b)")
+            .Define("eta_bjets_medium_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_eta(bjets_medium_genmatched_b)")
 
             #tight btag
-            .Define("n_bjets_tight_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_n(bjets_tight_genmatched_b)")
-            .Define("pT_bjets_tight_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_pt(bjets_tight_genmatched_b)")
-            .Define("eta_bjets_tight_genmatched_b", "FCCAnalyses::ReconstructedParticle::get_eta(bjets_tight_genmatched_b)")
+            .Define("n_bjets_tight_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_n(bjets_tight_genmatched_b)")
+            .Define("pT_bjets_tight_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_pt(bjets_tight_genmatched_b)")
+            .Define("eta_bjets_tight_genmatched_b", "FCCAnalyses::Core::ReconstructedParticle::get_eta(bjets_tight_genmatched_b)")
 
         )
         return dframe2

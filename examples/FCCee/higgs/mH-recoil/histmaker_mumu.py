@@ -67,18 +67,18 @@ def build_graph(df, dataset):
 
 
     # get all the leptons from the collection
-    df = df.Define("muons_all", "FCCAnalyses::ReconstructedParticle::get(Muon0, ReconstructedParticles)")
+    df = df.Define("muons_all", "FCCAnalyses::Core::ReconstructedParticle::get(Muon0, ReconstructedParticles)")
 
     
     # select leptons with momentum > 20 GeV
-    df = df.Define("muons", "FCCAnalyses::ReconstructedParticle::sel_p(20)(muons_all)")
+    df = df.Define("muons", "FCCAnalyses::Core::ReconstructedParticle::sel_p(20)(muons_all)")
     
     
-    df = df.Define("muons_p", "FCCAnalyses::ReconstructedParticle::get_p(muons)")
-    df = df.Define("muons_theta", "FCCAnalyses::ReconstructedParticle::get_theta(muons)")
-    df = df.Define("muons_phi", "FCCAnalyses::ReconstructedParticle::get_phi(muons)")
-    df = df.Define("muons_q", "FCCAnalyses::ReconstructedParticle::get_charge(muons)")
-    df = df.Define("muons_no", "FCCAnalyses::ReconstructedParticle::get_n(muons)")
+    df = df.Define("muons_p", "FCCAnalyses::Core::ReconstructedParticle::get_p(muons)")
+    df = df.Define("muons_theta", "FCCAnalyses::Core::ReconstructedParticle::get_theta(muons)")
+    df = df.Define("muons_phi", "FCCAnalyses::Core::ReconstructedParticle::get_phi(muons)")
+    df = df.Define("muons_q", "FCCAnalyses::Core::ReconstructedParticle::get_charge(muons)")
+    df = df.Define("muons_no", "FCCAnalyses::Core::ReconstructedParticle::get_n(muons)")
     
     # compute the muon isolation and store muons with an isolation cut of 0.25 in a separate column muons_sel_iso
     df = df.Define("muons_iso", "FCCAnalyses::ZHfunctions::coneIsolation(0.01, 0.5)(muons, ReconstructedParticles)")
@@ -123,11 +123,11 @@ def build_graph(df, dataset):
     df = df.Define("zbuilder_result", "FCCAnalyses::ZHfunctions::resonanceBuilder_mass_recoil(91.2, 125, 0.4, 240, false)(muons, MCRecoAssociations0, MCRecoAssociations1, ReconstructedParticles, Particle, Particle0, Particle1)")
     df = df.Define("zmumu", "Vec_rp{zbuilder_result[0]}") # the Z
     df = df.Define("zmumu_muons", "Vec_rp{zbuilder_result[1],zbuilder_result[2]}") # the leptons 
-    df = df.Define("zmumu_m", "FCCAnalyses::ReconstructedParticle::get_mass(zmumu)[0]") # Z mass
-    df = df.Define("zmumu_p", "FCCAnalyses::ReconstructedParticle::get_p(zmumu)[0]") # momentum of the Z
-    df = df.Define("zmumu_recoil", "FCCAnalyses::ReconstructedParticle::recoilBuilder(240)(zmumu)") # compute the recoil based on the reconstructed Z
-    df = df.Define("zmumu_recoil_m", "FCCAnalyses::ReconstructedParticle::get_mass(zmumu_recoil)[0]") # recoil mass
-    df = df.Define("zmumu_muons_p", "FCCAnalyses::ReconstructedParticle::get_p(zmumu_muons)") # get the momentum of the 2 muons from the Z resonance
+    df = df.Define("zmumu_m", "FCCAnalyses::Core::ReconstructedParticle::get_mass(zmumu)[0]") # Z mass
+    df = df.Define("zmumu_p", "FCCAnalyses::Core::ReconstructedParticle::get_p(zmumu)[0]") # momentum of the Z
+    df = df.Define("zmumu_recoil", "FCCAnalyses::Core::ReconstructedParticle::recoilBuilder(240)(zmumu)") # compute the recoil based on the reconstructed Z
+    df = df.Define("zmumu_recoil_m", "FCCAnalyses::Core::ReconstructedParticle::get_mass(zmumu_recoil)[0]") # recoil mass
+    df = df.Define("zmumu_muons_p", "FCCAnalyses::Core::ReconstructedParticle::get_p(zmumu_muons)") # get the momentum of the 2 muons from the Z resonance
      
 
 

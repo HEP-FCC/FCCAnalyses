@@ -40,18 +40,18 @@ class analysis():
         #df2 = (self.df
 
                # MC event primary vertex
-               .Define("MC_PrimaryVertex",  "FCCAnalyses::MCParticle::get_EventPrimaryVertex(21)( Particle )" )
+               .Define("MC_PrimaryVertex",  "FCCAnalyses::Core::MCParticle::get_EventPrimaryVertex(21)( Particle )" )
 
                # number of tracks
                #.Define("ntracks","Vertexing::get_nTracks(EFlowTrack_1)")
-               .Define("ntracks","ReconstructedParticle2Track::getTK_n(EFlowTrack_1)")
+               .Define("ntracks","ReconstructedParticle::getTK_n(EFlowTrack_1)")
 
                # Select tracks with d0 and z0 significance < 3 sigmas
 		   # note: d0 and z0 are defined w.r.t. (0,0,0)
 		   # hence do not use such criteria to select primary tracks
 		   # if the events were generated with a vertex distribution
                .Define("VertexObject","VertexingACTS::VertexFinder( EFlowTrack_1)")
-               .Define("Vertex",   "VertexingUtils::get_VertexData( VertexObject )")   # primary vertex, in mm
+               .Define("Vertex",   "Vertexing::get_VertexData( VertexObject )")   # primary vertex, in mm
 
                #.Define("nSeltracks",  "getRP_n(SelTracks)")
                # Reconstruct the vertex from these tracks :

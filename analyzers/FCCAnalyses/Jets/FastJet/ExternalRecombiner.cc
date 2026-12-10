@@ -1,5 +1,7 @@
 #include "FCCAnalyses/Jets/FastJet/ExternalRecombiner.h"
 
+namespace FCCAnalyses::Jets::Clustering {
+
 void ExternalRecombiner::recombine(const fastjet::PseudoJet& pa,
                                    const fastjet::PseudoJet& pb,
                                    fastjet::PseudoJet& pab) const {
@@ -26,3 +28,5 @@ void ExternalRecombiner::recombine(const fastjet::PseudoJet& pa,
   }
   return;
 }
+
+} // namespace FCCAnalyses::Jets::Clustering

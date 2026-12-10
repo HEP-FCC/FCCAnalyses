@@ -8,7 +8,7 @@
 
 namespace FCCAnalyses {
 
-namespace VertexingUtils {
+namespace Vertexing {
 
 TVector3 ParToP(TVectorD Par) {
   double fB = 2; // 2 Tesla
@@ -288,19 +288,6 @@ TMatrixDSym get_trackCov(const edm4hep::TrackState &atrack, bool Units_mm) {
 }
 
 // ----------------------------------------------------------------------------------------
-
-float get_trackMom(edm4hep::TrackState &atrack) {
-  double fB = 2; // 2 Tesla
-
-  float C = -0.5 * 1e3 * atrack.omega;
-  float phi0 = atrack.phi;
-  float ct = atrack.tanLambda;
-  //
-  float pt = fB * 0.2998 / TMath::Abs(2 * C);
-  TVector3 p(pt * TMath::Cos(phi0), pt * TMath::Sin(phi0), pt * ct);
-  float result = p.Mag();
-  return result;
-}
 
 FCCAnalysesVertex
 get_FCCAnalysesVertex(ROOT::VecOps::RVec<FCCAnalysesVertex> TheVertexColl,
@@ -950,7 +937,7 @@ static bool check_nSV_jet(const char *caller,
   if (nSV_jet.size() == jets.size() &&
       nSV_sum == static_cast<int>(vertices.size()))
     return true;
-  std::cerr << "VertexingUtils::" << caller
+  std::cerr << "Vertexing::" << caller
             << ": inconsistent inputs, returning an empty vector -- nSV_jet: "
             << nSV_jet.size() << " entries summing to " << nSV_sum
             << ", jets: " << jets.size() << ", vertices: " << vertices.size()
@@ -1514,6 +1501,6 @@ get_invM_V0(ROOT::VecOps::RVec<double> invM, ROOT::VecOps::RVec<int> nSV_jet) {
   return result;
 }
 
-} // namespace VertexingUtils
+} // namespace Vertexing
 
 } // namespace FCCAnalyses

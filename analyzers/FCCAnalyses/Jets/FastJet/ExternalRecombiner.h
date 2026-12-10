@@ -3,6 +3,8 @@
 
 #include "fastjet/JetDefinition.hh"
 
+namespace FCCAnalyses::Jets::Clustering {
+
 class ExternalRecombiner : public fastjet::JetDefinition::Recombiner {
 public:
   ExternalRecombiner(int arg_extra) { m_extra = arg_extra; }
@@ -24,5 +26,7 @@ public:
 private:
   int m_extra;
 };
+
+} // namespace FCCAnalyses::Jets::Clustering
 
 #endif

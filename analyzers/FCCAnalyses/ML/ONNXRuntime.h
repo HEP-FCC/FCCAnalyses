@@ -8,6 +8,8 @@
 #include <map>
 #include <memory>
 
+namespace FCCAnalyses::ML {
+
 class ONNXRuntime {
 public:
   explicit ONNXRuntime(const std::string& = "", const std::vector<std::string>& = {});
@@ -35,5 +37,7 @@ private:
   std::vector<std::string> input_names_;
   std::map<std::string, std::vector<int64_t>> input_node_dims_, output_node_dims_;
 };
+
+} // namespace FCCAnalyses::ML
 
 #endif

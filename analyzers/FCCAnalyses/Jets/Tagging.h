@@ -15,7 +15,7 @@ namespace FCCAnalyses {
  * This represents a set functions and utilities to perfom jet tagging from
  * a list of jets.
  */
-namespace JetTaggingUtils {
+namespace Jets::Tagging {
 
 // Get flavour association of jet
 ROOT::VecOps::RVec<int>
@@ -49,7 +49,7 @@ struct sel_tag {
              ROOT::VecOps::RVec<fastjet::PseudoJet> in);
 };
 
-} // namespace JetTaggingUtils
+} // namespace Jets::Tagging
 
 } // namespace FCCAnalyses
 

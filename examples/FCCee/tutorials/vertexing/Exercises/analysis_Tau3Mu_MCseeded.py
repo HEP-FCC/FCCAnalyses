@@ -68,17 +68,17 @@ class RDFanalysis():
 
                # the corresponding tracks - here, dummy particles, if any, are removed, i.e. one may have < 4 tracks,
                # e.g. if one muon or kaon was emitted outside of the acceptance
-               .Define("TauTracks",   "ReconstructedParticle2Track::getRP2TRK( TauRecoParticles, EFlowTrack_1)" )
+               .Define("TauTracks",   "ReconstructedParticle::getRP2TRK( TauRecoParticles, EFlowTrack_1)" )
 
                # number of tracks in this Tracks collection ( = the #tracks used to reconstruct the Tau vertex)
-               .Define("n_TauTracks", "ReconstructedParticle2Track::getTK_n( TauTracks )")
+               .Define("n_TauTracks", "ReconstructedParticle::getTK_n( TauTracks )")
 
                # Fit the tracks to a common vertex. That would be a secondary vertex, hence we put
                # a "2" as the first argument of VertexFitter_Tk :
                #              First the full object, of type Vertexing::FCCAnalysesVertex
-               .Define("TauVertexObject",   "VertexFitterSimple::VertexFitter_Tk( 2, TauTracks)" )
+               .Define("TauVertexObject",   "Vertexing::FitterSimple::VertexFitter_Tk( 2, TauTracks)" )
                #              from which we extract the edm4hep::VertexData object, which contains the vertex positiob in mm
-               .Define("TauVertex",  "VertexingUtils::get_VertexData( TauVertexObject )")
+               .Define("TauVertex",  "Vertexing::get_VertexData( TauVertexObject )")
 
                # The reco'ed tau mass - from the post-VertxFit momenta, at the tau decay vertex :
                .Define("TauMass",   "myAnalysis::tau3mu_vertex_mass( TauVertexObject ) ")

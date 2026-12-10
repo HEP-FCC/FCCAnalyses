@@ -3,6 +3,8 @@
 #include <numeric>
 #include <algorithm>
 
+namespace FCCAnalyses::ML {
+
 ONNXRuntime::ONNXRuntime(const std::string& model_path, const std::vector<std::string>& input_names)
     : env_(new Ort::Env(OrtLoggingLevel::ORT_LOGGING_LEVEL_WARNING, "onnx_runtime")),
       memoryInfo_(Ort::MemoryInfo::CreateCpu(OrtAllocatorType::OrtArenaAllocator, OrtMemTypeDefault)),
@@ -118,3 +120,5 @@ size_t ONNXRuntime::variablePos(const std::string& name) const {
 }
 
 template ONNXRuntime::Tensor<float> ONNXRuntime::run(Tensor<float>&, const Tensor<long>&, unsigned long long) const;
+
+} // namespace FCCAnalyses::ML

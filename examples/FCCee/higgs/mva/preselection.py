@@ -42,30 +42,30 @@ class RDFanalysis():
         df = df.Alias("Electron", "Electron#0.index")
 
         # all leptons (bare)
-        df = df.Define("muons_all", "FCCAnalyses::ReconstructedParticle::get(Muon, ReconstructedParticles)")
-        df = df.Define("electrons_all", "FCCAnalyses::ReconstructedParticle::get(Electron, ReconstructedParticles)")
+        df = df.Define("muons_all", "FCCAnalyses::Core::ReconstructedParticle::get(Muon, ReconstructedParticles)")
+        df = df.Define("electrons_all", "FCCAnalyses::Core::ReconstructedParticle::get(Electron, ReconstructedParticles)")
 
         # define good muons and electrons
-        df = df.Define("muons", "FCCAnalyses::ReconstructedParticle::sel_p(20)(muons_all)")
-        df = df.Define("electrons", "FCCAnalyses::ReconstructedParticle::sel_p(20)(electrons_all)")
+        df = df.Define("muons", "FCCAnalyses::Core::ReconstructedParticle::sel_p(20)(muons_all)")
+        df = df.Define("electrons", "FCCAnalyses::Core::ReconstructedParticle::sel_p(20)(electrons_all)")
 
         # electron veto
-        df = df.Define("electrons_no", "FCCAnalyses::ReconstructedParticle::get_n(electrons)")
+        df = df.Define("electrons_no", "FCCAnalyses::Core::ReconstructedParticle::get_n(electrons)")
         df = df.Filter("electrons_no == 0")
 
         # photon veto
         df = df.Alias("Photon0", "Photon#0.index")
-        df = df.Define("photons_all", "FCCAnalyses::ReconstructedParticle::get(Photon0, ReconstructedParticles)")
-        df = df.Define("photons", "FCCAnalyses::ReconstructedParticle::sel_p(40)(photons_all)")
-        df = df.Define("photons_no", "FCCAnalyses::ReconstructedParticle::get_n(photons)")
+        df = df.Define("photons_all", "FCCAnalyses::Core::ReconstructedParticle::get(Photon0, ReconstructedParticles)")
+        df = df.Define("photons", "FCCAnalyses::Core::ReconstructedParticle::sel_p(40)(photons_all)")
+        df = df.Define("photons_no", "FCCAnalyses::Core::ReconstructedParticle::get_n(photons)")
         df = df.Filter("photons_no == 0")
 
         # basic cuts: two OS leptons
-        df = df.Define("muons_p", "FCCAnalyses::ReconstructedParticle::get_p(muons)")
-        df = df.Define("muons_theta", "FCCAnalyses::ReconstructedParticle::get_theta(muons)")
-        df = df.Define("muons_phi", "FCCAnalyses::ReconstructedParticle::get_phi(muons)")
-        df = df.Define("muons_q", "FCCAnalyses::ReconstructedParticle::get_charge(muons)")
-        df = df.Define("muons_no", "FCCAnalyses::ReconstructedParticle::get_n(muons)")
+        df = df.Define("muons_p", "FCCAnalyses::Core::ReconstructedParticle::get_p(muons)")
+        df = df.Define("muons_theta", "FCCAnalyses::Core::ReconstructedParticle::get_theta(muons)")
+        df = df.Define("muons_phi", "FCCAnalyses::Core::ReconstructedParticle::get_phi(muons)")
+        df = df.Define("muons_q", "FCCAnalyses::Core::ReconstructedParticle::get_charge(muons)")
+        df = df.Define("muons_no", "FCCAnalyses::Core::ReconstructedParticle::get_n(muons)")
         df = df.Filter("muons_no == 2 && Sum(muons_q) == 0")
 
         # build Z resonance

@@ -11,14 +11,14 @@ class RDFanalysis():
             df
 
                # MC event primary vertex
-               .Define("MC_PrimaryVertex",  "FCCAnalyses::MCParticle::get_EventPrimaryVertex(21)( Particle )" )
+               .Define("MC_PrimaryVertex",  "FCCAnalyses::Core::MCParticle::get_EventPrimaryVertex(21)( Particle )" )
 
                # number of tracks
-               .Define("ntracks","ReconstructedParticle2Track::getTK_n(EFlowTrack_1)")
+               .Define("ntracks","ReconstructedParticle::getTK_n(EFlowTrack_1)")
 
                # Fit all tracks of the events to a common vertex  - here using a beam-spot constraint:
 
-               # VertexObject_allTracks is an object of type VertexingUtils::FCCAnalysesVertex
+               # VertexObject_allTracks is an object of type Vertexing::FCCAnalysesVertex
                # It contains in particular :
                #  - an edm4hep::VertexData :
                # 	std::int32_t primary{}; ///< boolean flag, if vertex is the primary vertex of the event
@@ -31,7 +31,7 @@ class RDFanalysis():
                #   in this tutorial -- computing it requires a Delphes VertexMore object whose cost scales as
                #   O(ntracks^3) and dominates the runtime for events with many tracks, see
                #   https://github.com/HEP-FCC/FCCAnalyses/issues/378)
-               .Define("VertexObject_allTracks",  "VertexFitterSimple::VertexFitter_Tk ( 1, EFlowTrack_1, true, 4.5, 20e-3, 300, 0., 0., 0., false)")
+               .Define("VertexObject_allTracks",  "Vertexing::FitterSimple::VertexFitter_Tk ( 1, EFlowTrack_1, true, 4.5, 20e-3, 300, 0., 0., 0., false)")
 
                # EFlowTrack_1 is the collection of all tracks (the fitting method can of course be applied to a subset of tracks (see later)).
                # "true" means that a beam-spot constraint is applied. Default is no BSC. Following args are the BS size and position, in mum :
@@ -41,20 +41,20 @@ class RDFanalysis():
                #                                   bool ComputeMomentaAtVertex = true )  ;
 
                # This returns the  edm4hep::VertexData :
-               .Define("Vertex_allTracks",  "VertexingUtils::get_VertexData( VertexObject_allTracks )")   # primary vertex, in mm
+               .Define("Vertex_allTracks",  "Vertexing::get_VertexData( VertexObject_allTracks )")   # primary vertex, in mm
 
                # This is not a good estimate of the primary vertex: even in a Z -> uds event, there are displaced tracks (e.g. Ks, Lambdas), which would bias the fit.
                # Below, we determine the "primary tracks" using an iterative algorithm - cf LCFI+.
-               .Define("RecoedPrimaryTracks",  "VertexFitterSimple::get_PrimaryTracks( EFlowTrack_1, true, 4.5, 20e-3, 300, 0., 0., 0.)")
+               .Define("RecoedPrimaryTracks",  "Vertexing::FitterSimple::get_PrimaryTracks( EFlowTrack_1, true, 4.5, 20e-3, 300, 0., 0., 0.)")
 
                # Now we run again the vertex fit, but only on the primary tracks
                # (again skipping the momenta-at-vertex computation, unused here):
-               .Define("PrimaryVertexObject",   "VertexFitterSimple::VertexFitter_Tk ( 1, RecoedPrimaryTracks, true, 4.5, 20e-3, 300, 0., 0., 0., false) ")
-               .Define("PrimaryVertex",   "VertexingUtils::get_VertexData( PrimaryVertexObject )")
+               .Define("PrimaryVertexObject",   "Vertexing::FitterSimple::VertexFitter_Tk ( 1, RecoedPrimaryTracks, true, 4.5, 20e-3, 300, 0., 0., 0., false) ")
+               .Define("PrimaryVertex",   "Vertexing::get_VertexData( PrimaryVertexObject )")
 
                # It is often useful to retrieve the secondary (i.e. non-primary) tracks, for example to search for secondary vertices.
                # The method below simply "subtracts" the primary tracks from the full collection :
-               .Define("SecondaryTracks",   "VertexFitterSimple::get_NonPrimaryTracks( EFlowTrack_1,  RecoedPrimaryTracks )")
+               .Define("SecondaryTracks",   "Vertexing::FitterSimple::get_NonPrimaryTracks( EFlowTrack_1,  RecoedPrimaryTracks )")
 
                #Needed to display the vertex in the event display tutorial
                .Define("tracks", "EFlowTrack_1")

@@ -37,7 +37,7 @@ TEST_CASE("sel_type", "[ReconstructedParticle]") {
   p4.type = -13;
   pVec.push_back(p4);
 #endif
-  FCCAnalyses::ReconstructedParticle::sel_type selType{11};
+  FCCAnalyses::Core::ReconstructedParticle::sel_type selType{11};
   auto res = selType(pVec);
   REQUIRE(res.size() == 1);
 #if edm4hep_VERSION > EDM4HEP_VERSION(0, 10, 5)
@@ -76,7 +76,7 @@ TEST_CASE("sel_absType", "[ReconstructedParticle]") {
   p4.type = -13;
   pVec.push_back(p4);
 #endif
-  FCCAnalyses::ReconstructedParticle::sel_absType selAbsType{11};
+  FCCAnalyses::Core::ReconstructedParticle::sel_absType selAbsType{11};
   auto res = selAbsType(pVec);
   REQUIRE(res.size() == 2);
 #if edm4hep_VERSION > EDM4HEP_VERSION(0, 10, 5)
@@ -89,6 +89,6 @@ TEST_CASE("sel_absType", "[ReconstructedParticle]") {
 }
 
 TEST_CASE("sel_absType__neg_type", "[ReconstructedParticle]") {
-  REQUIRE_THROWS_AS(FCCAnalyses::ReconstructedParticle::sel_absType(-17),
+  REQUIRE_THROWS_AS(FCCAnalyses::Core::ReconstructedParticle::sel_absType(-17),
                     std::invalid_argument);
 }

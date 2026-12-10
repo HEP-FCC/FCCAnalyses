@@ -19,7 +19,7 @@
 #include <TMath.h>
 #include <iostream>
 
-namespace FCCAnalyses ::ReconstructedParticle {
+namespace FCCAnalyses::Core::ReconstructedParticle {
 /**
  * @brief Build the two particle resonances from an arbitrary list of input
  * ReconstructedPartilces. Keep the closest to the mass given as input.
@@ -206,11 +206,14 @@ struct recoilBuilder {
    * @brief Get number of b-jets.
    */
   int getJet_ntags(ROOT::VecOps::RVec<bool> inBJetMask);
-  } // namespace FCCAnalyses::ReconstructedParticle
+  } // namespace FCCAnalyses::Core::ReconstructedParticle
 
 namespace FCCAnalyses{
 
-namespace ReconstructedParticle2Track{
+namespace Core::ReconstructedParticle{
+
+  /// Return the momentum of a track state, assuming Bz = 2 T
+  float get_trackMom( edm4hep::TrackState & atrack );
 
   /// Return the momentum of a track to a reconstructed particle
   ROOT::VecOps::RVec<float> getRP2TRK_mom (ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in, 
@@ -352,7 +355,7 @@ namespace ReconstructedParticle2Track{
   /// Return if a Reco particle have an associated track
   ROOT::VecOps::RVec<bool> hasTRK( ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> in ) ;
 
-}//end NS ReconstructedParticle2Track
+}//end NS Core::ReconstructedParticle
 
 }//end NS FCCAnalyses
 

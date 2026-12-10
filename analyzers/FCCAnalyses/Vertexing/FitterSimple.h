@@ -33,12 +33,12 @@ namespace FCCAnalyses{
  * This represents a set functions and utilities to perform vertexing from a
  * list of tracks.
  */
-namespace VertexFitterSimple{
+namespace Vertexing::FitterSimple{
 
 /// Vertex (code from Franco Bedeschi): passing the recoparticles. Units for the
 /// beamspot constraint: mum. See VertexFitter_Tk() below for what
 /// ComputeMomentaAtVertex controls.
-VertexingUtils::FCCAnalysesVertex VertexFitter(
+Vertexing::FCCAnalysesVertex VertexFitter(
     int Primary,
     ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
     ROOT::VecOps::RVec<edm4hep::TrackState> alltracks,
@@ -52,16 +52,16 @@ VertexingUtils::FCCAnalysesVertex VertexFitter(
 /// VertexMore object, whose cost scales as O(ntracks^3) and dominates the total
 /// runtime for events with many tracks. Set to false when only the vertex
 /// position/chi2 is needed (e.g. FCCAnalysesVertex::vertex via
-/// VertexingUtils::get_VertexData) -- see
+/// Vertexing::get_VertexData) -- see
 /// https://github.com/HEP-FCC/FCCAnalyses/issues/378.
-VertexingUtils::FCCAnalysesVertex
+Vertexing::FCCAnalysesVertex
 VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
                 bool BeamSpotConstraint = false, double sigmax = 0.,
                 double sigmay = 0., double sigmaz = 0., double bsc_x = 0.,
                 double bsc_y = 0., double bsc_z = 0.,
                 bool ComputeMomentaAtVertex = true);
 
-VertexingUtils::FCCAnalysesVertex
+Vertexing::FCCAnalysesVertex
 VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
                 const ROOT::VecOps::RVec<edm4hep::TrackState> &alltracks,
                 bool BeamSpotConstraint = false, double sigmax = 0.,
@@ -102,7 +102,7 @@ VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
 
 
 
-}//end NS VertexFitterSimple
+}//end NS Vertexing::FitterSimple
 
 }//end NS FCCAnalyses
 #endif

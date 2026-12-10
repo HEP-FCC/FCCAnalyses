@@ -4,6 +4,8 @@
 #include "FCCAnalyses/ML/ONNXRuntime.h"
 #include "ROOT/RVec.hxx"
 
+namespace FCCAnalyses::ML {
+
 namespace rv = ROOT::VecOps;
 
 class WeaverInterface {
@@ -70,5 +72,7 @@ private:
   std::unordered_map<std::string, PreprocessParams> prep_info_map_;
   ONNXRuntime::Tensor<float> data_;
 };
+
+} // namespace FCCAnalyses::ML
 
 #endif

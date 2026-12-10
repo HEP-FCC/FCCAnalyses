@@ -4,19 +4,19 @@
 #include <cstddef>
 
 namespace FCCAnalyses {
-namespace JetClusteringUtils {
+namespace Jets::Clustering {
 
 ROOT::VecOps::RVec<fastjet::PseudoJet>
-get_pseudoJets(const JetClustering::FCCAnalysesJet &jets) {
+get_pseudoJets(const Jets::Clustering::FCCAnalysesJet &jets) {
   return jets.jets;
 }
 
 std::vector<std::vector<int>>
-get_constituents(const JetClustering::FCCAnalysesJet &jets) {
+get_constituents(const Jets::Clustering::FCCAnalysesJet &jets) {
   return jets.constituents;
 }
 
-float get_exclusive_dmerge(const JetClustering::FCCAnalysesJet &in, int n) {
+float get_exclusive_dmerge(const Jets::Clustering::FCCAnalysesJet &in, int n) {
   float d = -1;
   if (n >= 1 && n <= Nmax_dmerge &&
       static_cast<std::size_t>(n) <= in.exclusive_dmerge.size())
@@ -24,7 +24,7 @@ float get_exclusive_dmerge(const JetClustering::FCCAnalysesJet &in, int n) {
   return d;
 }
 
-float get_exclusive_dmerge_max(const JetClustering::FCCAnalysesJet &in, int n) {
+float get_exclusive_dmerge_max(const Jets::Clustering::FCCAnalysesJet &in, int n) {
   float d = -1;
   if (n >= 1 && n <= Nmax_dmerge &&
       static_cast<std::size_t>(n) <= in.exclusive_dmerge_max.size())
@@ -176,8 +176,8 @@ sel_pt::operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> in) {
   return result;
 }
 
-JetClustering::FCCAnalysesJet initialise_FCCAnalysesJet() {
-  JetClustering::FCCAnalysesJet result;
+Jets::Clustering::FCCAnalysesJet initialise_FCCAnalysesJet() {
+  Jets::Clustering::FCCAnalysesJet result;
   std::vector<fastjet::PseudoJet> jets;
   std::vector<std::vector<int>> constituents;
 
@@ -195,11 +195,11 @@ JetClustering::FCCAnalysesJet initialise_FCCAnalysesJet() {
   return result;
 };
 
-JetClustering::FCCAnalysesJet
+Jets::Clustering::FCCAnalysesJet
 build_FCCAnalysesJet(const std::vector<fastjet::PseudoJet> &in,
                      const std::vector<float> &dmerge,
                      const std::vector<float> &dmerge_max) {
-  JetClustering::FCCAnalysesJet result = initialise_FCCAnalysesJet();
+  Jets::Clustering::FCCAnalysesJet result = initialise_FCCAnalysesJet();
   for (const auto &pjet : in) {
     result.jets.push_back(pjet);
 
@@ -341,18 +341,19 @@ double recoilBuilder::operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> in) {
   return result;
 }
 
-} // namespace JetClusteringUtils
+} // namespace Jets::Clustering
 
 } // namespace FCCAnalyses
 
 #include "FCCAnalyses/Jets/FastJet/ExternalRecombiner.h"
+#include "FCCAnalyses/Jets/FastJet/ValenciaPlugin.h"
 
 
 #include "fastjet/JetDefinition.hh"
 #include "fastjet/PseudoJet.hh"
 #include "fastjet/Selector.hh"
 
-namespace JetClustering {
+namespace FCCAnalyses::Jets::Clustering {
 
   clustering_kt::clustering_kt(
       float arg_radius, int arg_exclusive, float arg_cut, int arg_sorted, int arg_recombination) {
@@ -366,7 +367,7 @@ namespace JetClustering {
     _jetAlgorithm = fastjet::JetAlgorithm::kt_algorithm;
 
     // initialize recombination scheme
-    _recombScheme = FCCAnalyses::JetClusteringUtils::recomb_scheme(_recombination);
+    _recombScheme = FCCAnalyses::Jets::Clustering::recomb_scheme(_recombination);
 
     // define the clustering sequence and jet definition
     _def = fastjet::JetDefinition(_jetAlgorithm, _radius, _recombScheme);
@@ -376,19 +377,19 @@ namespace JetClustering {
 
   FCCAnalysesJet clustering_kt::operator()(const std::vector<fastjet::PseudoJet>& input) {
     //return empty struct
-    if (FCCAnalyses::JetClusteringUtils::check(input.size(), _exclusive, _cut) == false)
-      return FCCAnalyses::JetClusteringUtils::initialise_FCCAnalysesJet();
+    if (FCCAnalyses::Jets::Clustering::check(input.size(), _exclusive, _cut) == false)
+      return FCCAnalyses::Jets::Clustering::initialise_FCCAnalysesJet();
 
     _cs = fastjet::ClusterSequence(input, _def);
 
     //cluster jets
-    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::JetClusteringUtils::build_jets(_cs, _exclusive, _cut, _sorted);
+    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::Jets::Clustering::build_jets(_cs, _exclusive, _cut, _sorted);
     //get dmerged elements
-    std::vector<float> dmerge = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 0);
-    std::vector<float> dmerge_max = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 1);
+    std::vector<float> dmerge = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 0);
+    std::vector<float> dmerge_max = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 1);
 
     //transform to FCCAnalysesJet
-    FCCAnalysesJet result = FCCAnalyses::JetClusteringUtils::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
+    FCCAnalysesJet result = FCCAnalyses::Jets::Clustering::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
 
     return result;
   }
@@ -406,7 +407,7 @@ namespace JetClustering {
     _jetAlgorithm = fastjet::JetAlgorithm::antikt_algorithm;
 
     // initialize recombination scheme
-    _recombScheme = FCCAnalyses::JetClusteringUtils::recomb_scheme(_recombination);
+    _recombScheme = FCCAnalyses::Jets::Clustering::recomb_scheme(_recombination);
 
     // define the clustering sequence and jet definition
     _def = fastjet::JetDefinition(_jetAlgorithm, _radius, _recombScheme);
@@ -416,19 +417,19 @@ namespace JetClustering {
 
   FCCAnalysesJet clustering_antikt::operator()(const std::vector<fastjet::PseudoJet>& input) {
     //return empty struct
-    if (FCCAnalyses::JetClusteringUtils::check(input.size(), _exclusive, _cut) == false)
-      return FCCAnalyses::JetClusteringUtils::initialise_FCCAnalysesJet();
+    if (FCCAnalyses::Jets::Clustering::check(input.size(), _exclusive, _cut) == false)
+      return FCCAnalyses::Jets::Clustering::initialise_FCCAnalysesJet();
 
     _cs = fastjet::ClusterSequence(input, _def);
 
     //cluster jets
-    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::JetClusteringUtils::build_jets(_cs, _exclusive, _cut, _sorted);
+    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::Jets::Clustering::build_jets(_cs, _exclusive, _cut, _sorted);
     //get dmerged elements
-    std::vector<float> dmerge = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 0);
-    std::vector<float> dmerge_max = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 1);
+    std::vector<float> dmerge = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 0);
+    std::vector<float> dmerge_max = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 1);
 
     //transform to FCCAnalysesJet
-    FCCAnalysesJet result = FCCAnalyses::JetClusteringUtils::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
+    FCCAnalysesJet result = FCCAnalyses::Jets::Clustering::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
 
     return result;
   }
@@ -445,7 +446,7 @@ namespace JetClustering {
     _jetAlgorithm = fastjet::JetAlgorithm::cambridge_algorithm;
 
     // initialize recombination scheme
-    _recombScheme = FCCAnalyses::JetClusteringUtils::recomb_scheme(_recombination);
+    _recombScheme = FCCAnalyses::Jets::Clustering::recomb_scheme(_recombination);
 
     // define the clustering sequence and jet definition
     _def = fastjet::JetDefinition(_jetAlgorithm, _radius, _recombScheme);
@@ -455,19 +456,19 @@ namespace JetClustering {
 
   FCCAnalysesJet clustering_cambridge::operator()(const std::vector<fastjet::PseudoJet>& input) {
     //return empty struct
-    if (FCCAnalyses::JetClusteringUtils::check(input.size(), _exclusive, _cut) == false)
-      return FCCAnalyses::JetClusteringUtils::initialise_FCCAnalysesJet();
+    if (FCCAnalyses::Jets::Clustering::check(input.size(), _exclusive, _cut) == false)
+      return FCCAnalyses::Jets::Clustering::initialise_FCCAnalysesJet();
 
     _cs = fastjet::ClusterSequence(input, _def);
 
     //cluster jets
-    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::JetClusteringUtils::build_jets(_cs, _exclusive, _cut, _sorted);
+    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::Jets::Clustering::build_jets(_cs, _exclusive, _cut, _sorted);
     //get dmerged elements
-    std::vector<float> dmerge = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 0);
-    std::vector<float> dmerge_max = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 1);
+    std::vector<float> dmerge = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 0);
+    std::vector<float> dmerge_max = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 1);
 
     //transform to FCCAnalysesJet
-    return FCCAnalyses::JetClusteringUtils::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
+    return FCCAnalyses::Jets::Clustering::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
   }
 
   clustering_ee_kt::clustering_ee_kt(int arg_exclusive, float arg_cut, int arg_sorted, int arg_recombination) {
@@ -480,7 +481,7 @@ namespace JetClustering {
     _jetAlgorithm = fastjet::JetAlgorithm::ee_kt_algorithm;
 
     // initialize recombination scheme
-    _recombScheme = FCCAnalyses::JetClusteringUtils::recomb_scheme(_recombination);
+    _recombScheme = FCCAnalyses::Jets::Clustering::recomb_scheme(_recombination);
 
     // define the clustering sequence and jet definition
     _def = fastjet::JetDefinition(_jetAlgorithm, _recombScheme);
@@ -490,19 +491,19 @@ namespace JetClustering {
 
   FCCAnalysesJet clustering_ee_kt::operator()(const std::vector<fastjet::PseudoJet>& input) {
     //return empty struct
-    if (FCCAnalyses::JetClusteringUtils::check(input.size(), _exclusive, _cut) == false)
-      return FCCAnalyses::JetClusteringUtils::initialise_FCCAnalysesJet();
+    if (FCCAnalyses::Jets::Clustering::check(input.size(), _exclusive, _cut) == false)
+      return FCCAnalyses::Jets::Clustering::initialise_FCCAnalysesJet();
 
     _cs = fastjet::ClusterSequence(input, _def);
 
     //cluster jets
-    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::JetClusteringUtils::build_jets(_cs, _exclusive, _cut, _sorted);
+    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::Jets::Clustering::build_jets(_cs, _exclusive, _cut, _sorted);
     //get dmerged elements
-    std::vector<float> dmerge = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 0);
-    std::vector<float> dmerge_max = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 1);
+    std::vector<float> dmerge = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 0);
+    std::vector<float> dmerge_max = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 1);
 
     //transform to FCCAnalysesJet
-    return FCCAnalyses::JetClusteringUtils::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
+    return FCCAnalyses::Jets::Clustering::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
   }
 
   clustering_ee_genkt::clustering_ee_genkt(
@@ -518,7 +519,7 @@ namespace JetClustering {
     _jetAlgorithm = fastjet::JetAlgorithm::ee_genkt_algorithm;
 
     // initialize recombination scheme
-    _recombScheme = FCCAnalyses::JetClusteringUtils::recomb_scheme(_recombination);
+    _recombScheme = FCCAnalyses::Jets::Clustering::recomb_scheme(_recombination);
 
     // define the clustering sequence and jet definition
     _def = fastjet::JetDefinition(_jetAlgorithm, _radius, _exponent, _recombScheme);
@@ -528,19 +529,19 @@ namespace JetClustering {
 
   FCCAnalysesJet clustering_ee_genkt::operator()(const std::vector<fastjet::PseudoJet>& input) {
     //return empty struct
-    if (FCCAnalyses::JetClusteringUtils::check(input.size(), _exclusive, _cut) == false)
-      return FCCAnalyses::JetClusteringUtils::initialise_FCCAnalysesJet();
+    if (FCCAnalyses::Jets::Clustering::check(input.size(), _exclusive, _cut) == false)
+      return FCCAnalyses::Jets::Clustering::initialise_FCCAnalysesJet();
 
     _cs = fastjet::ClusterSequence(input, _def);
 
     //cluster jets
-    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::JetClusteringUtils::build_jets(_cs, _exclusive, _cut, _sorted);
+    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::Jets::Clustering::build_jets(_cs, _exclusive, _cut, _sorted);
     //get dmerged elements
-    std::vector<float> dmerge = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 0);
-    std::vector<float> dmerge_max = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 1);
+    std::vector<float> dmerge = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 0);
+    std::vector<float> dmerge_max = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 1);
 
     //transform to FCCAnalysesJet
-    return FCCAnalyses::JetClusteringUtils::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
+    return FCCAnalyses::Jets::Clustering::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
   }
 
   clustering_genkt::clustering_genkt(
@@ -556,7 +557,7 @@ namespace JetClustering {
     _jetAlgorithm = fastjet::JetAlgorithm::genkt_algorithm;
 
     // initialize recombination scheme
-    _recombScheme = FCCAnalyses::JetClusteringUtils::recomb_scheme(_recombination);
+    _recombScheme = FCCAnalyses::Jets::Clustering::recomb_scheme(_recombination);
 
     // define the clustering sequence and jet definition
     _def = fastjet::JetDefinition(_jetAlgorithm, _radius, _exponent, _recombScheme);
@@ -566,19 +567,19 @@ namespace JetClustering {
 
   FCCAnalysesJet clustering_genkt::operator()(const std::vector<fastjet::PseudoJet>& input) {
     //return empty struct
-    if (FCCAnalyses::JetClusteringUtils::check(input.size(), _exclusive, _cut) == false)
-      return FCCAnalyses::JetClusteringUtils::initialise_FCCAnalysesJet();
+    if (FCCAnalyses::Jets::Clustering::check(input.size(), _exclusive, _cut) == false)
+      return FCCAnalyses::Jets::Clustering::initialise_FCCAnalysesJet();
 
     _cs = fastjet::ClusterSequence(input, _def);
 
     //cluster jets
-    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::JetClusteringUtils::build_jets(_cs, _exclusive, _cut, _sorted);
+    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::Jets::Clustering::build_jets(_cs, _exclusive, _cut, _sorted);
 
     //get dmerged elements
-    std::vector<float> dmerge = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 0);
-    std::vector<float> dmerge_max = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 1);
+    std::vector<float> dmerge = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 0);
+    std::vector<float> dmerge_max = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 1);
 
-    return FCCAnalyses::JetClusteringUtils::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
+    return FCCAnalyses::Jets::Clustering::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
   }
 
   clustering_valencia::clustering_valencia(float arg_radius,
@@ -600,7 +601,7 @@ namespace JetClustering {
     _jetAlgorithm = new fastjet::contrib::ValenciaPlugin(_radius, _beta, _gamma);
 
     // initialize recombination scheme
-    _recombScheme = FCCAnalyses::JetClusteringUtils::recomb_scheme(_recombination);
+    _recombScheme = FCCAnalyses::Jets::Clustering::recomb_scheme(_recombination);
 
     // define the clustering sequence and jet definition
     _def = fastjet::JetDefinition(_jetAlgorithm);
@@ -611,19 +612,19 @@ namespace JetClustering {
 
   FCCAnalysesJet clustering_valencia::operator()(const std::vector<fastjet::PseudoJet>& input) {
     //return empty struct
-    if (FCCAnalyses::JetClusteringUtils::check(input.size(), _exclusive, _cut) == false)
-      return FCCAnalyses::JetClusteringUtils::initialise_FCCAnalysesJet();
+    if (FCCAnalyses::Jets::Clustering::check(input.size(), _exclusive, _cut) == false)
+      return FCCAnalyses::Jets::Clustering::initialise_FCCAnalysesJet();
 
     _cs = fastjet::ClusterSequence(input, _def);
 
     //cluster jets
-    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::JetClusteringUtils::build_jets(_cs, _exclusive, _cut, _sorted);
+    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::Jets::Clustering::build_jets(_cs, _exclusive, _cut, _sorted);
     //get dmerged elements
-    std::vector<float> dmerge = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 0);
-    std::vector<float> dmerge_max = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 1);
+    std::vector<float> dmerge = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 0);
+    std::vector<float> dmerge_max = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 1);
 
     //transform to FCCAnalysesJet
-    return FCCAnalyses::JetClusteringUtils::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
+    return FCCAnalyses::Jets::Clustering::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
   }
 
   clustering_jade::clustering_jade(
@@ -639,7 +640,7 @@ namespace JetClustering {
 
     // initialize recombination scheme
     fastjet::RecombinationScheme recombScheme =
-        FCCAnalyses::JetClusteringUtils::recomb_scheme(_recombination);
+        FCCAnalyses::Jets::Clustering::recomb_scheme(_recombination);
 
     _def = fastjet::JetDefinition(_jetAlgorithm);
     _def.set_recombination_scheme(recombScheme);
@@ -649,20 +650,20 @@ namespace JetClustering {
 
   FCCAnalysesJet clustering_jade::operator()(const std::vector<fastjet::PseudoJet>& input) {
     //return empty struct
-    if (FCCAnalyses::JetClusteringUtils::check(input.size(), _exclusive, _cut) == false)
-      return FCCAnalyses::JetClusteringUtils::initialise_FCCAnalysesJet();
+    if (FCCAnalyses::Jets::Clustering::check(input.size(), _exclusive, _cut) == false)
+      return FCCAnalyses::Jets::Clustering::initialise_FCCAnalysesJet();
 
     _cs = fastjet::ClusterSequence(input, _def);
 
     //cluster jets
-    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::JetClusteringUtils::build_jets(_cs, _exclusive, _cut, _sorted);
+    std::vector<fastjet::PseudoJet> pjets = FCCAnalyses::Jets::Clustering::build_jets(_cs, _exclusive, _cut, _sorted);
 
     //get dmerged elements
-    std::vector<float> dmerge = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 0);
-    std::vector<float> dmerge_max = FCCAnalyses::JetClusteringUtils::exclusive_dmerge(_cs, 1);
+    std::vector<float> dmerge = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 0);
+    std::vector<float> dmerge_max = FCCAnalyses::Jets::Clustering::exclusive_dmerge(_cs, 1);
 
     //transform to FCCAnalysesJet
-    return FCCAnalyses::JetClusteringUtils::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
+    return FCCAnalyses::Jets::Clustering::build_FCCAnalysesJet(pjets, dmerge, dmerge_max);
   }
 
-}  // namespace JetClustering
+}  // namespace FCCAnalyses::Jets::Clustering

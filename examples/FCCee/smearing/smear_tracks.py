@@ -31,7 +31,7 @@ class RDFanalysis:
             # Validation is made over the 1st track in each event
             .Define(
                 "mcTrackParameters",
-                "SmearObjects::mcTrackParameters( ReconstructedParticles, EFlowTrack_1, RP_MC_index, Particle)",
+                "Smearing::mcTrackParameters( ReconstructedParticles, EFlowTrack_1, RP_MC_index, Particle)",
             )
             .Define("atrack_omega", "return EFlowTrack_1[0].omega ;")
             .Define("atrack_omega_cov", "return EFlowTrack_1[0].covMatrix[5] ;")

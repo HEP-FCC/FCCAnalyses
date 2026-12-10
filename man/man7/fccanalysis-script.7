@@ -80,7 +80,7 @@ def build_graph(df, dataset):
     results = []
     df = df.Define("weight", "1.0")
     weightsum = df.Sum("weight")
-    df = df.Define("muons", "FCCAnalyses::ReconstructedParticle::sel_p(20)(muons_all)")
+    df = df.Define("muons", "FCCAnalyses::Core::ReconstructedParticle::sel_p(20)(muons_all)")
     ...
     results.append(df.Histo1D(("muons_p_cut0", "", *bins_p_mu), "muons_p"))
     return results, weightsum

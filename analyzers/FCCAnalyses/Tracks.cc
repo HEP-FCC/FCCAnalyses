@@ -4,14 +4,14 @@
 #include <iostream>
 
 // FCCAnalyses
-#include "FCCAnalyses/Track.h"
+#include "FCCAnalyses/Tracks.h"
 #include "FCCAnalyses/Vertexing.h"
 
 // Delphes
 #include "TrackCovariance/VertexFit.h" // from Delphes - updates Franco, Jul 2022
 #include "TrackCovariance/VertexMore.h"
 
-namespace FCCAnalyses ::ReconstructedTrack {
+namespace FCCAnalyses::Tracks {
 
 ROOT::VecOps::RVec<edm4hep::TrackState>
 Intersection(const ROOT::VecOps::RVec<edm4hep::TrackState> &Col1,
@@ -21,7 +21,7 @@ Intersection(const ROOT::VecOps::RVec<edm4hep::TrackState> &Col1,
   for (const auto &track1 : Col1) {
     bool isInBoth = false;
     for (const auto &track2 : Col2) {
-      if (VertexingUtils::compare_Tracks(track1, track2)) {
+      if (Vertexing::compare_Tracks(track1, track2)) {
         isInBoth = true;
         break;
       }
@@ -43,7 +43,7 @@ Remove(const ROOT::VecOps::RVec<edm4hep::TrackState> &Subset,
   for (const auto &track1 : LargerCollection) {
     bool isInBoth = false;
     for (const auto &track2 : Subset) {
-      if (VertexingUtils::compare_Tracks(track1, track2)) {
+      if (Vertexing::compare_Tracks(track1, track2)) {
         isInBoth = true;
         break;
       }
@@ -68,7 +68,7 @@ Merge(const ROOT::VecOps::RVec<edm4hep::TrackState> &Col1,
   for (const auto &track2 : Col2) {
     bool isInBoth = false;
     for (const auto &track1 : Col1) {
-      if (VertexingUtils::compare_Tracks(track1, track2)) {
+      if (Vertexing::compare_Tracks(track1, track2)) {
         isInBoth = true;
         break;
       }
@@ -112,7 +112,7 @@ get_indices(const ROOT::VecOps::RVec<edm4hep::TrackState> &someTrackStates,
     for (size_t itrack = 0; itrack < allTrackStates.size(); itrack++) {
       edm4hep::TrackState track2 = allTrackStates[itrack];
 
-      if (VertexingUtils::compare_Tracks(track1, track2)) {
+      if (Vertexing::compare_Tracks(track1, track2)) {
         idx = itrack;
         break;
       }
@@ -194,7 +194,7 @@ ROOT::VecOps::RVec<float> tracks_TOF(
 ROOT::VecOps::RVec<float>
 tracks_dNdx(const ROOT::VecOps::RVec<int> &trackStateIndices,
             const ROOT::VecOps::RVec<edm4hep::TrackData> &trackColl,
-            const TrackUtils::TrackDqdxHandler &dNdxHandler) {
+            const Tracks::TrackDqdxHandler &dNdxHandler) {
   ROOT::VecOps::RVec<float> results;
   results.reserve(trackStateIndices.size());
 
@@ -236,17 +236,17 @@ ROOT::VecOps::RVec<float>
 tracks_dNdx(const ROOT::VecOps::RVec<edm4hep::TrackState> &someTrackStates,
             const ROOT::VecOps::RVec<edm4hep::TrackState> &allTrackStates,
             const ROOT::VecOps::RVec<edm4hep::TrackData> &trackColl,
-            const TrackUtils::TrackDqdxHandler &dNdxHandler) {
+            const Tracks::TrackDqdxHandler &dNdxHandler) {
   ROOT::VecOps::RVec<int> indices =
       get_indices(someTrackStates, allTrackStates);
 
   return tracks_dNdx(indices, trackColl, dNdxHandler);
 }
 
-} // namespace FCCAnalyses::ReconstructedTrack
+} // namespace FCCAnalyses::Tracks
 
 
-namespace FCCAnalyses ::TrackUtils {
+namespace FCCAnalyses::Tracks {
 void TrackDqdxHandler::addColl(
     const ROOT::VecOps::RVec<edm4hep::RecDqdxData> &dQdxColl,
     const ROOT::VecOps::RVec<size_t> &dQdxTrackIndexes) {
@@ -289,4 +289,4 @@ createTrackDqdxHandler(const ROOT::VecOps::RVec<edm4hep::RecDqdxData> &dQdxColl,
 
   return trackDqdxHandler;
 }
-} // namespace FCCAnalyses::TrackUtils
+} // namespace FCCAnalyses::Tracks

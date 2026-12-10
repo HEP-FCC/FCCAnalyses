@@ -23,15 +23,15 @@ namespace FCCAnalyses{
  * of tracks following the algorithm from LCFIPlus framework.
  */
 
-namespace VertexFinderLCFIPlus{
+namespace Vertexing::FinderLCFIPlus{
 
   /** returns SVs reconstructed from non-primary tracks of jets
    *  non-primary separated from all tracks using isInPrimary (bool) vector
    *  currently not separating SVs by jet
    */
-  ROOT::VecOps::RVec<ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex>> get_SV_jets( ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
+  ROOT::VecOps::RVec<ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex>> get_SV_jets( ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
 											 ROOT::VecOps::RVec<edm4hep::TrackState> thetracks,
-											 VertexingUtils::FCCAnalysesVertex PV,
+											 Vertexing::FCCAnalysesVertex PV,
 											 ROOT::VecOps::RVec<bool> isInPrimary,
 											 ROOT::VecOps::RVec<fastjet::PseudoJet> jets,
 											 std::vector<std::vector<int>> jet_consti,
@@ -42,9 +42,9 @@ namespace VertexFinderLCFIPlus{
    *  SV finding done before jet clustering
    *  non-primary separated from all tracks using isInPrimary (bool) vector
    */
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> get_SV_event( ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> get_SV_event( ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
 								      ROOT::VecOps::RVec<edm4hep::TrackState> thetracks,
-								      VertexingUtils::FCCAnalysesVertex PV,
+								      Vertexing::FCCAnalysesVertex PV,
 								      ROOT::VecOps::RVec<bool> isInPrimary,
 								      bool V0_rej=true,
 								      double chi2_cut=9., double invM_cut=10., double chi2Tr_cut=5. ) ;
@@ -52,9 +52,9 @@ namespace VertexFinderLCFIPlus{
   /** returns SVs reconstructed from non-primary tracks of the event
    *  SV finding done before jet clustering
    */
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> get_SV_event( ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> get_SV_event( ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
                                                                       ROOT::VecOps::RVec<edm4hep::TrackState> thetracks,
-								      VertexingUtils::FCCAnalysesVertex PV,
+								      Vertexing::FCCAnalysesVertex PV,
 								      bool V0_rej=true,
 								      double chi2_cut=9., double invM_cut=10., double chi2Tr_cut=5. ) ;
   
@@ -62,7 +62,7 @@ namespace VertexFinderLCFIPlus{
    *  default chi2 threshold is 9 and default invariant mass threshold is 10GeV
    */
   ROOT::VecOps::RVec<int> VertexSeed_best( ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
-					   VertexingUtils::FCCAnalysesVertex PV,
+					   Vertexing::FCCAnalysesVertex PV,
 					   double chi2_cut=9., double invM_cut=10.) ;
 
   /** adds index of the best track (from the remaining tracks) to the (seed) vtx 
@@ -71,7 +71,7 @@ namespace VertexFinderLCFIPlus{
    */
   ROOT::VecOps::RVec<int> addTrack_best( ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
   					 ROOT::VecOps::RVec<int> vtx_tr,
-  					 VertexingUtils::FCCAnalysesVertex PV,
+  					 Vertexing::FCCAnalysesVertex PV,
   					 double chi2_cut=9., double invM_cut=10., double chi2Tr_cut=5.) ;
 
   /** V0 rejection (tight)
@@ -79,15 +79,15 @@ namespace VertexFinderLCFIPlus{
    *  by default V0 rejection is done
    */
   ROOT::VecOps::RVec<edm4hep::TrackState> V0rejection_tight( ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
-							     VertexingUtils::FCCAnalysesVertex PV,
+							     Vertexing::FCCAnalysesVertex PV,
 							     bool V0_rej=true ) ;
 
   /** find SVs from a set of tracks
    *  default values of thresholds for the constraints are set
    */
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> findSVfromTracks( ROOT::VecOps::RVec<edm4hep::TrackState> tracks_fin,
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> findSVfromTracks( ROOT::VecOps::RVec<edm4hep::TrackState> tracks_fin,
                                                                           const ROOT::VecOps::RVec<edm4hep::TrackState>& alltracks,
-									  VertexingUtils::FCCAnalysesVertex PV,
+									  Vertexing::FCCAnalysesVertex PV,
 									  double chi2_cut=9., double invM_cut=10., double chi2Tr_cut=5.) ;
 
   /** check constraints of vertex candidates
@@ -96,9 +96,9 @@ namespace VertexFinderLCFIPlus{
    *  seed=true -> constraints for seed; seed=false -> constraints for adding tracks
    */
   /// returns false if the fit did not use all input tracks
-  bool check_constraints( VertexingUtils::FCCAnalysesVertex vtx,
+  bool check_constraints( Vertexing::FCCAnalysesVertex vtx,
 			  ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
-			  VertexingUtils::FCCAnalysesVertex PV,
+			  Vertexing::FCCAnalysesVertex PV,
 			  bool seed=true,
 			  double chi2_cut=9., double invM_cut=10., double chi2Tr_cut=5.) ;
   
@@ -109,7 +109,7 @@ namespace VertexFinderLCFIPlus{
    *  by default loose constraints
    */
   ROOT::VecOps::RVec<bool> isV0( ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
-				 VertexingUtils::FCCAnalysesVertex PV,
+				 Vertexing::FCCAnalysesVertex PV,
 				 bool tight = false ) ;
 
   ///
@@ -117,16 +117,16 @@ namespace VertexFinderLCFIPlus{
   /** returns V0s reconstructed from a set of tracks (as an FCCAnalysesV0 object)
    *  constraint thresholds can be chosen out of two sets
    */
-  VertexingUtils::FCCAnalysesV0 get_V0s( ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
-					 VertexingUtils::FCCAnalysesVertex PV,
+  Vertexing::FCCAnalysesV0 get_V0s( ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
+					 Vertexing::FCCAnalysesVertex PV,
 					 bool tight,
 					 double chi2_cut=9. ) ;
 
   /** returns V0s reconstructed from a set of tracks (as an FCCAnalysesV0 object)
    *  constraint thresholds can be set manually
    */
-  VertexingUtils::FCCAnalysesV0 get_V0s( ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
-					 VertexingUtils::FCCAnalysesVertex PV,
+  Vertexing::FCCAnalysesV0 get_V0s( ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
+					 Vertexing::FCCAnalysesVertex PV,
 					 double Ks_invM_low=0.493, double Ks_invM_high=0.503, double Ks_dis=0.5, double Ks_cosAng=0.999,
 					 double Lambda_invM_low=1.111, double Lambda_invM_high=1.121, double Lambda_dis=0.5, double Lambda_cosAng=0.99995,
 					 double Gamma_invM_low=0., double Gamma_invM_high=0.005, double Gamma_dis=9, double Gamma_cosAng=0.99995,
@@ -135,12 +135,12 @@ namespace VertexFinderLCFIPlus{
   /** returns V0s reconstructed in each jet of the event (as an FCCAnalysesV0 object)
    *  need to perform jet clustering before calling this function
    */
-  VertexingUtils::FCCAnalysesV0 get_V0s_jet( ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
+  Vertexing::FCCAnalysesV0 get_V0s_jet( ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
 					     ROOT::VecOps::RVec<edm4hep::TrackState> thetracks,
 					     ROOT::VecOps::RVec<bool> isInPrimary,
 					     ROOT::VecOps::RVec<fastjet::PseudoJet> jets,
 					     std::vector<std::vector<int>> jet_consti,
-					     VertexingUtils::FCCAnalysesVertex PV,
+					     Vertexing::FCCAnalysesVertex PV,
 					     bool tight = true,
 					     double chi2_cut=9. );
 
@@ -156,9 +156,9 @@ namespace VertexFinderLCFIPlus{
    *  all six entries are -1 if the fit drops a track
    *  (ill-conditioned covariance) or fails the chi2 cut
    */
-  ROOT::VecOps::RVec<double> get_V0candidate( VertexingUtils::FCCAnalysesVertex &V0_vtx,
+  ROOT::VecOps::RVec<double> get_V0candidate( Vertexing::FCCAnalysesVertex &V0_vtx,
 					      ROOT::VecOps::RVec<edm4hep::TrackState> tr_pair,
-					      VertexingUtils::FCCAnalysesVertex PV,
+					      Vertexing::FCCAnalysesVertex PV,
 					      bool chi2,
 					      double chi2_cut=9. );
 
@@ -183,7 +183,7 @@ namespace VertexFinderLCFIPlus{
    *  default chi2 threshold is 9 and default invariant mass threshold is 10GeV
    */
   //ROOT::VecOps::RVec<ROOT::VecOps::RVec<int>> VertexSeed_all( ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
-  //							        VertexingUtils::FCCAnalysesVertex PV,
+  //							        Vertexing::FCCAnalysesVertex PV,
   //							        double chi2_cut=9., double invM_cut=10.) ;
 
   /** adds indices of tracks (from the remaining tracks) that pass a set of constraints to the (seed) vtx 
@@ -192,11 +192,11 @@ namespace VertexFinderLCFIPlus{
    */
   //ROOT::VecOps::RVec<int> addTrack_multi( ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
   //					    ROOT::VecOps::RVec<int> vtx_tr,
-  //					    VertexingUtils::FCCAnalysesVertex PV,
+  //					    Vertexing::FCCAnalysesVertex PV,
   //					    double chi2_cut=9., double invM_cut=10., double chi2Tr_cut=5.) ;
 
 
-}//end NS VertexFinderLCFIPlus
+}//end NS Vertexing::FinderLCFIPlus
 
 }//end NS FCCAnalyses
 #endif

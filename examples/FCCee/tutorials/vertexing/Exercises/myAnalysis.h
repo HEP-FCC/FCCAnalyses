@@ -34,17 +34,17 @@ namespace myAnalysis {
   void dummy_analysis();
   rv::RVec<float> dummy_collection(const rv::RVec<edm4hep::ReconstructedParticleData>&);
 
-double sum_momentum_tracks(const VertexingUtils::FCCAnalysesVertex&  vertex);
+double sum_momentum_tracks(const Vertexing::FCCAnalysesVertex&  vertex);
 
-double tau3mu_vertex_mass(const VertexingUtils::FCCAnalysesVertex& vertex );
+double tau3mu_vertex_mass(const Vertexing::FCCAnalysesVertex& vertex );
 double tau3mu_raw_mass(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>&  legs);
 
 ROOT::VecOps::RVec< ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> > build_triplets(const   ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>&  in , float total_charge);
 
 
- ROOT::VecOps::RVec< VertexingUtils::FCCAnalysesVertex > build_AllTauVertexObject(const ROOT::VecOps::RVec<ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> >&  triplets, const ROOT::VecOps::RVec<edm4hep::TrackState>& allTracks) ;
+ ROOT::VecOps::RVec< Vertexing::FCCAnalysesVertex > build_AllTauVertexObject(const ROOT::VecOps::RVec<ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> >&  triplets, const ROOT::VecOps::RVec<edm4hep::TrackState>& allTracks) ;
 
-ROOT::VecOps::RVec<  double > build_AllTauMasses(const ROOT::VecOps::RVec< VertexingUtils::FCCAnalysesVertex>&  vertices) ;
+ROOT::VecOps::RVec<  double > build_AllTauMasses(const ROOT::VecOps::RVec< Vertexing::FCCAnalysesVertex>&  vertices) ;
 
 
 struct selRP_Fakes {

@@ -4,6 +4,8 @@
 #include <fstream>
 #include <iostream>
 
+namespace FCCAnalyses::ML {
+
 WeaverInterface::WeaverInterface(const std::string& onnx_filename,
                                  const std::string& json_filename,
                                  const rv::RVec<std::string>& vars)
@@ -134,3 +136,5 @@ void WeaverInterface::PreprocessParams::dumpVars() const {
   std::cout << "List of variables for preprocessing parameter '" << name
             << "': " << rv::RVec<std::string>(var_names.begin(), var_names.end()) << "." << std::endl;
 }
+
+} // namespace FCCAnalyses::ML

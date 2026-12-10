@@ -76,48 +76,48 @@ class Analysis():
 
             ########################################### PHOTONS ########################################### 
 
-            .Define("gamma",  "FCCAnalyses::ReconstructedParticle::get(Photon_objIdx.index, ReconstructedParticles)")
-            .Define("selpt_gamma", "FCCAnalyses::ReconstructedParticle::sel_pt(30.)(gamma)")
-            .Define("sel_gamma_unsort", "FCCAnalyses::ReconstructedParticle::sel_eta(4)(selpt_gamma)")
+            .Define("gamma",  "FCCAnalyses::Core::ReconstructedParticle::get(Photon_objIdx.index, ReconstructedParticles)")
+            .Define("selpt_gamma", "FCCAnalyses::Core::ReconstructedParticle::sel_pt(30.)(gamma)")
+            .Define("sel_gamma_unsort", "FCCAnalyses::Core::ReconstructedParticle::sel_eta(4)(selpt_gamma)")
             .Define("sel_gamma", "AnalysisFCChh::SortParticleCollection(sel_gamma_unsort)") #sort by pT
 
-            .Define("n_gamma",  "FCCAnalyses::ReconstructedParticle::get_n(sel_gamma)") 
-            .Define("g1_e",  "FCCAnalyses::ReconstructedParticle::get_e(sel_gamma)[0]")
-            .Define("g1_pt",  "FCCAnalyses::ReconstructedParticle::get_pt(sel_gamma)[0]")
-            .Define("g1_eta",  "FCCAnalyses::ReconstructedParticle::get_eta(sel_gamma)[0]")
-            .Define("g1_phi",  "FCCAnalyses::ReconstructedParticle::get_phi(sel_gamma)[0]")
-            .Define("g2_e",  "FCCAnalyses::ReconstructedParticle::get_e(sel_gamma)[1]")
-            .Define("g2_pt",  "FCCAnalyses::ReconstructedParticle::get_pt(sel_gamma)[1]")
-            .Define("g2_eta",  "FCCAnalyses::ReconstructedParticle::get_eta(sel_gamma)[1]")
-            .Define("g2_phi",  "FCCAnalyses::ReconstructedParticle::get_phi(sel_gamma)[1]")
+            .Define("n_gamma",  "FCCAnalyses::Core::ReconstructedParticle::get_n(sel_gamma)") 
+            .Define("g1_e",  "FCCAnalyses::Core::ReconstructedParticle::get_e(sel_gamma)[0]")
+            .Define("g1_pt",  "FCCAnalyses::Core::ReconstructedParticle::get_pt(sel_gamma)[0]")
+            .Define("g1_eta",  "FCCAnalyses::Core::ReconstructedParticle::get_eta(sel_gamma)[0]")
+            .Define("g1_phi",  "FCCAnalyses::Core::ReconstructedParticle::get_phi(sel_gamma)[0]")
+            .Define("g2_e",  "FCCAnalyses::Core::ReconstructedParticle::get_e(sel_gamma)[1]")
+            .Define("g2_pt",  "FCCAnalyses::Core::ReconstructedParticle::get_pt(sel_gamma)[1]")
+            .Define("g2_eta",  "FCCAnalyses::Core::ReconstructedParticle::get_eta(sel_gamma)[1]")
+            .Define("g2_phi",  "FCCAnalyses::Core::ReconstructedParticle::get_phi(sel_gamma)[1]")
 
             # H(yy) if it exists, if there are no 2 selected photons, doesnt get filled 
             .Define("yy_pairs_unmerged", "AnalysisFCChh::getPairs(sel_gamma)") # retrieves the leading pT pair of all possible 
             .Define("yy_pairs", "AnalysisFCChh::merge_pairs(yy_pairs_unmerged)") # merge pair into one object to access inv masses etc
-            .Define("m_yy", "FCCAnalyses::ReconstructedParticle::get_mass(yy_pairs)")
+            .Define("m_yy", "FCCAnalyses::Core::ReconstructedParticle::get_mass(yy_pairs)")
 
             ########################################### JETS ########################################### 
 
             # b-tagged jets at medium working point
             .Define("b_tagged_jets_medium", "AnalysisFCChh::get_tagged_jets(Jet, Jet_HF_tags, _Jet_HF_tags_particle, _Jet_HF_tags_parameters, 1)") #bit 1 = medium WP, see: https://github.com/delphes/delphes/blob/master/cards/FCC/scenarios/FCChh_I.tcl
             # select medium b-jets with pT > 30 GeV, |eta| < 4
-            .Define("selpt_bjets", "FCCAnalyses::ReconstructedParticle::sel_pt(30.)(b_tagged_jets_medium)")
-            .Define("sel_bjets_unsort", "FCCAnalyses::ReconstructedParticle::sel_eta(4)(selpt_bjets)")
+            .Define("selpt_bjets", "FCCAnalyses::Core::ReconstructedParticle::sel_pt(30.)(b_tagged_jets_medium)")
+            .Define("sel_bjets_unsort", "FCCAnalyses::Core::ReconstructedParticle::sel_eta(4)(selpt_bjets)")
             .Define("sel_bjets", "AnalysisFCChh::SortParticleCollection(sel_bjets_unsort)") #sort by pT
-            .Define("n_bjets", "FCCAnalyses::ReconstructedParticle::get_n(sel_bjets)")
-            .Define("b1_e",  "FCCAnalyses::ReconstructedParticle::get_e(sel_bjets)[0]")
-            .Define("b1_pt",  "FCCAnalyses::ReconstructedParticle::get_pt(sel_bjets)[0]")
-            .Define("b1_eta",  "FCCAnalyses::ReconstructedParticle::get_eta(sel_bjets)[0]")
-            .Define("b1_phi",  "FCCAnalyses::ReconstructedParticle::get_phi(sel_bjets)[0]")
-            .Define("b2_e",  "FCCAnalyses::ReconstructedParticle::get_e(sel_bjets)[1]")
-            .Define("b2_pt",  "FCCAnalyses::ReconstructedParticle::get_pt(sel_bjets)[1]")
-            .Define("b2_eta",  "FCCAnalyses::ReconstructedParticle::get_eta(sel_bjets)[1]")
-            .Define("b2_phi",  "FCCAnalyses::ReconstructedParticle::get_phi(sel_bjets)[1]")
+            .Define("n_bjets", "FCCAnalyses::Core::ReconstructedParticle::get_n(sel_bjets)")
+            .Define("b1_e",  "FCCAnalyses::Core::ReconstructedParticle::get_e(sel_bjets)[0]")
+            .Define("b1_pt",  "FCCAnalyses::Core::ReconstructedParticle::get_pt(sel_bjets)[0]")
+            .Define("b1_eta",  "FCCAnalyses::Core::ReconstructedParticle::get_eta(sel_bjets)[0]")
+            .Define("b1_phi",  "FCCAnalyses::Core::ReconstructedParticle::get_phi(sel_bjets)[0]")
+            .Define("b2_e",  "FCCAnalyses::Core::ReconstructedParticle::get_e(sel_bjets)[1]")
+            .Define("b2_pt",  "FCCAnalyses::Core::ReconstructedParticle::get_pt(sel_bjets)[1]")
+            .Define("b2_eta",  "FCCAnalyses::Core::ReconstructedParticle::get_eta(sel_bjets)[1]")
+            .Define("b2_phi",  "FCCAnalyses::Core::ReconstructedParticle::get_phi(sel_bjets)[1]")
 
             # H(bb) system - using the medium WP jets - if there are no 2 b-tagged jets these variable don't get filled
             .Define("bb_pairs_unmerged", "AnalysisFCChh::getPairs(sel_bjets)") # retrieves the leading pT pair of all possible 
             .Define("bb_pairs", "AnalysisFCChh::merge_pairs(bb_pairs_unmerged)") # merge pair into one object to access inv masses etc
-            .Define("m_bb", "FCCAnalyses::ReconstructedParticle::get_mass(bb_pairs)")
+            .Define("m_bb", "FCCAnalyses::Core::ReconstructedParticle::get_mass(bb_pairs)")
 
             ########################################### APPLY PRE-SELECTION ########################################### 
             # require at least two b-jets and two photons

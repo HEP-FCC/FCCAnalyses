@@ -1,5 +1,5 @@
-#ifndef FCCANALYSES_TRACK_H
-#define FCCANALYSES_TRACK_H
+#ifndef FCCANALYSES_TRACKS_H
+#define FCCANALYSES_TRACKS_H
 
 // Standard library
 #include <cmath>
@@ -24,7 +24,7 @@ namespace FCCAnalyses {
 /**
  * Utilities for the EDM4hep::Track objects and collections.
  */
-namespace TrackUtils {
+namespace Tracks {
 /**
  * @brief Adjusted utility class to invert the relations between RecDqdx and
  * Track.
@@ -71,10 +71,10 @@ TrackDqdxHandler
 createTrackDqdxHandler(const ROOT::VecOps::RVec<edm4hep::RecDqdxData> &dQdxColl,
                        const ROOT::VecOps::RVec<size_t> &dQdxTrackIndexes);
 
-} // namespace TrackUtils
+} // namespace Tracks
 } // namespace FCCAnalyses
 
-namespace FCCAnalyses ::ReconstructedTrack {
+namespace FCCAnalyses::Tracks {
 /**
  * @brief Make a collection of TrackStates from only the Trackstates at (0,0,0).
  *
@@ -136,12 +136,12 @@ ROOT::VecOps::RVec<float> tracks_TOF(
  * @param[in] trackColl          full track collection of the event (e.g.
  * EFlowtrack)
  * @param[in] dNdxHandler        instance of a
- * FCCAnalyses::TrackUtils::TrackDqdxHandler.
+ * FCCAnalyses::Tracks::TrackDqdxHandler.
  */
 ROOT::VecOps::RVec<float>
 tracks_dNdx(const ROOT::VecOps::RVec<int> &trackStateIndices,
             const ROOT::VecOps::RVec<edm4hep::TrackData> &trackColl,
-            const FCCAnalyses::TrackUtils::TrackDqdxHandler &dNdxHandler);
+            const FCCAnalyses::Tracks::TrackDqdxHandler &dNdxHandler);
 
 /**
  * @brief Obtain dNdx values for selected subset of track states.
@@ -150,13 +150,13 @@ tracks_dNdx(const ROOT::VecOps::RVec<int> &trackStateIndices,
  * @param[in] allTrackStates    full track states collection of the event.
  * @param[in] trackColl         full track collection of the event (e.g.
  * EFlowtrack)
- * @param[in] dNdxHandler       instance of a TrackUtils::TrackDqdxHandler.
+ * @param[in] dNdxHandler       instance of a Tracks::TrackDqdxHandler.
  */
 ROOT::VecOps::RVec<float>
 tracks_dNdx(const ROOT::VecOps::RVec<edm4hep::TrackState> &someTrackStates,
             const ROOT::VecOps::RVec<edm4hep::TrackState> &allTrackStates,
             const ROOT::VecOps::RVec<edm4hep::TrackData> &tracksColl,
-            const FCCAnalyses::TrackUtils::TrackDqdxHandler &dNdxHandler);
-} // namespace FCCAnalyses::ReconstructedTrack
+            const FCCAnalyses::Tracks::TrackDqdxHandler &dNdxHandler);
+} // namespace FCCAnalyses::Tracks
 
-#endif /* FCCANALYSES_TRACK_H */
+#endif /* FCCANALYSES_TRACKS_H */

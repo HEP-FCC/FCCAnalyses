@@ -39,7 +39,7 @@ void reproducer()
     auto& tracks = store.get<edm4hep::TrackCollection>("EFlowTrack");
     ROOT::VecOps::RVec<edm4hep::TrackState>  track_states;// = tracks.getTrackStates();
     for (auto track : tracks) { track_states.push_back(track.getTrackStates(0)); } 
-    auto result = VertexFinderActs::VertexFinderAMVF(track_states);
+    auto result = Vertexing::FinderActs::VertexFinderAMVF(track_states);
     
   }
 }

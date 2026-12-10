@@ -15,9 +15,9 @@
 #include "edm4hep/RecDqdxData.h"
 // FCCAnalyses
 #include "FCCAnalyses/Core/ReconstructedParticle.h"
-#include "FCCAnalyses/Track.h"
+#include "FCCAnalyses/Tracks.h"
 
-namespace FCCAnalyses ::SmearObjects {
+namespace FCCAnalyses::Smearing {
 
 /// for a given MC particle, returns a "track state", i.e. a vector of 5 helix
 /// parameters, in Delphes convention
@@ -74,7 +74,7 @@ struct SmearedTracksdNdx {
   ROOT::VecOps::RVec<edm4hep::RecDqdxData>
   operator()(const ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData>
                  &allRecoParticles,
-             const TrackUtils::TrackDqdxHandler &dNdxHandler,
+             const Tracks::TrackDqdxHandler &dNdxHandler,
              const ROOT::VecOps::RVec<float> &length,
              const ROOT::VecOps::RVec<int> &RP2MC_indices,
              const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mcParticles);
@@ -111,6 +111,6 @@ struct SmearedReconstructedParticle {
              const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mcParticles);
 };
 
-} // namespace FCCAnalyses::SmearObjects
+} // namespace FCCAnalyses::Smearing
 
 #endif /* FCCANALYSES_SMEARING_H */

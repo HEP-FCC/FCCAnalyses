@@ -7,7 +7,7 @@
 
 namespace FCCAnalyses{
 
-namespace VertexFinderLCFIPlus{
+namespace Vertexing::FinderLCFIPlus{
 
 const bool debug_me = false;
 // if particle masses defined in a dedicated file, call those rather than defining here
@@ -16,9 +16,9 @@ const double m_p  = 0.93827208; // p+- mass [GeV]
 const double m_e  = 0.00051099; // e+- mass [GeV]
 //
 
-ROOT::VecOps::RVec<ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex>> get_SV_jets(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
+ROOT::VecOps::RVec<ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex>> get_SV_jets(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
 										      ROOT::VecOps::RVec<edm4hep::TrackState> thetracks,
-										      VertexingUtils::FCCAnalysesVertex PV,
+										      Vertexing::FCCAnalysesVertex PV,
 										      ROOT::VecOps::RVec<bool> isInPrimary,
 										      ROOT::VecOps::RVec<fastjet::PseudoJet> jets,
 										      std::vector<std::vector<int>> jet_consti,
@@ -27,13 +27,13 @@ ROOT::VecOps::RVec<ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex>> get_SV
 
   // find SVs using LCFI+ (clustering first)
   
-  ROOT::VecOps::RVec<ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex>> result;
+  ROOT::VecOps::RVec<ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex>> result;
 
   ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks;
 
   // retrieve tracks from reco particles & get a vector with their indices in the reco collection
-  ROOT::VecOps::RVec<edm4hep::TrackState> tracks   = ReconstructedParticle2Track::getRP2TRK( recoparticles, thetracks );
-  ROOT::VecOps::RVec<int> reco_ind_tracks     = ReconstructedParticle2Track::get_recoindTRK( recoparticles, thetracks );
+  ROOT::VecOps::RVec<edm4hep::TrackState> tracks   = Core::ReconstructedParticle::getRP2TRK( recoparticles, thetracks );
+  ROOT::VecOps::RVec<int> reco_ind_tracks     = Core::ReconstructedParticle::get_recoindTRK( recoparticles, thetracks );
   if(tracks.size() != reco_ind_tracks.size()) std::cout<<"ERROR: reco index vector not the same size as no of tracks"<<std::endl;
 
   if(tracks.size() != isInPrimary.size()) std::cout<<"ERROR: isInPrimary vector size not the same as no of tracks"<<std::endl;
@@ -64,7 +64,7 @@ ROOT::VecOps::RVec<ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex>> get_SV
     }
     
     // start finding SVs
-    ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> i_result = findSVfromTracks(tracks_fin, thetracks, PV, chi2_cut, invM_cut, chi2Tr_cut);
+    ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> i_result = findSVfromTracks(tracks_fin, thetracks, PV, chi2_cut, invM_cut, chi2Tr_cut);
     //
     result.push_back(i_result);
     
@@ -79,9 +79,9 @@ ROOT::VecOps::RVec<ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex>> get_SV
   return result;
 }
 
-ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> get_SV_event(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
+ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> get_SV_event(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
 								   ROOT::VecOps::RVec<edm4hep::TrackState> thetracks,
-								   VertexingUtils::FCCAnalysesVertex PV,
+								   Vertexing::FCCAnalysesVertex PV,
 								   ROOT::VecOps::RVec<bool> isInPrimary,
 								   bool V0_rej,
 								   double chi2_cut, double invM_cut, double chi2Tr_cut) {
@@ -90,10 +90,10 @@ ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> get_SV_event(ROOT::VecOps:
   
   if(debug_me) std::cout << "Starting SV finding!" << std::endl;
 
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> result;
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> result;
 
   // retrieve the tracks associated to the recoparticles
-  ROOT::VecOps::RVec<edm4hep::TrackState> tracks = ReconstructedParticle2Track::getRP2TRK( recoparticles, thetracks );
+  ROOT::VecOps::RVec<edm4hep::TrackState> tracks = Core::ReconstructedParticle::getRP2TRK( recoparticles, thetracks );
 
   if(debug_me) std::cout<<"tracks extracted from the reco particles"<<std::endl;
 
@@ -125,16 +125,16 @@ ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> get_SV_event(ROOT::VecOps:
   return result;
 }
 
-ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> get_SV_event(ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
+ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> get_SV_event(ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
                                                                    ROOT::VecOps::RVec<edm4hep::TrackState> thetracks,
-								   VertexingUtils::FCCAnalysesVertex PV,
+								   Vertexing::FCCAnalysesVertex PV,
 								   bool V0_rej,
 								   double chi2_cut, double invM_cut, double chi2Tr_cut) {
   
   // find SVs from non-primary tracks using LCFI+ (w/o clustering)
   // primary - non-primary separation done externally
   
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> result;
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> result;
 
   // V0 rejection (tight) - perform V0 rejection with tight constraints if user chooses
   ROOT::VecOps::RVec<edm4hep::TrackState> tracks_fin = V0rejection_tight(np_tracks, PV, V0_rej);
@@ -154,7 +154,7 @@ ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> get_SV_event(ROOT::VecOps:
 //** internal functions for SV finder **//
 
 ROOT::VecOps::RVec<int> VertexSeed_best(ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
-					VertexingUtils::FCCAnalysesVertex PV,
+					Vertexing::FCCAnalysesVertex PV,
 					double chi2_cut, double invM_cut) {
 
   // gives indices of the best pair of tracks
@@ -169,7 +169,7 @@ ROOT::VecOps::RVec<int> VertexSeed_best(ROOT::VecOps::RVec<edm4hep::TrackState> 
   edm4hep::TrackState tr_i, tr_j;
   tr_pair.push_back(tr_i);
   tr_pair.push_back(tr_j);
-  VertexingUtils::FCCAnalysesVertex vtx_seed;
+  Vertexing::FCCAnalysesVertex vtx_seed;
   double chi2_min = 99;
 
   for (int i = 0; i < nTr - 1; i++) {
@@ -182,7 +182,7 @@ ROOT::VecOps::RVec<int> VertexSeed_best(ROOT::VecOps::RVec<edm4hep::TrackState> 
       ROOT::VecOps::RVec<bool> isInV0 = isV0(tr_pair, PV, false);
       if(isInV0[0] && isInV0[1]) continue;
       
-      vtx_seed = VertexFitterSimple::VertexFitter_Tk(2, tr_pair);
+      vtx_seed = Vertexing::FitterSimple::VertexFitter_Tk(2, tr_pair);
       
       // Constraints check
       bool pass = check_constraints(vtx_seed, tr_pair, PV, true, chi2_cut, invM_cut);
@@ -206,7 +206,7 @@ ROOT::VecOps::RVec<int> VertexSeed_best(ROOT::VecOps::RVec<edm4hep::TrackState> 
 
 ROOT::VecOps::RVec<int> addTrack_best(ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
 				      ROOT::VecOps::RVec<int> vtx_tr,
-				      VertexingUtils::FCCAnalysesVertex PV,
+				      Vertexing::FCCAnalysesVertex PV,
 				      double chi2_cut, double invM_cut, double chi2Tr_cut) {
   // adds index of the best track to the (seed) vtx
   
@@ -217,7 +217,7 @@ ROOT::VecOps::RVec<int> addTrack_best(ROOT::VecOps::RVec<edm4hep::TrackState> tr
 
   int nTr = tracks.size();
   ROOT::VecOps::RVec<edm4hep::TrackState> tr_vtx;
-  VertexingUtils::FCCAnalysesVertex vtx;
+  Vertexing::FCCAnalysesVertex vtx;
   double chi2_min = 99;
 
   // add tracks of the previously formed vtx to a vector
@@ -236,7 +236,7 @@ ROOT::VecOps::RVec<int> addTrack_best(ROOT::VecOps::RVec<edm4hep::TrackState> tr
     if(std::find(vtx_tr.begin(), vtx_tr.end(), i) != vtx_tr.end()) continue;
     tr_vtx[iTr] = tracks[i];
     
-    vtx = VertexFitterSimple::VertexFitter_Tk(2, tr_vtx);
+    vtx = Vertexing::FitterSimple::VertexFitter_Tk(2, tr_vtx);
 
     // Constraints
     bool pass = check_constraints(vtx, tr_vtx, PV, false, chi2_cut, invM_cut, chi2Tr_cut);
@@ -257,7 +257,7 @@ ROOT::VecOps::RVec<int> addTrack_best(ROOT::VecOps::RVec<edm4hep::TrackState> tr
 }
 
 ROOT::VecOps::RVec<edm4hep::TrackState> V0rejection_tight(ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
-							  VertexingUtils::FCCAnalysesVertex PV,
+							  Vertexing::FCCAnalysesVertex PV,
 							  bool V0_rej) {
   // perform V0 rejection with tight constraints if user chooses
   ROOT::VecOps::RVec<edm4hep::TrackState> result;
@@ -273,13 +273,13 @@ ROOT::VecOps::RVec<edm4hep::TrackState> V0rejection_tight(ROOT::VecOps::RVec<edm
   return result;
 }
 
-ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> findSVfromTracks(ROOT::VecOps::RVec<edm4hep::TrackState> tracks_fin,
+ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> findSVfromTracks(ROOT::VecOps::RVec<edm4hep::TrackState> tracks_fin,
                                                                        const ROOT::VecOps::RVec<edm4hep::TrackState>&  alltracks,
-								       VertexingUtils::FCCAnalysesVertex PV,
+								       Vertexing::FCCAnalysesVertex PV,
 								       double chi2_cut, double invM_cut, double chi2Tr_cut) {
 
   // find SVs (only if there are 2 or more tracks)
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> result;
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> result;
 
   while(tracks_fin.size() > 1) {
     // find vertex seed
@@ -306,10 +306,10 @@ ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> findSVfromTracks(ROOT::Vec
       tr_vtx_fin.push_back(tracks_fin[i_tr]);
       if(debug_me) std::cout << "Pushing back tracks_fin[i_tr]" << std::endl;
     }
-    VertexingUtils::FCCAnalysesVertex sec_vtx = VertexFitterSimple::VertexFitter_Tk(2, tr_vtx_fin, alltracks); // flag 2 for SVs
+    Vertexing::FCCAnalysesVertex sec_vtx = Vertexing::FitterSimple::VertexFitter_Tk(2, tr_vtx_fin, alltracks); // flag 2 for SVs
 
     // see if we can also get indices in the reco collection (for tracks forming an SV)
-    //sec_vtx.reco_ind = VertexFitterSimple::get_reco_ind(recoparticles,thetracks); // incorrect
+    //sec_vtx.reco_ind = Vertexing::FitterSimple::get_reco_ind(recoparticles,thetracks); // incorrect
 
     result.push_back(sec_vtx);
     //
@@ -326,9 +326,9 @@ ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> findSVfromTracks(ROOT::Vec
   return result;
 }
 
-bool check_constraints(VertexingUtils::FCCAnalysesVertex vtx,
+bool check_constraints(Vertexing::FCCAnalysesVertex vtx,
 		       ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
-		       VertexingUtils::FCCAnalysesVertex PV,
+		       Vertexing::FCCAnalysesVertex PV,
 		       bool seed,
 		       double chi2_cut, double invM_cut, double chi2Tr_cut) {
   // if all constraints pass -> true
@@ -348,16 +348,16 @@ bool check_constraints(VertexingUtils::FCCAnalysesVertex vtx,
   if(chi2 >= chi2_cut) result = false;
   //
   // invM < cut (10GeV)
-  double invM = VertexingUtils::get_invM(vtx);
+  double invM = Vertexing::get_invM(vtx);
   if(invM >= invM_cut) result = false;
   //
   // invM < sum of energy
   double E_tracks = 0.;
-  for(edm4hep::TrackState tr_e : tracks) E_tracks += VertexingUtils::get_trackE(tr_e);
+  for(edm4hep::TrackState tr_e : tracks) E_tracks += Vertexing::get_trackE(tr_e);
   if(invM >= E_tracks) result = false;
   //
   // momenta sum & vtx r on same side
-  double angle = VertexingUtils::get_PV2vtx_angle(tracks, vtx, PV);
+  double angle = Vertexing::get_PV2vtx_angle(tracks, vtx, PV);
   if(angle<0) result = false;
   //
   if(!seed) {
@@ -370,7 +370,7 @@ bool check_constraints(VertexingUtils::FCCAnalysesVertex vtx,
 }
 
 ROOT::VecOps::RVec<bool> isV0(ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
-			      VertexingUtils::FCCAnalysesVertex PV,
+			      Vertexing::FCCAnalysesVertex PV,
 			      bool tight) {
   // V0 rejection
   //
@@ -394,7 +394,7 @@ ROOT::VecOps::RVec<bool> isV0(ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
   edm4hep::TrackState tr_i, tr_j;
   t_pair.push_back(tr_i);
   t_pair.push_back(tr_j);
-  VertexingUtils::FCCAnalysesVertex V0;
+  Vertexing::FCCAnalysesVertex V0;
   //
   for (int i = 0; i < nTr - 1; i++) {
     if(result[i] == true) continue;
@@ -444,23 +444,23 @@ ROOT::VecOps::RVec<bool> isV0(ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
 //** V0 Reconstruction **//
 ///////////////////////////
 
-VertexingUtils::FCCAnalysesV0 get_V0s(ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
-				      VertexingUtils::FCCAnalysesVertex PV,
+Vertexing::FCCAnalysesV0 get_V0s(ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
+				      Vertexing::FCCAnalysesVertex PV,
 				      bool tight,
 				      double chi2_cut) {
   // V0 reconstruction
   // if(tight)  -> tight constraints
   // if(!tight) -> loose constraints
 
-  VertexingUtils::FCCAnalysesV0 result;
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> vtx; // FCCAnalyses vertex object
+  Vertexing::FCCAnalysesV0 result;
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vtx; // FCCAnalyses vertex object
   ROOT::VecOps::RVec<int> pdgAbs;                            // absolute PDG ID
   ROOT::VecOps::RVec<double> invM;                           // invariant mass
   result.vtx = vtx;
   result.pdgAbs = pdgAbs;
   result.invM = invM;
 
-  VertexingUtils::FCCAnalysesVertex V0_vtx;
+  Vertexing::FCCAnalysesVertex V0_vtx;
   
   int nTr = np_tracks.size();
   if(nTr<2) return result;
@@ -541,8 +541,8 @@ VertexingUtils::FCCAnalysesV0 get_V0s(ROOT::VecOps::RVec<edm4hep::TrackState> np
   return result;
 }
 
-VertexingUtils::FCCAnalysesV0 get_V0s(ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
-				      VertexingUtils::FCCAnalysesVertex PV,
+Vertexing::FCCAnalysesV0 get_V0s(ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks,
+				      Vertexing::FCCAnalysesVertex PV,
 				      double Ks_invM_low, double Ks_invM_high, double Ks_dis, double Ks_cosAng,
 				      double Lambda_invM_low, double Lambda_invM_high, double Lambda_dis, double Lambda_cosAng,
 				      double Gamma_invM_low, double Gamma_invM_high, double Gamma_dis, double Gamma_cosAng,
@@ -550,15 +550,15 @@ VertexingUtils::FCCAnalysesV0 get_V0s(ROOT::VecOps::RVec<edm4hep::TrackState> np
   // V0 reconstruction
   // by default set to the tight set of constraints
 
-  VertexingUtils::FCCAnalysesV0 result;
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> vtx; // FCCAnalyses vertex object
+  Vertexing::FCCAnalysesV0 result;
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vtx; // FCCAnalyses vertex object
   ROOT::VecOps::RVec<int> pdgAbs;                            // absolute PDG ID
   ROOT::VecOps::RVec<double> invM;                           // invariant mass
   result.vtx = vtx;
   result.pdgAbs = pdgAbs;
   result.invM = invM;
 
-  VertexingUtils::FCCAnalysesVertex V0_vtx;
+  Vertexing::FCCAnalysesVertex V0_vtx;
   
   int nTr = np_tracks.size();
   if(nTr<2) return result;
@@ -639,20 +639,20 @@ VertexingUtils::FCCAnalysesV0 get_V0s(ROOT::VecOps::RVec<edm4hep::TrackState> np
   return result;
 }
 
-VertexingUtils::FCCAnalysesV0 get_V0s_jet(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
+Vertexing::FCCAnalysesV0 get_V0s_jet(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
 					  ROOT::VecOps::RVec<edm4hep::TrackState> thetracks,
 					  ROOT::VecOps::RVec<bool> isInPrimary,
 					  ROOT::VecOps::RVec<fastjet::PseudoJet> jets,
 					  std::vector<std::vector<int>> jet_consti,
-					  VertexingUtils::FCCAnalysesVertex PV,
+					  Vertexing::FCCAnalysesVertex PV,
 					  bool tight,
 					  double chi2_cut) {
   // V0 reconstruction after jet clustering
   // if(tight)  -> tight constraints
   // if(!tight) -> loose constraints
 
-  VertexingUtils::FCCAnalysesV0 result;
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> vtx; // FCCAnalyses vertex object
+  Vertexing::FCCAnalysesV0 result;
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> vtx; // FCCAnalyses vertex object
   ROOT::VecOps::RVec<int> pdgAbs;                            // absolute PDG ID
   ROOT::VecOps::RVec<double> invM;                           // invariant mass
   ROOT::VecOps::RVec<int> nSV_jet(jets.size(),0);
@@ -661,7 +661,7 @@ VertexingUtils::FCCAnalysesV0 get_V0s_jet(ROOT::VecOps::RVec<edm4hep::Reconstruc
   result.invM = invM;
   result.nSV_jet = nSV_jet;
 
-  VertexingUtils::FCCAnalysesVertex V0_vtx;
+  Vertexing::FCCAnalysesVertex V0_vtx;
 
   int n_par = recoparticles.size();
   if(n_par<2) return result;
@@ -680,8 +680,8 @@ VertexingUtils::FCCAnalysesV0 get_V0s_jet(ROOT::VecOps::RVec<edm4hep::Reconstruc
   // find V0s inside the jet loop (only from non-primary tracks)
   ROOT::VecOps::RVec<edm4hep::TrackState> np_tracks;
   
-  ROOT::VecOps::RVec<edm4hep::TrackState> tracks   = ReconstructedParticle2Track::getRP2TRK( recoparticles, thetracks );
-  ROOT::VecOps::RVec<int> reco_ind_tracks     = ReconstructedParticle2Track::get_recoindTRK( recoparticles, thetracks );
+  ROOT::VecOps::RVec<edm4hep::TrackState> tracks   = Core::ReconstructedParticle::getRP2TRK( recoparticles, thetracks );
+  ROOT::VecOps::RVec<int> reco_ind_tracks     = Core::ReconstructedParticle::get_recoindTRK( recoparticles, thetracks );
   if(tracks.size() != reco_ind_tracks.size()) std::cout<<"ERROR: reco index vector not the same size as no of tracks"<<std::endl;
 
   if(tracks.size() != isInPrimary.size()) std::cout<<"ERROR: isInPrimary vector size not the same as no of tracks"<<std::endl;
@@ -799,9 +799,9 @@ VertexingUtils::FCCAnalysesV0 get_V0s_jet(ROOT::VecOps::RVec<edm4hep::Reconstruc
 }
 
 //
-ROOT::VecOps::RVec<double> get_V0candidate(VertexingUtils::FCCAnalysesVertex &V0_vtx,
+ROOT::VecOps::RVec<double> get_V0candidate(Vertexing::FCCAnalysesVertex &V0_vtx,
 					   ROOT::VecOps::RVec<edm4hep::TrackState> tr_pair,
-					   VertexingUtils::FCCAnalysesVertex PV,
+					   Vertexing::FCCAnalysesVertex PV,
 					   bool chi2,
 					   double chi2_cut)
 {
@@ -819,7 +819,7 @@ ROOT::VecOps::RVec<double> get_V0candidate(VertexingUtils::FCCAnalysesVertex &V0
 
   edm4hep::Vector3f r_PV = PV.vertex.position; // in mm
   
-  V0_vtx = VertexFitterSimple::VertexFitter_Tk(2, tr_pair);
+  V0_vtx = Vertexing::FitterSimple::VertexFitter_Tk(2, tr_pair);
   if (V0_vtx.ntracks != 2)
     return result; // the fitter dropped a track (bad covariance): no valid fit
 
@@ -830,10 +830,10 @@ ROOT::VecOps::RVec<double> get_V0candidate(VertexingUtils::FCCAnalysesVertex &V0
   }
   
   // invariant masses for V0 candidates
-  result[0] = VertexingUtils::get_invM_pairs(V0_vtx, m_pi, m_pi);
-  result[1] = VertexingUtils::get_invM_pairs(V0_vtx, m_pi, m_p);
-  result[2] = VertexingUtils::get_invM_pairs(V0_vtx, m_p, m_pi);
-  result[3] = VertexingUtils::get_invM_pairs(V0_vtx, m_e, m_e);
+  result[0] = Vertexing::get_invM_pairs(V0_vtx, m_pi, m_pi);
+  result[1] = Vertexing::get_invM_pairs(V0_vtx, m_pi, m_p);
+  result[2] = Vertexing::get_invM_pairs(V0_vtx, m_p, m_pi);
+  result[3] = Vertexing::get_invM_pairs(V0_vtx, m_e, m_e);
 
   // V0 candidate distance from PV
   edm4hep::Vector3f r_V0 = V0_vtx.vertex.position; // in mm
@@ -841,7 +841,7 @@ ROOT::VecOps::RVec<double> get_V0candidate(VertexingUtils::FCCAnalysesVertex &V0
   result[4] = r_V0_PV.Mag(); // in mm
 
   // angle b/n V0 candidate momentum & PV-V0 displacement vector
-  result[5] = VertexingUtils::get_PV2V0angle(V0_vtx, PV);
+  result[5] = Vertexing::get_PV2V0angle(V0_vtx, PV);
 
   return result;
 }
@@ -954,7 +954,7 @@ ROOT::VecOps::RVec<double> constraints_Gamma(double invM_low, double invM_high, 
 }
 
 // ROOT::VecOps::RVec<ROOT::VecOps::RVec<int>> VertexSeed_all(ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
-// 					  		      VertexingUtils::FCCAnalysesVertex PV,
+// 					  		      Vertexing::FCCAnalysesVertex PV,
 // 							      double chi2_cut, double invM_cut) {
 
   // // gives indices of the all pairs of tracks which pass the constraints
@@ -969,7 +969,7 @@ ROOT::VecOps::RVec<double> constraints_Gamma(double invM_low, double invM_high, 
   // edm4hep::TrackState tr_j;
   // tr_pair.push_back(tr_i);
   // tr_pair.push_back(tr_j);
-  // VertexingUtils::FCCAnalysesVertex vtx_seed;
+  // Vertexing::FCCAnalysesVertex vtx_seed;
   
 //   for(unsigned int i=0; i<nTr-1; i++) {
 //     if(i!=0) tr_pair[0] = tracks[i];
@@ -981,7 +981,7 @@ ROOT::VecOps::RVec<double> constraints_Gamma(double invM_low, double invM_high, 
 //       ROOT::VecOps::RVec<bool> isInV0 = isV0(tr_pair, PV, false);
 //       if(isInV0[0] && isInV0[1]) continue;
       
-//       vtx_seed = VertexFitterSimple::VertexFitter_Tk(2, tr_pair);
+//       vtx_seed = Vertexing::FitterSimple::VertexFitter_Tk(2, tr_pair);
 
 //       // Constraints
 //       bool pass = check_constraints(vtx_seed, tr_pair, PV, true, chi2_cut, invM_cut, chi2Tr_cut);
@@ -1000,7 +1000,7 @@ ROOT::VecOps::RVec<double> constraints_Gamma(double invM_low, double invM_high, 
 
 // ROOT::VecOps::RVec<int> addTrack_multi(ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
 //				          ROOT::VecOps::RVec<int> vtx_tr,
-// 					  VertexingUtils::FCCAnalysesVertex PV,
+// 					  Vertexing::FCCAnalysesVertex PV,
 // 					  double chi2_cut, double invM_cut, double chi2Tr_cut) {
 //   // adds indices of all tracks passing constraints to the (seed) vtx
   
@@ -1009,7 +1009,7 @@ ROOT::VecOps::RVec<double> constraints_Gamma(double invM_low, double invM_high, 
 
 //   int nTr = tracks.size();
 //   ROOT::VecOps::RVec<edm4hep::TrackState> tr_vtx;
-//   VertexingUtils::FCCAnalysesVertex vtx;
+//   Vertexing::FCCAnalysesVertex vtx;
 
 //   // tracks from the previously formed vtx
 //   for(int tr : vtx_tr) {
@@ -1024,7 +1024,7 @@ ROOT::VecOps::RVec<double> constraints_Gamma(double invM_low, double invM_high, 
 //     if(iTr != tr_vtx.size()) tr_vtx[iTr] = tracks[i];
 //     else tr_vtx.push_back(tracks[i]);
     
-//     vtx = VertexFitterSimple::VertexFitter_Tk(2, tr_vtx);
+//     vtx = Vertexing::FitterSimple::VertexFitter_Tk(2, tr_vtx);
 
 //     // Constraints
 //     bool pass = check_constraints(vtx_seed, tr_pair, PV, false, chi2_cut, invM_cut, chi2Tr_cut);
@@ -1038,6 +1038,6 @@ ROOT::VecOps::RVec<double> constraints_Gamma(double invM_low, double invM_high, 
 //   return result;
 // }
 
-}//end NS VertexFinderLCFIPlus
+}//end NS Vertexing::FinderLCFIPlus
 
 }//end NS FCCAnalyses

@@ -11,11 +11,11 @@
 
 namespace FCCAnalyses{
 
-namespace VertexFinderActs{
+namespace Vertexing::FinderActs{
 
-  ROOT::VecOps::RVec<VertexingUtils::FCCAnalysesVertex> VertexFinderAMVF(ROOT::VecOps::RVec<edm4hep::TrackState> tracks);
+  ROOT::VecOps::RVec<Vertexing::FCCAnalysesVertex> VertexFinderAMVF(ROOT::VecOps::RVec<edm4hep::TrackState> tracks);
 
-}//end NS VertexFinderActs
+}//end NS Vertexing::FinderActs
 
 }//end NS FCCAnalyses
 #endif

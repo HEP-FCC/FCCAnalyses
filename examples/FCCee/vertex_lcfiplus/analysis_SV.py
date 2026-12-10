@@ -33,26 +33,26 @@ class RDFanalysis():
     def analysers(df):
         df2 = (df
                # number of tracks
-               .Define("ntracks","ReconstructedParticle2Track::getTK_n(EFlowTrack_1)")
+               .Define("ntracks","ReconstructedParticle::getTK_n(EFlowTrack_1)")
 
 
                #####
                # determime the primary (and secondary) tracks without using the MC-matching:
 
 	       # Select the tracks that are reconstructed  as primaries
-               .Define("RecoedPrimaryTracks",  "VertexFitterSimple::get_PrimaryTracks( EFlowTrack_1, true, 4.5, 20e-3, 300, 0., 0., 0.)")
+               .Define("RecoedPrimaryTracks",  "Vertexing::FitterSimple::get_PrimaryTracks( EFlowTrack_1, true, 4.5, 20e-3, 300, 0., 0., 0.)")
 
-               .Define("n_RecoedPrimaryTracks",  "ReconstructedParticle2Track::getTK_n( RecoedPrimaryTracks )")
+               .Define("n_RecoedPrimaryTracks",  "ReconstructedParticle::getTK_n( RecoedPrimaryTracks )")
                # the final primary vertex :
-               .Define("PrimaryVertexObject",   "VertexFitterSimple::VertexFitter_Tk ( 1, RecoedPrimaryTracks, true, 4.5, 20e-3, 300, 0., 0., 0., false) ")
-               .Define("PrimaryVertex",   "VertexingUtils::get_VertexData( PrimaryVertexObject )")
+               .Define("PrimaryVertexObject",   "Vertexing::FitterSimple::VertexFitter_Tk ( 1, RecoedPrimaryTracks, true, 4.5, 20e-3, 300, 0., 0., 0., false) ")
+               .Define("PrimaryVertex",   "Vertexing::get_VertexData( PrimaryVertexObject )")
 
                # the secondary tracks
-               .Define("SecondaryTracks",   "VertexFitterSimple::get_NonPrimaryTracks( EFlowTrack_1,  RecoedPrimaryTracks )")
-               .Define("n_SecondaryTracks",  "ReconstructedParticle2Track::getTK_n( SecondaryTracks )" )
+               .Define("SecondaryTracks",   "Vertexing::FitterSimple::get_NonPrimaryTracks( EFlowTrack_1,  RecoedPrimaryTracks )")
+               .Define("n_SecondaryTracks",  "ReconstructedParticle::getTK_n( SecondaryTracks )" )
 
                # which of the tracks are primary according to the reco algprithm (boolean)
-               .Define("IsPrimary_based_on_reco",  "VertexFitterSimple::IsPrimary_forTracks( EFlowTrack_1,  RecoedPrimaryTracks )")
+               .Define("IsPrimary_based_on_reco",  "Vertexing::FitterSimple::IsPrimary_forTracks( EFlowTrack_1,  RecoedPrimaryTracks )")
 
                # jet clustering (ee-kt) before reconstructing SVs in event
                .Define("RP_px",  "ReconstructedParticle::get_px(ReconstructedParticles)")
@@ -60,39 +60,39 @@ class RDFanalysis():
                .Define("RP_pz",  "ReconstructedParticle::get_pz(ReconstructedParticles)")
                .Define("RP_e",   "ReconstructedParticle::get_e(ReconstructedParticles)")
                #build psedo-jets with the Reconstructed final particles
-               .Define("pseudo_jets", "JetClusteringUtils::set_pseudoJets(RP_px, RP_py, RP_pz, RP_e)")
+               .Define("pseudo_jets", "Jets::Clustering::set_pseudoJets(RP_px, RP_py, RP_pz, RP_e)")
                #run jet clustering with all reco particles. ee_kt_algorithm, exclusive clustering, exactly 2 jets, E-scheme
-               .Define("FCCAnalysesJets_ee_kt", "JetClustering::clustering_ee_kt(2, 2, 1, 0)(pseudo_jets)")
+               .Define("FCCAnalysesJets_ee_kt", "Jets::Clustering::clustering_ee_kt(2, 2, 1, 0)(pseudo_jets)")
                #get the jets out of the structure
-               .Define("jets_ee_kt", "JetClusteringUtils::get_pseudoJets(FCCAnalysesJets_ee_kt)")
+               .Define("jets_ee_kt", "Jets::Clustering::get_pseudoJets(FCCAnalysesJets_ee_kt)")
                #get the jet constituents out of the structure
-	       .Define("jetconstituents_ee_kt", "JetClusteringUtils::get_constituents(FCCAnalysesJets_ee_kt)")
+	       .Define("jetconstituents_ee_kt", "Jets::Clustering::get_constituents(FCCAnalysesJets_ee_kt)")
 
 
 	       # finding SVs in jets 
-               .Define("SV_jet", "VertexFinderLCFIPlus::get_SV_jets(ReconstructedParticles, EFlowTrack_1, PrimaryVertexObject, IsPrimary_based_on_reco, jets_ee_kt, jetconstituents_ee_kt)")
+               .Define("SV_jet", "Vertexing::FinderLCFIPlus::get_SV_jets(ReconstructedParticles, EFlowTrack_1, PrimaryVertexObject, IsPrimary_based_on_reco, jets_ee_kt, jetconstituents_ee_kt)")
                # finding SVs in the event (two interfaces)
-	       #.Define("SV_evt1", "VertexFinderLCFIPlus::get_SV_event(ReconstructedParticles, EFlowTrack_1, PrimaryVertexObject, IsPrimary_based_on_reco)")
-               #.Define("SV_evt2", "VertexFinderLCFIPlus::get_SV_event(SecondaryTracks, EFlowTrack_1, PrimaryVertexObject)")
+	       #.Define("SV_evt1", "Vertexing::FinderLCFIPlus::get_SV_event(ReconstructedParticles, EFlowTrack_1, PrimaryVertexObject, IsPrimary_based_on_reco)")
+               #.Define("SV_evt2", "Vertexing::FinderLCFIPlus::get_SV_event(SecondaryTracks, EFlowTrack_1, PrimaryVertexObject)")
 
 	       # multiplicity
-               #.Define("SV_evt2_n","VertexingUtils::get_n_SV(SV_evt2)")
-               #.Define("SV_evt1_n","VertexingUtils::get_n_SV(SV_evt1)")
-	       .Define("SV_jet_n", "VertexingUtils::get_n_SV(SV_jet)")
+               #.Define("SV_evt2_n","Vertexing::get_n_SV(SV_evt2)")
+               #.Define("SV_evt1_n","Vertexing::get_n_SV(SV_evt1)")
+	       .Define("SV_jet_n", "Vertexing::get_n_SV(SV_jet)")
                # vertex position
-               .Define("SV_jet_position",  "VertexingUtils::get_position_SV( SV_jet )")
-               #.Define("SV_evt1_position", "VertexingUtils::get_position_SV( SV_evt1 )")
-               #.Define("SV_evt2_position", "VertexingUtils::get_position_SV( SV_evt2 )")
+               .Define("SV_jet_position",  "Vertexing::get_position_SV( SV_jet )")
+               #.Define("SV_evt1_position", "Vertexing::get_position_SV( SV_evt1 )")
+               #.Define("SV_evt2_position", "Vertexing::get_position_SV( SV_evt2 )")
 
                # more SV properties
-               .Define("sv_mass",    "VertexingUtils::get_invM(SV_jet)") # SV mass
-               # .Define("sv_p",       "VertexingUtils::get_pMag_SV(SV_jet)") # SV momentum (magnitude)
-               # .Define("sv_ntracks", "VertexingUtils::get_VertexNtrk(SV_jet)") # SV daughters (no of tracks)
-               # .Define("sv_chi2",    "VertexingUtils::get_chi2_SV(SV_jet)") # SV chi2 (not normalised)
-               # .Define("sv_normchi2","VertexingUtils::get_norm_chi2_SV(SV_jet)") # SV chi2 (normalised)
-               # .Define("sv_ndf",     "VertexingUtils::get_nDOF_SV(SV_jet)") # SV no of DOF
-               # .Define("sv_theta",   "VertexingUtils::get_theta_SV(SV_jet)") # SV polar angle (theta)
-               # .Define("sv_phi",     "VertexingUtils::get_phi_SV(SV_jet)") # SV azimuthal angle (phi)
+               .Define("sv_mass",    "Vertexing::get_invM(SV_jet)") # SV mass
+               # .Define("sv_p",       "Vertexing::get_pMag_SV(SV_jet)") # SV momentum (magnitude)
+               # .Define("sv_ntracks", "Vertexing::get_VertexNtrk(SV_jet)") # SV daughters (no of tracks)
+               # .Define("sv_chi2",    "Vertexing::get_chi2_SV(SV_jet)") # SV chi2 (not normalised)
+               # .Define("sv_normchi2","Vertexing::get_norm_chi2_SV(SV_jet)") # SV chi2 (normalised)
+               # .Define("sv_ndf",     "Vertexing::get_nDOF_SV(SV_jet)") # SV no of DOF
+               # .Define("sv_theta",   "Vertexing::get_theta_SV(SV_jet)") # SV polar angle (theta)
+               # .Define("sv_phi",     "Vertexing::get_phi_SV(SV_jet)") # SV azimuthal angle (phi)
 
                )
         return df2

@@ -13,6 +13,8 @@
 #include <string>
 #include <vector>
 
+namespace FCCAnalyses::ML {
+
 class tmva_helper_xgb {
 public:
   tmva_helper_xgb(const std::string &filename, const std::string &name,
@@ -29,5 +31,7 @@ private:
   std::vector<TMVA::Experimental::RBDT<>> m_interpreters;
 #endif
 };
+
+} // namespace FCCAnalyses::ML
 
 #endif

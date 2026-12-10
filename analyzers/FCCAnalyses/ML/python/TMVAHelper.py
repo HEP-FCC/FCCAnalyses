@@ -18,7 +18,7 @@ class TMVAHelperXGB():
         self.model_name = model_name
         self.nthreads = ROOT.GetThreadPoolSize()
 
-        self.tmva_helper = ROOT.tmva_helper_xgb(self.model_input,
+        self.tmva_helper = ROOT.FCCAnalyses.ML.tmva_helper_xgb(self.model_input,
                                                 self.model_name,
                                                 self.nthreads)
         self.var_col = f"tmva_vars_{self.model_name}"

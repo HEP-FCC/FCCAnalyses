@@ -37,10 +37,10 @@ class analysis():
                .Alias("Particle0", "Particle#0.index")
 
 
-               .Define("MC_p",    "FCCAnalyses::MCParticle::get_p(Particle)")
-               .Define("MC_theta","FCCAnalyses::MCParticle::get_theta(Particle)")
-               .Define("MC_charge","FCCAnalyses::MCParticle::get_charge(Particle)")
-               .Define("MC_phi","FCCAnalyses::MCParticle::get_phi(Particle)")
+               .Define("MC_p",    "FCCAnalyses::Core::MCParticle::get_p(Particle)")
+               .Define("MC_theta","FCCAnalyses::Core::MCParticle::get_theta(Particle)")
+               .Define("MC_charge","FCCAnalyses::Core::MCParticle::get_charge(Particle)")
+               .Define("MC_phi","FCCAnalyses::Core::MCParticle::get_phi(Particle)")
 
                .Define("RP_p",    "ReconstructedParticle::get_p(ReconstructedParticles)")
                .Define("RP_theta","ReconstructedParticle::get_theta(ReconstructedParticles)")
@@ -49,11 +49,11 @@ class analysis():
 
 
                #Run the Acts AMVF vertex finder
-               #.Define("VertexObject_actsFinder"  ,"VertexFinderActs::VertexFinderAMVF( EFlowTrack_1)")
-               #.Define("NVertex_actsFinder"       ,"VertexingUtils::get_Nvertex(VertexObject_actsFinder)")
+               #.Define("VertexObject_actsFinder"  ,"Vertexing::FinderActs::VertexFinderAMVF( EFlowTrack_1)")
+               #.Define("NVertex_actsFinder"       ,"Vertexing::get_Nvertex(VertexObject_actsFinder)")
                #.Define("FCCAnaVertex_actsFinder"  ,"myUtils::sel_PV(true)(VertexObject_actsFinder)")
-               #.Define("RecoInd_actsFinder"       ,"VertexingUtils::get_VertexRecoInd(FCCAnaVertex_actsFinder)")
-               #.Define("Vertex_actsFinder"       ,"VertexingUtils::get_VertexData( FCCAnaVertex_actsFinder)")
+               #.Define("RecoInd_actsFinder"       ,"Vertexing::get_VertexRecoInd(FCCAnaVertex_actsFinder)")
+               #.Define("Vertex_actsFinder"       ,"Vertexing::get_VertexData( FCCAnaVertex_actsFinder)")
 
                #MC Vertex
                .Define("MCVertexObject", "myUtils::get_MCVertexObject(Particle, Particle0)")

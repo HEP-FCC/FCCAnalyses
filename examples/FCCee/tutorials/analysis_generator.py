@@ -17,10 +17,10 @@ class RDFanalysis():
         df2 = (df
                
                #namespace FCCAnalyses loaded, could be removed in case
-               .Define("MC_p",      "FCCAnalyses::MCParticle::get_p(GenParticles)")
-               .Define("MC_theta",  "FCCAnalyses::MCParticle::get_theta(GenParticles)")
-               .Define("MC_charge", "FCCAnalyses::MCParticle::get_charge(GenParticles)")
-               .Define("MC_phi",    "FCCAnalyses::MCParticle::get_phi(GenParticles)")
+               .Define("MC_p",      "FCCAnalyses::Core::MCParticle::get_p(GenParticles)")
+               .Define("MC_theta",  "FCCAnalyses::Core::MCParticle::get_theta(GenParticles)")
+               .Define("MC_charge", "FCCAnalyses::Core::MCParticle::get_charge(GenParticles)")
+               .Define("MC_phi",    "FCCAnalyses::Core::MCParticle::get_phi(GenParticles)")
                .Define("tauplusvec", ROOT.MCParticle.sel_pdgID(-15, 0),["GenParticles"])
                .Define("tauminusvec", ROOT.MCParticle.sel_pdgID(15, 0),["GenParticles"])
                .Filter("tauminusvec.size()==1")

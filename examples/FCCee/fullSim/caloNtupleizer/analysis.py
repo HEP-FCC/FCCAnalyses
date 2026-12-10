@@ -112,6 +112,7 @@ class analysis():
 
         ROOT.ROOT.EnableImplicitMT(ncpu)
         ROOT.gInterpreter.Declare("using namespace FCCAnalyses;")
+        ROOT.gInterpreter.Declare("using namespace FCCAnalyses::Core;")
 
         self.df = ROOT.RDataFrame("events", inputlist)
         if args.useGeometry:
@@ -179,11 +180,11 @@ class analysis():
 
         # gen particles
         if args.storeGenBranches:
-            dict_outputBranchName_function["genParticle_phi"] = "FCCAnalyses::MCParticle::get_phi(%s)"%args.genBranchName
-            dict_outputBranchName_function["genParticle_theta"] = "FCCAnalyses::MCParticle::get_theta(%s)"%args.genBranchName
-            dict_outputBranchName_function["genParticle_energy"] = "FCCAnalyses::MCParticle::get_e(%s)"%args.genBranchName
-            dict_outputBranchName_function["genParticle_pid"] = "FCCAnalyses::MCParticle::get_pdg(%s)"%args.genBranchName
-            dict_outputBranchName_function["genParticle_status"] = "FCCAnalyses::MCParticle::get_genStatus(%s)"%args.genBranchName
+            dict_outputBranchName_function["genParticle_phi"] = "FCCAnalyses::Core::MCParticle::get_phi(%s)"%args.genBranchName
+            dict_outputBranchName_function["genParticle_theta"] = "FCCAnalyses::Core::MCParticle::get_theta(%s)"%args.genBranchName
+            dict_outputBranchName_function["genParticle_energy"] = "FCCAnalyses::Core::MCParticle::get_e(%s)"%args.genBranchName
+            dict_outputBranchName_function["genParticle_pid"] = "FCCAnalyses::Core::MCParticle::get_pdg(%s)"%args.genBranchName
+            dict_outputBranchName_function["genParticle_status"] = "FCCAnalyses::Core::MCParticle::get_genStatus(%s)"%args.genBranchName
 
         if args.extractHighestEnergyClusterCells:
             clusterBranchName = args.clusterBranchNames[0]
@@ -237,14 +238,14 @@ class analysis():
             .Define("cells_theta", "Utils::as_vector(highestEnergyCluster_cells_relative_theta)")
             .Define("cells_phi", "Utils::as_vector(highestEnergyCluster_cells_relative_phi)")
             .Define("cells_layer", "Utils::as_vector(highestEnergyCluster_cells_layer)")
-            .Define("MVAVec", "WeaverUtils::get_weights(cells_e, cells_phi, cells_theta, cells_layer)")
-            .Define("highestEnergyCluster_isPhoton_inferred", "WeaverUtils::get_weight(MVAVec, 0)")
-            .Define("highestEnergyCluster_isPi0_inferred", "WeaverUtils::get_weight(MVAVec, 1)"))
+            .Define("MVAVec", "ML::Weaver::get_weights(cells_e, cells_phi, cells_theta, cells_layer)")
+            .Define("highestEnergyCluster_isPhoton_inferred", "ML::Weaver::get_weight(MVAVec, 0)")
+            .Define("highestEnergyCluster_isPi0_inferred", "ML::Weaver::get_weight(MVAVec, 1)"))
 
             branchList.push_back("highestEnergyCluster_isPhoton_inferred")
             branchList.push_back("highestEnergyCluster_isPi0_inferred")
-            print("highestEnergyCluster_isPhoton_inferred WeaverUtils::get_weight(MVAVec, 0)")
-            print("highestEnergyCluster_isPi0_inferred WeaverUtils::get_weight(MVAVec, 1)")
+            print("highestEnergyCluster_isPhoton_inferred ML::Weaver::get_weight(MVAVec, 0)")
+            print("highestEnergyCluster_isPi0_inferred ML::Weaver::get_weight(MVAVec, 1)")
 
 
 

@@ -9,14 +9,14 @@ class Analysis:
         return (
             df.Alias('MuonIndex', 'Muon_objIdx.index')
             .Define('muons',
-                    'FCCAnalyses::ReconstructedParticle::get('
+                    'FCCAnalyses::Core::ReconstructedParticle::get('
                     'MuonIndex, ReconstructedParticles)')
             .Define('n_reconstructed',
-                    'FCCAnalyses::ReconstructedParticle::get_n(ReconstructedParticles)')
-            .Define('n_muons', 'FCCAnalyses::ReconstructedParticle::get_n(muons)')
-            .Define('muon_momentum', 'FCCAnalyses::ReconstructedParticle::get_p(muons)')
-            .Define('n_jets', 'FCCAnalyses::ReconstructedParticle::get_n(Jet)')
-            .Define('jet_momentum', 'FCCAnalyses::ReconstructedParticle::get_p(Jet)')
+                    'FCCAnalyses::Core::ReconstructedParticle::get_n(ReconstructedParticles)')
+            .Define('n_muons', 'FCCAnalyses::Core::ReconstructedParticle::get_n(muons)')
+            .Define('muon_momentum', 'FCCAnalyses::Core::ReconstructedParticle::get_p(muons)')
+            .Define('n_jets', 'FCCAnalyses::Core::ReconstructedParticle::get_n(Jet)')
+            .Define('jet_momentum', 'FCCAnalyses::Core::ReconstructedParticle::get_p(Jet)')
         )
 
     def output(self):

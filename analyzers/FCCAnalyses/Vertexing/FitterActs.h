@@ -12,12 +12,12 @@
 
 namespace FCCAnalyses{
 
-namespace VertexFitterActs{
+namespace Vertexing::FitterActs{
 
-  VertexingUtils::FCCAnalysesVertex VertexFitterFullBilloir(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
+  Vertexing::FCCAnalysesVertex VertexFitterFullBilloir(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
                                                             ROOT::VecOps::RVec<edm4hep::TrackState> tracks);
 
-}//end NS VertexFitterActs
+}//end NS Vertexing::FitterActs
 
 }//end NS FCCAnalyses
 #endif

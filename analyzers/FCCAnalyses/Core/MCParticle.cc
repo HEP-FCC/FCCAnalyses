@@ -6,7 +6,7 @@
 
 namespace FCCAnalyses{
 
-namespace MCParticle{
+namespace Core::MCParticle{
 
 sel_genStatus::sel_genStatus(int arg_status) : m_status(arg_status) {};
 ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_genStatus::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
@@ -785,6 +785,6 @@ ROOT::VecOps::RVec<int> get_leptons_origin(const ROOT::VecOps::RVec<edm4hep::MCP
   return result;
 }
 
-}//end NS MCParticle
+}//end NS Core::MCParticle
 
 }//end NS FCCAnalyses

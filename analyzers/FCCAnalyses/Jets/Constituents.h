@@ -19,10 +19,10 @@
 // FastJet
 #include "fastjet/JetDefinition.hh"
 // FCCAnalyses
-#include "FCCAnalyses/Track.h"
+#include "FCCAnalyses/Tracks.h"
 
 namespace FCCAnalyses {
-  namespace JetConstituentsUtils {
+  namespace Jets::Constituents {
     namespace rv = ROOT::VecOps;
     using FCCAnalysesJetConstituents = rv::RVec<edm4hep::ReconstructedParticleData>;
     using FCCAnalysesJetConstituentsData = rv::RVec<float>;
@@ -149,7 +149,7 @@ namespace FCCAnalyses {
      * kaons and pions).
      *
      * @param[in] jetConstituents jet constituents for which dNdx is expected.
-     * @param[in] dNdxHandler instance of a TrackUtils::TrackDqdxHandler.
+     * @param[in] dNdxHandler instance of a Tracks::TrackDqdxHandler.
      * @param[in] trackColl collection of all track in the event
      *                      (e.g. EFlowtrack).
      * @param[in] isJetConstChargedHad vector of flags whether is the jet
@@ -157,7 +157,7 @@ namespace FCCAnalyses {
      */
     rv::RVec<FCCAnalysesJetConstituentsData> get_dndx(
         const rv::RVec<FCCAnalysesJetConstituents> &jetConstituents,
-        const TrackUtils::TrackDqdxHandler &dNdxHandler,
+        const Tracks::TrackDqdxHandler &dNdxHandler,
         const rv::RVec<edm4hep::TrackData> &trackColl,
         const rv::RVec<FCCAnalysesJetConstituentsData> isJetConstChargedHad);
 
@@ -294,7 +294,7 @@ namespace FCCAnalyses {
     rv::RVec<double> compute_residue_py(const rv::RVec<TLorentzVector>& tlv_jet, const rv::RVec<TLorentzVector>& sum_tlv_jcs);
     rv::RVec<double> compute_residue_pz(const rv::RVec<TLorentzVector>& tlv_jet, const rv::RVec<TLorentzVector>& sum_tlv_jcs);
 
-  }  // namespace JetConstituentsUtils
+  }  // namespace Jets::Constituents
 }  // namespace FCCAnalyses
 
 #endif

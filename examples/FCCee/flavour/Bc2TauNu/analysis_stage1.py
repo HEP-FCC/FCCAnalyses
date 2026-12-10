@@ -98,7 +98,7 @@ class RDFanalysis():
                #############################################
                ##MC record to study the Z->bb events types##
                #############################################
-               .Define("MC_PDG", "FCCAnalyses::MCParticle::get_pdg(Particle)")
+               .Define("MC_PDG", "FCCAnalyses::Core::MCParticle::get_pdg(Particle)")
                .Define("MC_n",   "int(MC_PDG.size())")
                .Define("MC_M1",  "myUtils::get_MCMother1(Particle,Particle0)")
                .Define("MC_M2",  "myUtils::get_MCMother2(Particle,Particle0)")
@@ -208,10 +208,10 @@ class RDFanalysis():
                .Define("RP_pz",         "ReconstructedParticle::get_pz(RecoPartPIDAtVertex)")
                .Define("RP_charge",     "ReconstructedParticle::get_charge(RecoPartPIDAtVertex)")
 
-               .Define("EVT_thrustNP",      'Algorithms::minimize_thrust("Minuit2","Migrad")(RP_px, RP_py, RP_pz)')
-               .Define("RP_thrustangleNP",  'Algorithms::getAxisCosTheta(EVT_thrustNP, RP_px, RP_py, RP_pz)')
-               .Define("EVT_thrust",        'Algorithms::getThrustPointing(RP_thrustangleNP, RP_e, EVT_thrustNP, 1.)')
-               .Define("RP_thrustangle",    'Algorithms::getAxisCosTheta(EVT_thrust, RP_px, RP_py, RP_pz)')
+               .Define("EVT_thrustNP",      'EventShape::minimize_thrust("Minuit2","Migrad")(RP_px, RP_py, RP_pz)')
+               .Define("RP_thrustangleNP",  'EventShape::getAxisCosTheta(EVT_thrustNP, RP_px, RP_py, RP_pz)')
+               .Define("EVT_thrust",        'EventShape::getThrustPointing(RP_thrustangleNP, RP_e, EVT_thrustNP, 1.)')
+               .Define("RP_thrustangle",    'EventShape::getAxisCosTheta(EVT_thrust, RP_px, RP_py, RP_pz)')
 
 
                #############################################
@@ -219,10 +219,10 @@ class RDFanalysis():
                #############################################
                ##hemis0 == negative angle == max energy hemisphere if pointing
                ##hemis1 == positive angle == min energy hemisphere if pointing
-               .Define("EVT_thrusthemis0_n",    "Algorithms::getAxisN(0)(RP_thrustangle, RP_charge)")
-               .Define("EVT_thrusthemis1_n",    "Algorithms::getAxisN(1)(RP_thrustangle, RP_charge)")
-               .Define("EVT_thrusthemis0_e",    "Algorithms::getAxisEnergy(0)(RP_thrustangle, RP_charge, RP_e)")
-               .Define("EVT_thrusthemis1_e",    "Algorithms::getAxisEnergy(1)(RP_thrustangle, RP_charge, RP_e)")
+               .Define("EVT_thrusthemis0_n",    "EventShape::getAxisN(0)(RP_thrustangle, RP_charge)")
+               .Define("EVT_thrusthemis1_n",    "EventShape::getAxisN(1)(RP_thrustangle, RP_charge)")
+               .Define("EVT_thrusthemis0_e",    "EventShape::getAxisEnergy(0)(RP_thrustangle, RP_charge, RP_e)")
+               .Define("EVT_thrusthemis1_e",    "EventShape::getAxisEnergy(1)(RP_thrustangle, RP_charge, RP_e)")
 
                .Define("EVT_ThrustEmax_E",         "EVT_thrusthemis0_e.at(0)")
                .Define("EVT_ThrustEmax_Echarged",  "EVT_thrusthemis0_e.at(1)")

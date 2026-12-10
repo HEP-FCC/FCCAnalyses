@@ -11,7 +11,7 @@
 #include "FCCAnalyses/Jets/Clustering.h"
 #include "FCCAnalyses/Core/ReconstructedParticle.h"
 #include "FCCAnalyses/Core/ReconstructedParticle2MC.h"
-#include "FCCAnalyses/Track.h"
+#include "FCCAnalyses/Tracks.h"
 
 /* *************************
 //COMMENTS
@@ -22,7 +22,7 @@
 
 namespace FCCAnalyses
 {
-  namespace JetConstituentsUtils
+  namespace Jets::Constituents
   {
     rv::RVec<FCCAnalysesJetConstituents> build_constituents(const rv::RVec<edm4hep::ReconstructedParticleData> &jets,
                                                             const rv::RVec<edm4hep::ReconstructedParticleData> &rps)
@@ -117,42 +117,42 @@ namespace FCCAnalyses
     rv::RVec<FCCAnalysesJetConstituentsData> get_Bz(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                     const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_Bz);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_Bz);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_pt(const rv::RVec<FCCAnalysesJetConstituents> &jcs)
     {
-      return cast_constituent(jcs, ReconstructedParticle::get_pt);
+      return cast_constituent(jcs, Core::ReconstructedParticle::get_pt);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_p(const rv::RVec<FCCAnalysesJetConstituents> &jcs)
     {
-      return cast_constituent(jcs, ReconstructedParticle::get_p);
+      return cast_constituent(jcs, Core::ReconstructedParticle::get_p);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_e(const rv::RVec<FCCAnalysesJetConstituents> &jcs)
     {
-      return cast_constituent(jcs, ReconstructedParticle::get_e);
+      return cast_constituent(jcs, Core::ReconstructedParticle::get_e);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_theta(const rv::RVec<FCCAnalysesJetConstituents> &jcs)
     {
-      return cast_constituent(jcs, ReconstructedParticle::get_theta);
+      return cast_constituent(jcs, Core::ReconstructedParticle::get_theta);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_phi(const rv::RVec<FCCAnalysesJetConstituents> &jcs)
     {
-      return cast_constituent(jcs, ReconstructedParticle::get_phi);
+      return cast_constituent(jcs, Core::ReconstructedParticle::get_phi);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_type(const rv::RVec<FCCAnalysesJetConstituents> &jcs)
     {
-      return cast_constituent(jcs, ReconstructedParticle::get_type);
+      return cast_constituent(jcs, Core::ReconstructedParticle::get_type);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_charge(const rv::RVec<FCCAnalysesJetConstituents> &jcs)
     {
-      return cast_constituent(jcs, ReconstructedParticle::get_charge);
+      return cast_constituent(jcs, Core::ReconstructedParticle::get_charge);
     }
 
     // sorting
@@ -190,31 +190,31 @@ namespace FCCAnalyses
     rv::RVec<FCCAnalysesJetConstituentsData> get_d0(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                     const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_D0);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_D0);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_z0(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                     const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_Z0);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_Z0);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_phi0(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                       const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_omega(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                        const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_omega);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_omega);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_tanLambda(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                            const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_tanLambda);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_tanLambda);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> XPtoPar_dxy(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
@@ -223,7 +223,7 @@ namespace FCCAnalyses
                                                          const float &Bz)
     {
 
-      return cast_constituent_4(jcs, tracks, V, Bz, ReconstructedParticle2Track::XPtoPar_dxy);
+      return cast_constituent_4(jcs, tracks, V, Bz, Core::ReconstructedParticle::XPtoPar_dxy);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> XPtoPar_dz(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
@@ -232,7 +232,7 @@ namespace FCCAnalyses
                                                         const float &Bz)
     {
 
-      return cast_constituent_4(jcs, tracks, V, Bz, ReconstructedParticle2Track::XPtoPar_dz);
+      return cast_constituent_4(jcs, tracks, V, Bz, Core::ReconstructedParticle::XPtoPar_dz);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> XPtoPar_phi(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
@@ -241,7 +241,7 @@ namespace FCCAnalyses
                                                          const float &Bz)
     {
 
-      return cast_constituent_4(jcs, tracks, V, Bz, ReconstructedParticle2Track::XPtoPar_phi);
+      return cast_constituent_4(jcs, tracks, V, Bz, Core::ReconstructedParticle::XPtoPar_phi);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> XPtoPar_C(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
@@ -249,7 +249,7 @@ namespace FCCAnalyses
                                                        const float &Bz)
     {
 
-      return cast_constituent_3(jcs, tracks, Bz, ReconstructedParticle2Track::XPtoPar_C);
+      return cast_constituent_3(jcs, tracks, Bz, Core::ReconstructedParticle::XPtoPar_C);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> XPtoPar_ct(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
@@ -257,7 +257,7 @@ namespace FCCAnalyses
                                                         const float &Bz)
     {
 
-      return cast_constituent_3(jcs, tracks, Bz, ReconstructedParticle2Track::XPtoPar_ct);
+      return cast_constituent_3(jcs, tracks, Bz, Core::ReconstructedParticle::XPtoPar_ct);
     }
 
     // Covariance matrix elements of tracks parameters
@@ -265,96 +265,96 @@ namespace FCCAnalyses
     rv::RVec<FCCAnalysesJetConstituentsData> get_omega_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                            const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_omega_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_omega_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_d0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                         const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_D0_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_D0_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_z0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                         const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_Z0_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_Z0_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_phi0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                           const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_tanlambda_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                                const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_tanLambda_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_tanLambda_cov);
     }
     // off-diagonal
     rv::RVec<FCCAnalysesJetConstituentsData> get_d0_z0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                            const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_d0_z0_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_d0_z0_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_phi0_d0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                              const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_d0_phi0_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_d0_phi0_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_phi0_z0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                              const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi0_z0_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi0_z0_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_tanlambda_phi0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                                     const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi0_tanlambda_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi0_tanlambda_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_tanlambda_d0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                                   const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_d0_tanlambda_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_d0_tanlambda_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_tanlambda_z0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                                   const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_z0_tanlambda_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_z0_tanlambda_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_omega_tanlambda_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                                      const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_omega_tanlambda_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_omega_tanlambda_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_omega_phi0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                                 const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi0_omega_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi0_omega_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_omega_d0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                               const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_d0_omega_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_d0_omega_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_omega_z0_cov(const rv::RVec<FCCAnalysesJetConstituents> &jcs,
                                                               const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
-      return cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_omega_z0_cov);
+      return cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_omega_z0_cov);
     }
 
     rv::RVec<FCCAnalysesJetConstituentsData> get_dndx(
         const rv::RVec<FCCAnalysesJetConstituents> &jetConstituents,
-        const TrackUtils::TrackDqdxHandler &dNdxHandler,
+        const Tracks::TrackDqdxHandler &dNdxHandler,
         const rv::RVec<edm4hep::TrackData> &trackColl,
         const rv::RVec<FCCAnalysesJetConstituentsData> isJetConstChargedHad) {
       rv::RVec<FCCAnalysesJetConstituentsData> out;
@@ -394,8 +394,8 @@ namespace FCCAnalyses
                                                           const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
       rv::RVec<FCCAnalysesJetConstituentsData> out;
-      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_D0);
-      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi);
+      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_D0);
+      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi);
 
       for (std::size_t i = 0; i < jets.size(); ++i) {
         TVector2 p(jets[i].momentum.x, jets[i].momentum.y);
@@ -421,8 +421,8 @@ namespace FCCAnalyses
                                                                   const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
       rv::RVec<FCCAnalysesJetConstituentsData> out;
-      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_D0);
-      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi);
+      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_D0);
+      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi);
 
       for (std::size_t i = 0; i < jets.size(); ++i) {
         TVector2 p(jets[i].px(), jets[i].py());
@@ -497,9 +497,9 @@ namespace FCCAnalyses
                                                           const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
       rv::RVec<FCCAnalysesJetConstituentsData> out;
-      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_D0);
-      rv::RVec<FCCAnalysesJetConstituentsData> Z0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_Z0);
-      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi);
+      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_D0);
+      rv::RVec<FCCAnalysesJetConstituentsData> Z0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_Z0);
+      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi);
 
       for (std::size_t i = 0; i < jets.size(); ++i) {
         TVector3 p(jets[i].momentum.x, jets[i].momentum.y, jets[i].momentum.z);
@@ -525,9 +525,9 @@ namespace FCCAnalyses
                                                                   const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
       rv::RVec<FCCAnalysesJetConstituentsData> out;
-      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_D0);
-      rv::RVec<FCCAnalysesJetConstituentsData> Z0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_Z0);
-      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi);
+      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_D0);
+      rv::RVec<FCCAnalysesJetConstituentsData> Z0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_Z0);
+      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi);
 
       for (std::size_t i = 0; i < jets.size(); ++i) {
         TVector3 p(jets[i].px(), jets[i].py(), jets[i].pz());
@@ -602,9 +602,9 @@ namespace FCCAnalyses
                                                             const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
       rv::RVec<FCCAnalysesJetConstituentsData> out;
-      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_D0);
-      rv::RVec<FCCAnalysesJetConstituentsData> Z0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_Z0);
-      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi);
+      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_D0);
+      rv::RVec<FCCAnalysesJetConstituentsData> Z0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_Z0);
+      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi);
       for (std::size_t i = 0; i < jets.size(); ++i) {
         FCCAnalysesJetConstituentsData tmp;
         TVector3 p_jet(jets[i].momentum.x, jets[i].momentum.y, jets[i].momentum.z);
@@ -633,9 +633,9 @@ namespace FCCAnalyses
                                                                     const ROOT::VecOps::RVec<edm4hep::TrackState> &tracks)
     {
       rv::RVec<FCCAnalysesJetConstituentsData> out;
-      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_D0);
-      rv::RVec<FCCAnalysesJetConstituentsData> Z0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_Z0);
-      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, ReconstructedParticle2Track::getRP2TRK_phi);
+      rv::RVec<FCCAnalysesJetConstituentsData> D0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_D0);
+      rv::RVec<FCCAnalysesJetConstituentsData> Z0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_Z0);
+      rv::RVec<FCCAnalysesJetConstituentsData> phi0 = cast_constituent_2(jcs, tracks, Core::ReconstructedParticle::getRP2TRK_phi);
       for (std::size_t i = 0; i < jets.size(); ++i) {
         FCCAnalysesJetConstituentsData tmp;
         TVector3 p_jet(jets[i].px(), jets[i].py(), jets[i].pz());
@@ -1017,7 +1017,7 @@ namespace FCCAnalyses
                                                       const rv::RVec<edm4hep::ReconstructedParticleData> &jets)
     {
       rv::RVec<FCCAnalysesJetConstituentsData> out;
-      FCCAnalysesJetConstituentsData PIDs = FCCAnalyses::ReconstructedParticle2MC::getRP2MC_pdg(recin, mcin, RecPart, Particle);
+      FCCAnalysesJetConstituentsData PIDs = FCCAnalyses::Core::ReconstructedParticle2MC::getRP2MC_pdg(recin, mcin, RecPart, Particle);
 
       for (const auto &jet : jets)
       {
@@ -1039,7 +1039,7 @@ namespace FCCAnalyses
                                                               const std::vector<std::vector<int>> &indices)
     {
       rv::RVec<FCCAnalysesJetConstituentsData> out;
-      FCCAnalysesJetConstituentsData PIDs = FCCAnalyses::ReconstructedParticle2MC::getRP2MC_pdg(recin, mcin, RecPart, Particle);
+      FCCAnalysesJetConstituentsData PIDs = FCCAnalyses::Core::ReconstructedParticle2MC::getRP2MC_pdg(recin, mcin, RecPart, Particle);
 
       for (const auto &jet_index : indices)
       {
@@ -1342,5 +1342,5 @@ namespace FCCAnalyses
       return out;
     }
 
-  } // namespace JetConstituentsUtils
+  } // namespace Jets::Constituents
 } // namespace FCCAnalyses

@@ -4,7 +4,7 @@
 
 namespace FCCAnalyses{
 
-namespace ReconstructedParticle2MC{
+namespace Core::ReconstructedParticle2MC{
 
 
 ROOT::VecOps::RVec<float>
@@ -409,6 +409,6 @@ int getTrack2MC_index (int track_index,
  return mc_index;
 }
 
-}//end NS ReconstructedParticle2MC
+}//end NS Core::ReconstructedParticle2MC
 
 }//end NS FCCAnalyses

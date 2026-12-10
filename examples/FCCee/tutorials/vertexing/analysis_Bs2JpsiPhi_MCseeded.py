@@ -52,17 +52,17 @@ class RDFanalysis():
 
                # the corresponding tracks - here, dummy particles, if any, are removed, i.e. one may have < 4 tracks,
                # e.g. if one muon or kaon was emitted outside of the acceptance
-               .Define("BsTracks",   "ReconstructedParticle2Track::getRP2TRK( BsRecoParticles, EFlowTrack_1)" )
+               .Define("BsTracks",   "ReconstructedParticle::getRP2TRK( BsRecoParticles, EFlowTrack_1)" )
 
                # number of tracks in this BsTracks collection ( = the #tracks used to reconstruct the Bs vertex)
-               .Define("n_BsTracks", "ReconstructedParticle2Track::getTK_n( BsTracks )")
+               .Define("n_BsTracks", "ReconstructedParticle::getTK_n( BsTracks )")
 
                # Fit the tracks to a common vertex. That would be a secondary vertex, hence we put
                # a "2" as the first argument of VertexFitter_Tk :
                # 	First the full object, of type Vertexing::FCCAnalysesVertex
-               .Define("BsVertexObject",   "VertexFitterSimple::VertexFitter_Tk( 2, BsTracks)" )
+               .Define("BsVertexObject",   "Vertexing::FitterSimple::VertexFitter_Tk( 2, BsTracks)" )
                # 	from which we extract the edm4hep::VertexData object, which contains the vertex positiob in mm
-               .Define("BsVertex",  "VertexingUtils::get_VertexData( BsVertexObject )")
+               .Define("BsVertex",  "Vertexing::get_VertexData( BsVertexObject )")
 
         )
         return df2

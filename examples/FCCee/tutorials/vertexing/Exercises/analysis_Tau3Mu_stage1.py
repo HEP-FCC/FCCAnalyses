@@ -69,9 +69,9 @@ class RDFanalysis():
              #  .Define("the_muons_candidate_0",  "return triplets_m[0] ; ")  # the_muons_candidates = a vector of 3 RecoParticles
 
              # get the corresponding tracks:
-             #   .Define("the_muontracks_candidate_0",  "ReconstructedParticle2Track::getRP2TRK( the_muons_candidate_0, EFlowTrack_1)")
+             #   .Define("the_muontracks_candidate_0",  "ReconstructedParticle::getRP2TRK( the_muons_candidate_0, EFlowTrack_1)")
              # and fit them to a common vertex :
-             #   .Define("TauVertexObject_candidate_0",   "VertexFitterSimple::VertexFitter_Tk( 2, the_muontracks_candidate_0)" )
+             #   .Define("TauVertexObject_candidate_0",   "Vertexing::FitterSimple::VertexFitter_Tk( 2, the_muontracks_candidate_0)" )
              # Now we can get the mass of this candidate, as before :
              #   .Define("TauMass_candidate_0",   "myAnalysis::tau3mu_vertex_mass( TauVertexObject_candidate_0 )" )
 

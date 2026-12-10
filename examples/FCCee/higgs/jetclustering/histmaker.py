@@ -46,10 +46,10 @@ def build_graph(df, dataset):
 
     # select muons from Z decay and form Z/recoil mass
     df = df.Alias("Muon0", "Muon#0.index")
-    df = df.Define("muons_all", "FCCAnalyses::ReconstructedParticle::get(Muon0, ReconstructedParticles)")
-    df = df.Define("muons", "FCCAnalyses::ReconstructedParticle::sel_p(25)(muons_all)")
-    df = df.Define("muons_p", "FCCAnalyses::ReconstructedParticle::get_p(muons)")
-    df = df.Define("muons_no", "FCCAnalyses::ReconstructedParticle::get_n(muons)")
+    df = df.Define("muons_all", "FCCAnalyses::Core::ReconstructedParticle::get(Muon0, ReconstructedParticles)")
+    df = df.Define("muons", "FCCAnalyses::Core::ReconstructedParticle::sel_p(25)(muons_all)")
+    df = df.Define("muons_p", "FCCAnalyses::Core::ReconstructedParticle::get_p(muons)")
+    df = df.Define("muons_no", "FCCAnalyses::Core::ReconstructedParticle::get_n(muons)")
     df = df.Filter("muons_no >= 2")
 
     df = df.Define("zmumu", "ReconstructedParticle::resonanceBuilder(91)(muons)")
@@ -65,26 +65,26 @@ def build_graph(df, dataset):
 
 
     # do jet clustering on all particles, except the muons
-    df = df.Define("rps_no_muons", "FCCAnalyses::ReconstructedParticle::remove(ReconstructedParticles, muons)")
-    df = df.Define("RP_px", "FCCAnalyses::ReconstructedParticle::get_px(rps_no_muons)")
-    df = df.Define("RP_py", "FCCAnalyses::ReconstructedParticle::get_py(rps_no_muons)")
-    df = df.Define("RP_pz","FCCAnalyses::ReconstructedParticle::get_pz(rps_no_muons)")
-    df = df.Define("RP_e", "FCCAnalyses::ReconstructedParticle::get_e(rps_no_muons)")
-    df = df.Define("pseudo_jets", "FCCAnalyses::JetClusteringUtils::set_pseudoJets(RP_px, RP_py, RP_pz, RP_e)")
+    df = df.Define("rps_no_muons", "FCCAnalyses::Core::ReconstructedParticle::remove(ReconstructedParticles, muons)")
+    df = df.Define("RP_px", "FCCAnalyses::Core::ReconstructedParticle::get_px(rps_no_muons)")
+    df = df.Define("RP_py", "FCCAnalyses::Core::ReconstructedParticle::get_py(rps_no_muons)")
+    df = df.Define("RP_pz","FCCAnalyses::Core::ReconstructedParticle::get_pz(rps_no_muons)")
+    df = df.Define("RP_e", "FCCAnalyses::Core::ReconstructedParticle::get_e(rps_no_muons)")
+    df = df.Define("pseudo_jets", "FCCAnalyses::Jets::Clustering::set_pseudoJets(RP_px, RP_py, RP_pz, RP_e)")
 
 
     # Implemented algorithms and arguments: https://github.com/HEP-FCC/FCCAnalyses/blob/master/analyzers/FCCAnalyses/Jets/Clustering.h
     # More info: https://indico.cern.ch/event/1173562/contributions/4929025/attachments/2470068/4237859/2022-06-FCC-jets.pdf
-    df = df.Define("clustered_jets", "JetClustering::clustering_ee_kt(2, 2, 0, 10)(pseudo_jets)") # 2-jet exclusive clustering
+    df = df.Define("clustered_jets", "Jets::Clustering::clustering_ee_kt(2, 2, 0, 10)(pseudo_jets)") # 2-jet exclusive clustering
 
-    df = df.Define("jets", "FCCAnalyses::JetClusteringUtils::get_pseudoJets(clustered_jets)")
-    df = df.Define("jetconstituents", "FCCAnalyses::JetClusteringUtils::get_constituents(clustered_jets)") # one-to-one mapping to the input collection (rps_no_muons)
-    df = df.Define("jets_e", "FCCAnalyses::JetClusteringUtils::get_e(jets)")
-    df = df.Define("jets_px", "FCCAnalyses::JetClusteringUtils::get_px(jets)")
-    df = df.Define("jets_py", "FCCAnalyses::JetClusteringUtils::get_py(jets)")
-    df = df.Define("jets_pz", "FCCAnalyses::JetClusteringUtils::get_pz(jets)")
-    df = df.Define("jets_phi", "FCCAnalyses::JetClusteringUtils::get_phi(jets)")
-    df = df.Define("jets_m", "FCCAnalyses::JetClusteringUtils::get_m(jets)")
+    df = df.Define("jets", "FCCAnalyses::Jets::Clustering::get_pseudoJets(clustered_jets)")
+    df = df.Define("jetconstituents", "FCCAnalyses::Jets::Clustering::get_constituents(clustered_jets)") # one-to-one mapping to the input collection (rps_no_muons)
+    df = df.Define("jets_e", "FCCAnalyses::Jets::Clustering::get_e(jets)")
+    df = df.Define("jets_px", "FCCAnalyses::Jets::Clustering::get_px(jets)")
+    df = df.Define("jets_py", "FCCAnalyses::Jets::Clustering::get_py(jets)")
+    df = df.Define("jets_pz", "FCCAnalyses::Jets::Clustering::get_pz(jets)")
+    df = df.Define("jets_phi", "FCCAnalyses::Jets::Clustering::get_phi(jets)")
+    df = df.Define("jets_m", "FCCAnalyses::Jets::Clustering::get_m(jets)")
 
     # convert jets to LorentzVectors
     df = df.Define("jets_tlv", "FCCAnalyses::makeLorentzVectors(jets_px, jets_py, jets_pz, jets_e)")

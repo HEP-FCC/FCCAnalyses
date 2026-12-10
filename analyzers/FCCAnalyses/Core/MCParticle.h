@@ -20,7 +20,7 @@ namespace FCCAnalyses{
  * This represents a set functions and utilities to access and perform
  * operations on the MCParticle collection.
  */
-namespace MCParticle{
+namespace Core::MCParticle{
 
   /// Filter events based on a MCParticles PDGID
   struct filter_pdgID {
@@ -240,7 +240,7 @@ namespace MCParticle{
                                              const ROOT::VecOps::RVec<int> &ind);
 
 
-}//end NS MCParticle
+}//end NS Core::MCParticle
 
 }//end NS FCCAnalyses
 #endif

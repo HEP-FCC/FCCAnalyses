@@ -80,30 +80,30 @@ class RDFanalysis:
         # get all the leptons from the collection
         df = df.Define(
             "muons_all",
-            "FCCAnalyses::ReconstructedParticle::get(Muon0, ReconstructedParticles)",
+            "FCCAnalyses::Core::ReconstructedParticle::get(Muon0, ReconstructedParticles)",
         )
         # select leptons with momentum > 20 GeV
         df = df.Define(
             "muons",
-            "FCCAnalyses::ReconstructedParticle::sel_p(20)(muons_all)",
+            "FCCAnalyses::Core::ReconstructedParticle::sel_p(20)(muons_all)",
         )
         df = df.Define(
-            "muons_p", "FCCAnalyses::ReconstructedParticle::get_p(muons)"
+            "muons_p", "FCCAnalyses::Core::ReconstructedParticle::get_p(muons)"
         )
         df = df.Define(
             "muons_theta",
-            "FCCAnalyses::ReconstructedParticle::get_theta(muons)",
+            "FCCAnalyses::Core::ReconstructedParticle::get_theta(muons)",
         )
         df = df.Define(
             "muons_phi",
-            "FCCAnalyses::ReconstructedParticle::get_phi(muons)",
+            "FCCAnalyses::Core::ReconstructedParticle::get_phi(muons)",
         )
         df = df.Define(
             "muons_q",
-            "FCCAnalyses::ReconstructedParticle::get_charge(muons)",
+            "FCCAnalyses::Core::ReconstructedParticle::get_charge(muons)",
         )
         df = df.Define(
-            "muons_no", "FCCAnalyses::ReconstructedParticle::get_n(muons)"
+            "muons_no", "FCCAnalyses::Core::ReconstructedParticle::get_n(muons)"
         )
         # compute the muon isolation and store muons with an isolation cut of 0df = df.25 in a separate column muons_sel_iso
         df = df.Define(
@@ -134,7 +134,7 @@ class RDFanalysis:
         ## create a new collection of reconstructed particles removing muons with p>20
         df = df.Define(
             "ReconstructedParticlesNoMuons",
-            "FCCAnalyses::ReconstructedParticle::remove(ReconstructedParticles,muons)",
+            "FCCAnalyses::Core::ReconstructedParticle::remove(ReconstructedParticles,muons)",
         )
 
         ## perform N=2 jet clustering
@@ -189,22 +189,22 @@ class RDFanalysis:
         )  # the leptons
         df = df.Define(
             "zmumu_m",
-            "FCCAnalyses::ReconstructedParticle::get_mass(zmumu)[0]",
+            "FCCAnalyses::Core::ReconstructedParticle::get_mass(zmumu)[0]",
         )  # Z mass
         df = df.Define(
-            "zmumu_p", "FCCAnalyses::ReconstructedParticle::get_p(zmumu)[0]"
+            "zmumu_p", "FCCAnalyses::Core::ReconstructedParticle::get_p(zmumu)[0]"
         )  # momentum of the Z
         df = df.Define(
             "zmumu_recoil",
-            "FCCAnalyses::ReconstructedParticle::recoilBuilder(240)(zmumu)",
+            "FCCAnalyses::Core::ReconstructedParticle::recoilBuilder(240)(zmumu)",
         )  # compute the recoil based on the reconstructed Z
         df = df.Define(
             "zmumu_recoil_m",
-            "FCCAnalyses::ReconstructedParticle::get_mass(zmumu_recoil)[0]",
+            "FCCAnalyses::Core::ReconstructedParticle::get_mass(zmumu_recoil)[0]",
         )  # recoil mass
         df = df.Define(
             "zmumu_muons_p",
-            "FCCAnalyses::ReconstructedParticle::get_p(zmumu_muons)",
+            "FCCAnalyses::Core::ReconstructedParticle::get_p(zmumu_muons)",
         )  # get the momentum of the 2 muons from the Z resonance
 
         df = df.Define(
@@ -219,7 +219,7 @@ class RDFanalysis:
 
         df = df.Define(
             "missing_p",
-            "FCCAnalyses::ReconstructedParticle::get_p(MissingET)",
+            "FCCAnalyses::Core::ReconstructedParticle::get_p(MissingET)",
         )
 
         #########
@@ -229,13 +229,13 @@ class RDFanalysis:
 
         df = df.Define(
             "jets_p4",
-            "JetConstituentsUtils::compute_tlv_jets({})".format(
+            "Jets::Constituents::compute_tlv_jets({})".format(
                 jetClusteringHelper.jets
             ),
         )
         df = df.Define(
             "jj_m",
-            "JetConstituentsUtils::InvariantMass(jets_p4[0], jets_p4[1])",
+            "Jets::Constituents::InvariantMass(jets_p4[0], jets_p4[1])",
         )
 
         return df

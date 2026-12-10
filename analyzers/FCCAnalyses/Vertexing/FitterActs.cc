@@ -29,17 +29,17 @@ using namespace Acts::UnitLiterals;
 
 namespace FCCAnalyses{
 
-namespace VertexFitterActs{
+namespace Vertexing::FitterActs{
 
 
-VertexingUtils::FCCAnalysesVertex VertexFitterFullBilloir(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
+Vertexing::FCCAnalysesVertex VertexFitterFullBilloir(ROOT::VecOps::RVec<edm4hep::ReconstructedParticleData> recoparticles,
 									    ROOT::VecOps::RVec<edm4hep::TrackState> thetracks ){
 
 
   using Propagator = Acts::Propagator<Acts::EigenStepper<>>;
 
   // retrieve the tracks associated to the recoparticles
-  ROOT::VecOps::RVec<edm4hep::TrackState> tracks = ReconstructedParticle2Track::getRP2TRK( recoparticles, thetracks );
+  ROOT::VecOps::RVec<edm4hep::TrackState> tracks = Core::ReconstructedParticle::getRP2TRK( recoparticles, thetracks );
 
   // Create a test context
   // Acts::GeometryContext geoContext = Acts::GeometryContext();
@@ -104,12 +104,12 @@ VertexingUtils::FCCAnalysesVertex VertexFitterFullBilloir(ROOT::VecOps::RVec<edm
     edm4hep::TrackState ti = tracks[i] ;
 
     //convert edm4hep track to FB track
-    TVectorD trackFB  = VertexingUtils::get_trackParam(ti);
-    TMatrixDSym covFB = VertexingUtils::get_trackCov(ti);
+    TVectorD trackFB  = Vertexing::get_trackParam(ti);
+    TMatrixDSym covFB = Vertexing::get_trackCov(ti);
 
     //use FB tool to convert to ACTS track
-    TVectorD trackACTS = VertexingUtils::ParToACTS(trackFB);
-    TMatrixDSym covACTS = VertexingUtils::CovToACTS(covFB,trackFB);
+    TVectorD trackACTS = Vertexing::ParToACTS(trackFB);
+    TMatrixDSym covACTS = Vertexing::CovToACTS(covFB,trackFB);
 
     //Acts::BoundTrackParameters::ParametersVector newTrackParams;
     Acts::BoundVector newTrackParams;
@@ -155,7 +155,7 @@ VertexingUtils::FCCAnalysesVertex VertexFitterFullBilloir(ROOT::VecOps::RVec<edm
     tracksPtr.push_back(&trk);
   }
 
-  VertexingUtils::FCCAnalysesVertex TheVertex;
+  Vertexing::FCCAnalysesVertex TheVertex;
   edm4hep::VertexData edm4hep_vertex;
   ROOT::VecOps::RVec<float> reco_chi2;
   ROOT::VecOps::RVec< TVectorD >  updated_track_parameters;
@@ -221,6 +221,6 @@ VertexingUtils::FCCAnalysesVertex VertexFitterFullBilloir(ROOT::VecOps::RVec<edm
   return TheVertex;
 }
 
-}//end NS VertexFitterActs
+}//end NS Vertexing::FitterActs
 
 }//end NS FCCAnalyses

@@ -42,13 +42,13 @@
 #pragma link C++ class std::vector<std::vector<float>>+;
 #pragma link C++ class std::vector<std::vector<double>>+;
 
-#pragma link C++ class FCCAnalyses::VertexingUtils::FCCAnalysesVertex+;
-#pragma link C++ class ROOT::VecOps::RVec<FCCAnalyses::VertexingUtils::FCCAnalysesVertex>+;
-#pragma link C++ class std::vector<FCCAnalyses::VertexingUtils::FCCAnalysesVertex>+;
-#pragma link C++ class ROOT::VecOps::RVec<ROOT::VecOps::RVec<FCCAnalyses::VertexingUtils::FCCAnalysesVertex>>+;
-#pragma link C++ class FCCAnalyses::VertexingUtils::FCCAnalysesV0+;
-#pragma link C++ class ROOT::VecOps::RVec<FCCAnalyses::VertexingUtils::FCCAnalysesV0>+;
-#pragma link C++ class std::vector<FCCAnalyses::VertexingUtils::FCCAnalysesV0>+;
+#pragma link C++ class FCCAnalyses::Vertexing::FCCAnalysesVertex+;
+#pragma link C++ class ROOT::VecOps::RVec<FCCAnalyses::Vertexing::FCCAnalysesVertex>+;
+#pragma link C++ class std::vector<FCCAnalyses::Vertexing::FCCAnalysesVertex>+;
+#pragma link C++ class ROOT::VecOps::RVec<ROOT::VecOps::RVec<FCCAnalyses::Vertexing::FCCAnalysesVertex>>+;
+#pragma link C++ class FCCAnalyses::Vertexing::FCCAnalysesV0+;
+#pragma link C++ class ROOT::VecOps::RVec<FCCAnalyses::Vertexing::FCCAnalysesV0>+;
+#pragma link C++ class std::vector<FCCAnalyses::Vertexing::FCCAnalysesV0>+;
 
 // To load all functions
 #pragma link C++ function dummyLoader;

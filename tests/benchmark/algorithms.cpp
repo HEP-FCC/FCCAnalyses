@@ -10,6 +10,6 @@ TEST_CASE("calculate_thrust", "[algorithms]") {
   ROOT::VecOps::RVec<float> z {5., -3., 1., 4., 2., -4};
 
   BENCHMARK("calculate_thrust short vector") {
-        return FCCAnalyses::Algorithms::calculate_thrust()(x, y, z);
+        return FCCAnalyses::EventShape::calculate_thrust()(x, y, z);
   };
 }
