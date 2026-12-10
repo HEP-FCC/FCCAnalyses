@@ -13,6 +13,13 @@ TEST_CASE("Nneg", "[basics]") {
   REQUIRE(FCCAnalyses::HeavyFlavour::get_Nneg(in1) == 2);
 }
 
+TEST_CASE("FCCAnalysesComposite2_defaults", "[basics]") {
+  FCCAnalyses::HeavyFlavour::FCCAnalysesComposite2 c;
+  REQUIRE(c.vertex == -1);
+  REQUIRE(c.charge == 0);
+  REQUIRE(c.mc_index == -1);
+}
+
 TEST_CASE("FCCAnalysesComposite2_N", "[basics]") {
   ROOT::VecOps::RVec<FCCAnalyses::HeavyFlavour::FCCAnalysesComposite2> cVec;
   FCCAnalyses::HeavyFlavour::FCCAnalysesComposite2 c1;
