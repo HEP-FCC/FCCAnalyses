@@ -23,6 +23,8 @@ namespace FCCAnalyses{
  */
 namespace Core::MCParticle{
 
+/** \addtogroup grp_mcparticle @{ */
+
   /// Filter events based on a MCParticles PDGID
   struct filter_pdgID {
     filter_pdgID(int arg_pdgid, bool arg_abs);
@@ -233,11 +235,15 @@ namespace Core::MCParticle{
                                              const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
                                              const ROOT::VecOps::RVec<int> &ind);
 
+/** @} */
+
 }//end NS Core::MCParticle
 
 }//end NS FCCAnalyses
 
 namespace FCCAnalyses::Core::MCParticle {
+
+/** \addtogroup grp_mcparticle @{ */
 
   ROOT::VecOps::RVec<int> get_MCMother1(ROOT::VecOps::RVec<edm4hep::MCParticleData> mc,
 					ROOT::VecOps::RVec<int> ind);
@@ -265,6 +271,8 @@ namespace FCCAnalyses::Core::MCParticle {
   int getMC_parent(int parentindex,
 		   edm4hep::MCParticleData in,
 		   ROOT::VecOps::RVec<int> ind);
+
+/** @} */
 
 } // namespace FCCAnalyses::Core::MCParticle
 

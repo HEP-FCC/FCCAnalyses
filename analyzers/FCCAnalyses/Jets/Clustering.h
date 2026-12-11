@@ -28,6 +28,8 @@ This represents a set functions and utilities to perfom jet clustering from a li
 */
 
 namespace FCCAnalyses::Jets::Clustering {
+
+/** \addtogroup grp_jets @{ */
   /** Structure to keep useful informations for the jets*/
   struct FCCAnalysesJet {
     std::vector<fastjet::PseudoJet> jets;
@@ -342,6 +344,8 @@ namespace FCCAnalyses {
       float m_sqrts = 240.0;
       double operator() (ROOT::VecOps::RVec<fastjet::PseudoJet> in);
     };
+/** @} */
+
   }  // namespace Jets::Clustering
 }  // namespace FCCAnalyses
 

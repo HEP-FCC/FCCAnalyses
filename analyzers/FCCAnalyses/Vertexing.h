@@ -27,6 +27,8 @@ namespace FCCAnalyses{
  */
 namespace Vertexing{
 
+/** \addtogroup grp_vertexing @{ */
+
   /// from delphes: returns track state parameters (delphes convention) for a given vertex (x), momentum (p) and charge
   TVectorD XPtoPar(TVector3 x, TVector3 p, Double_t Q);
 
@@ -465,6 +467,8 @@ namespace FCCAnalyses::Vertexing {
   float get_dPV2DV_min(ROOT::VecOps::RVec<float> in);
   float get_dPV2DV_max(ROOT::VecOps::RVec<float> in);
   float get_dPV2DV_ave(ROOT::VecOps::RVec<float> in);
+
+/** @} */
 
 } // namespace FCCAnalyses::Vertexing
 
