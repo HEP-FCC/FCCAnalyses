@@ -35,6 +35,7 @@ endif()
 set(filter_tests "")
 
 add_executable(bench algorithms.cpp myutils.cpp)
+add_dependencies(bench FCCAnalyses)
 target_link_libraries(bench PUBLIC FCCAnalyses gfortran PRIVATE Catch2::Catch2WithMain)
 
 include(Catch)
@@ -42,4 +43,5 @@ catch_discover_tests(bench
   WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
   TEST_PREFIX "B_" # make it possible to filter easily with -R ^UT
   TEST_SPEC ${filter_tests} # discover only tests that are known to not fail
+  TEST_DL_PATHS $<TARGET_FILE_DIR:FCCAnalyses> # Path to the current FCCAnalyses shared library
 )
