@@ -420,10 +420,8 @@ def merge_config(args: argparse.Namespace,
 
     if 'almalinux9' in k4h_stack_env or '-el9-' in k4h_stack_env:
         config['key4hep-os'] = 'alma9'
-    elif 'almalinux10' in k4h_stack_env:
+    elif 'almalinux10' in k4h_stack_env or '-el10-' in k4h_stack_env:
         config['key4hep-os'] = 'alma10'
-    elif 'ubuntu22' in k4h_stack_env:
-        config['key4hep-os'] = 'ubuntu22'
     elif 'ubuntu24' in k4h_stack_env:
         config['key4hep-os'] = 'ubuntu24'
     elif 'ubuntu26' in k4h_stack_env:
