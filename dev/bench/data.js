@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796984625832,
+  "lastUpdate": 1796984628727,
   "repoUrl": "https://github.com/HEP-FCC/FCCAnalyses",
   "entries": {
     "Benchmark": [
@@ -64483,6 +64483,76 @@ window.BENCHMARK_DATA = {
             "value": 5.101327657699585,
             "range": "10",
             "unit": "Seconds",
+            "extra": "Analysis path: /Package/examples/data_source/analysis_stage1.py"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "benedikt.wach@cern.ch",
+            "name": "Benedikt Wach",
+            "username": "bndikt"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "10787dc549a6d088f0b85efa66762ec1293832c2",
+          "message": "Mount CVMFS inside the benchmark container (#602)\n\nThe benchmark stopped before Docker started because the runner-side\nCVMFS action hit an Ubuntu package download error. Switch to the Key4hep\n`alma9-cvmfs:latest` image and run `/mount.sh` inside the container,\nfollowing the Key4hep CI setup. This removes the runner-side CVMFS\naction and bind mount.\n\nBoth the production and nightly jobs passed all 57 tests and prepared\ntheir outputs in the [validation\nrun](https://github.com/HEP-FCC/FCCAnalyses/actions/runs/48757991229).\nPublishing was disabled for validation. This PR retains the existing\n`master` trigger and publishing steps.",
+          "timestamp": "2026-12-11T11:14:15+01:00",
+          "tree_id": "cc0709225bc5f39555990d93c63970bd26b1f35d",
+          "url": "https://github.com/HEP-FCC/FCCAnalyses/commit/10787dc549a6d088f0b85efa66762ec1293832c2"
+        },
+        "date": 1796984627980,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "prod | Events processed per second: /Package/examples/FCCee/higgs/mH-recoil/mumu/analysis_stage1.py",
+            "value": 30.41320751173532,
+            "range": "1000",
+            "unit": "Evt/s",
+            "extra": "Analysis path: /Package/examples/FCCee/higgs/mH-recoil/mumu/analysis_stage1.py"
+          },
+          {
+            "name": "prod | Events processed per second: examples/FCCee/higgs/mH-recoil/ee/analysis_stage1.py",
+            "value": 13.102387738653363,
+            "unit": "Evt/s"
+          },
+          {
+            "name": "prod | Events processed per second: examples/FCCee/flavour/Bc2TauNu/analysis_B2TauNu_truth.py",
+            "value": 9.04438760305736,
+            "unit": "Evt/s"
+          },
+          {
+            "name": "prod | Events processed per second: examples/FCCee/test/jet_constituents.py",
+            "value": 13.441676804879007,
+            "unit": "Evt/s"
+          },
+          {
+            "name": "prod | Events processed per second: examples/FCCee/vertex_lcfiplus/analysis_V0.py",
+            "value": 5.576574924210147,
+            "unit": "Evt/s"
+          },
+          {
+            "name": "prod | Events processed per second: examples/FCCee/weaver/stage1.py",
+            "value": 4.708700579838825,
+            "unit": "Evt/s"
+          },
+          {
+            "name": "prod | Events processed per second: /Package/examples/data_source/stages_source.py",
+            "value": 16.725962966201926,
+            "range": "1000",
+            "unit": "Evt/s",
+            "extra": "Analysis path: /Package/examples/data_source/stages_source.py"
+          },
+          {
+            "name": "prod | Events processed per second: /Package/examples/data_source/analysis_stage1.py",
+            "value": 19.602740053183418,
+            "range": "1000",
+            "unit": "Evt/s",
             "extra": "Analysis path: /Package/examples/data_source/analysis_stage1.py"
           }
         ]
