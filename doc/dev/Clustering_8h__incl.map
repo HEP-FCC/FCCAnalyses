@@ -1,0 +1,25 @@
+<map id="analyzers/FCCAnalyses/Jets/Clustering.h" name="analyzers/FCCAnalyses/Jets/Clustering.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="693,5,866,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,98,135,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="692,40,452,64,150,100,150,95,452,59,692,34"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="158,98,280,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="693,43,296,100,296,95,692,38"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="304,98,366,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="693,44,551,67,382,100,381,95,550,62,692,39"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="391,98,453,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="693,49,469,100,468,95,692,44"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="477,98,658,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="724,53,616,95,614,90,722,48"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="681,98,878,126"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="782,50,782,82,777,82,777,50"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="902,98,1128,126"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="843,48,964,90,963,95,841,53"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="1153,98,1320,126"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="867,42,1149,92,1148,97,866,47"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="1344,98,1558,126"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="867,37,1329,93,1328,98,866,42"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="1583,98,1738,126"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="867,33,1172,57,1568,95,1567,100,1172,62,866,38"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="1762,98,1866,126"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="866,29,1245,48,1493,67,1747,95,1747,100,1492,73,1244,53,866,34"/>
+</map>

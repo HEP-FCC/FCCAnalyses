@@ -1,0 +1,20 @@
+<map id="FCCAnalyses::ML::ONNXRuntime" name="FCCAnalyses::ML::ONNXRuntime">
+<area shape="rect" id="Node000001" title=" " alt="" coords="856,183,1091,211"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="491,5,645,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="661,28,746,41,791,53,833,69,874,95,911,125,963,181,959,184,907,129,871,99,830,74,789,58,745,46,660,33"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="491,75,645,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="660,97,744,105,832,124,898,151,951,180,948,185,896,156,831,129,744,110,659,102"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="498,175,638,219"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="654,194,855,194,855,200,654,200"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="475,320,661,348"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="675,330,753,320,793,311,831,298,869,279,904,255,956,209,960,213,907,259,871,283,833,303,794,316,754,325,676,336"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="232,292,319,320"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="334,320,383,330,475,335,475,340,382,335,333,326"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="476,252,660,297"/>
+<area shape="poly" id="edge8_Node000008_Node000006" title=" " alt="" coords="334,297,475,282,476,287,335,303"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="5,284,144,329"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="159,304,232,304,232,309,159,309"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="676,268,753,261,831,247,889,229,940,209,942,214,891,234,832,252,753,266,676,273"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="193,208,358,236"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="373,237,476,255,475,261,372,242"/>
+</map>

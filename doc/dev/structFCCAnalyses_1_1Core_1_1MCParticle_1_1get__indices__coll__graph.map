@@ -1,0 +1,5 @@
+<map id="FCCAnalyses::Core::MCParticle::get_indices" name="FCCAnalyses::Core::MCParticle::get_indices">
+<area shape="rect" id="Node000001" title="return a list of indices that correspond to a given MC decay. The list contains the index of the moth..." alt="" coords="5,106,178,151"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="23,5,160,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="94,49,94,105,89,105,89,49"/>
+</map>

@@ -1,0 +1,24 @@
+<map id="analyzers/FCCAnalyses/Core/MCParticle.h" name="analyzers/FCCAnalyses/Core/MCParticle.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="330,5,503,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,174,68,201"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="330,38,253,46,173,59,104,77,78,88,60,100,50,112,44,127,38,158,33,158,39,126,45,110,56,96,75,83,102,71,172,53,252,41,329,32"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="385,98,448,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="419,50,419,82,414,82,414,50"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="113,174,235,201"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="330,37,255,44,178,57,112,75,88,87,72,100,67,109,66,117,76,135,98,151,124,165,122,170,95,156,72,138,61,119,62,107,68,96,85,82,110,70,177,51,254,39,329,31"/>
+<area shape="rect" id="Node000005" href="$Kinematics_8h.html" title=" " alt="" coords="82,98,311,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="359,53,247,95,245,90,357,48"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="270,174,400,201"/>
+<area shape="poly" id="edge8_Node000001_Node000006" title=" " alt="" coords="405,52,376,99,348,161,343,158,371,97,400,49"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="472,98,670,126"/>
+<area shape="poly" id="edge9_Node000001_Node000007" title=" " alt="" coords="459,48,534,88,532,93,456,53"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="694,98,886,126"/>
+<area shape="poly" id="edge10_Node000001_Node000008" title=" " alt="" coords="504,45,716,92,715,97,503,51"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="910,98,1065,126"/>
+<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="504,39,895,95,894,100,503,44"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="1089,98,1240,126"/>
+<area shape="poly" id="edge12_Node000001_Node000010" title=" " alt="" coords="504,34,755,59,1074,95,1073,100,755,65,503,40"/>
+<area shape="poly" id="edge5_Node000005_Node000002" title=" " alt="" coords="169,129,80,169,78,164,167,124"/>
+<area shape="poly" id="edge6_Node000005_Node000004" title=" " alt="" coords="195,127,185,160,180,158,190,125"/>
+<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="223,124,298,164,296,169,220,129"/>
+</map>
