@@ -7,6 +7,7 @@ on:
   push:
     branches:
     - main
+    - validation/pr-601-609
   pull_request:
   workflow_dispatch:
   schedule:
