@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html>
+<!-- This is an automatically generated file.  Do not edit.
+   Manpage for fccanalysis-script
+   Contact FCC-PED-SoftwareAndComputing-Analysis@cern.ch to correct errors or typos.
+ -->
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="../../css/mandoc.css" type="text/css" media="all"/>
+  <title>FCCANALYSIS-SCRIPT(7)</title>
+</head>
+<body>
+<table class="head">
+  <tr>
+    <td class="head-ltitle">FCCANALYSIS-SCRIPT(7)</td>
+    <td class="head-vol">fccanalysis-script man page</td>
+    <td class="head-rtitle">FCCANALYSIS-SCRIPT(7)</td>
+  </tr>
+</table>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp"><b>fccanalysis-script</b> &#x2013; analysis steering script
+    specification</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>*
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<p class="Pp">The analysis script is expected to be a valid Python script
+    containing either part of or the full analysis. There are two basic modes
+    how to run an analysis, one is to run in the managed mode like so:</p>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>fccanalysis run <i>analysis_script.py</i></dd>
+</dl>
+<p class="Pp">or</p>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>fccanalysis final <i>analysis_script.py</i>
+    <p class="Pp"></p>
+  </dd>
+</dl>
+<p class="Pp">where user needs to provide a set of required attributes and
+    definitions in their analysis script. In this mode the RDataFrame is managed
+    for the user and the analysis behavior can be controlled by providing
+    additional attributes in the analysis script. The other mode is to run the
+    analysis script as a regular python script:</p>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>python <i>analysis_script.py</i></dd>
+</dl>
+<p class="Pp">here user has full control over the RDataFrame, but has to create
+    all necessary scaffolding.</p>
+<p class="Pp"></p>
+<p class="Pp">Usually it is the case that the whole analysis will be split into
+    several stages, which can be done in one of the two styles:</p>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>anascript_stage1.py -&gt; anascript_stage2.py -&gt; ... -&gt;
+      anascript_stage_final.py -&gt; plots.py</dd>
+</dl>
+<p class="Pp">or</p>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>analysis_histmaker.py -&gt; plots.py
+    <p class="Pp"></p>
+  </dd>
+</dl>
+<p class="Pp">In the case of the first style there are at least three stages
+    required (e.g. <i>anascript_stage1.py</i>, <i>anascript_stage_final.py</i>,
+    <i>plots.py</i>) and there is no upper limit on the number of stages. In the
+    case of the second style only two stages are required. The first style is
+    named &quot;staged style&quot; and the second &quot;histmaker
+  style&quot;.</p>
+<dl class="Bl-tag">
+  <dt id="Staged"><a class="permalink" href="#Staged"><b>Staged style
+    analysis</b></a></dt>
+  <dd>The analysis script needs to contain <i>Analysis</i> class of the
+      following structure:</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>class Analysis():
+    <br/>
+     def __init__(self, cmdline_args):
+    <br/>
+     ...
+    <p class="Pp">
+      <br/>
+       def analyzers(self, dframe):
+      <br/>
+       dframe2 = (
+      <br/>
+       dframe
+      <br/>
+       # define the muon collection
+      <br/>
+       .Define(&quot;muons&quot;,
+      <br/>
+       &quot;ReconstructedParticle::get(Muon0, ReconstructedParticles)&quot;)
+      <br/>
+       ...
+      <br/>
+       )
+      <br/>
+       return dframe2</p>
+    <p class="Pp">
+      <br/>
+       def output(self):
+      <br/>
+       return [&quot;muons&quot;, &quot;muon_mass&quot;]</p>
+  </dd>
+</dl>
+<dl class="Bl-tag">
+  <dt id="Histmaker"><a class="permalink" href="#Histmaker"><b>Histmaker style
+    analysis</b></a></dt>
+  <dd>The analysis script needs to contain <i>build_graph</i> function of the
+      following structure:</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt></dt>
+  <dd>def build_graph(df, dataset):
+    <br/>
+     results = []
+    <br/>
+     df = df.Define(&quot;weight&quot;, &quot;1.0&quot;)
+    <br/>
+     weightsum = df.Sum(&quot;weight&quot;)
+    <br/>
+     df = df.Define(&quot;muons&quot;,
+      &quot;FCCAnalyses::Core::ReconstructedParticle::sel_p(20)(muons_all)&quot;)
+    <br/>
+     ...
+    <br/>
+     results.append(df.Histo1D((&quot;muons_p_cut0&quot;, &quot;&quot;,
+      *bins_p_mu), &quot;muons_p&quot;))
+    <br/>
+     return results, weightsum</dd>
+</dl>
+<dl class="Bl-tag">
+  <dt id="Final"><a class="permalink" href="#Final"><b>Final and Plots
+    stages</b></a></dt>
+  <dd>These stages do not require <i>Analysis</i> class neither
+      <i>build_graph</i> function, they have their own set of attributes, please
+      see the examples in the <i>examples</i> of FCCAnalyses repository or
+      fccanalysis-final-script(7) and fccanalysis-plots-script(7) manual pages.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="ATTRIBUTES"><a class="permalink" href="#ATTRIBUTES">ATTRIBUTES</a></h1>
+<p class="Pp">In case of running the FCCAnalysis in the staged style user
+    can/should add the following attributes to the <i>Analysis</i> class in
+    order to control the behavior of the analysis.</p>
+<dl class="Bl-tag">
+  <dt id="samples"><a class="permalink" href="#samples"><b>samples</b></a></dt>
+  <dd>Dictionary of process samples to be run over. <b>Analysis.process_list</b>
+      is deprecated; use <b>Analysis.samples</b> instead. Each sample can have
+      several parameters:
+    <br/>
+    Set at most one of <i>input-dir</i>, <i>input-files</i>,
+      <i>input-file-list</i>, and <i>input-lfn-list</i> for a sample. A
+      per-sample input source overrides the global <b>input_dir</b>. For the
+      normal runner, the global directory overrides campaign discovery, and
+      command-line input options override analysis-script input configuration.
+      The local runner rejects LFN configuration unless direct command-line
+      input overrides it or test mode uses a separate test file. Grid XRootD
+      mode uses per-sample or global sources; campaign discovery is not
+      available in that mode. Grid LFN mode can use <b>--input-lfn-list</b>,
+      <b>Analysis.input_lfn_list</b>, or per-sample <i>input-lfn-list</i>. One
+      submission cannot mix LFN and XRootD input. Duplicate input paths or LFNs
+      within one sample are rejected. Explicit file paths and list entries
+      retain their supplied order; files found within a directory are sorted by
+      path.
+    <br/>
+    <i>fraction</i>
+    <br/>
+    Selects whole input files to approximate the requested fraction of total
+      events. The fraction must be greater than zero and at most one. For DIRAC
+      LFN input, fractions other than 1 are not supported.
+    <br/>
+    Default value: 1 (process full sample)
+    <br/>
+    <i>input-dir</i>
+    <br/>
+    Specifies a directory for the process instead of the global one. For grid
+      XRootD submission, provide a supported EOS path or an XRootD directory
+      URL. The deprecated spelling <i>input_dir</i> remains accepted as a
+      compatibility alias.
+    <br/>
+    Default value: None
+    <br/>
+    <i>input-files</i>
+    <br/>
+    Non-empty list of non-empty input file paths or URLs for this process.
+      Directory paths in this list are expanded to their immediate <i>.root</i>
+      files.
+    <br/>
+    Default value: None
+    <br/>
+    <i>input-file-list</i>
+    <br/>
+    Path to a text file containing one explicit input file path or URL per line.
+      Directory entries are not expanded. Blank lines and lines beginning with
+      &quot;#&quot; are ignored. This list contains physical file paths or URLs.
+      For DIRAC LFNs, use the sample's <i>input-lfn-list</i> setting.
+    <br/>
+    Default value: None
+    <br/>
+    <i>input-lfn-list</i>
+    <br/>
+    Path to a <i>.txt</i> file containing one DIRAC LFN per line. Blank lines
+      and lines beginning with <b>#</b> are ignored. This is available only for
+      grid submission. All samples in one grid submission must use either LFN
+      input or physical XRootD input; mixing the two is rejected.
+    <br/>
+    Default value: None
+    <br/>
+    <i>output-stem</i>
+    <br/>
+    For local runs, each chunk is written to
+      <i>&lt;output_dir&gt;/&lt;stem&gt;/&lt;stem&gt;-chunk-&lt;index&gt;.root</i>,
+      with indices starting at zero. Grid submission includes the stem in each
+      output filename suffix. The deprecated spelling <i>output</i> remains
+      accepted as a compatibility alias.
+    <br/>
+    Default value: the sample name
+    <br/>
+    <i>n-chunks</i>
+    <br/>
+    Number of output chunks for the sample. The value must be a positive
+      integer. <b>--n-chunks</b> overrides this setting. Grid submission can
+      also override it with <b>--files-per-job</b>. The deprecated spelling
+      <i>chunks</i> remains accepted.
+    <br/>
+    Default value: 1
+    <br/>
+    <i>stride</i>
+    <br/>
+    Specifies how to stride through the events of the sample; it must be a
+      positive integer.
+    <br/>
+    Default value: None (no striding)
+    <br/>
+    <i>n-events</i>
+    <br/>
+    Limits the maximum number of events to process for the sample; it must be a
+      non-negative integer. The command-line <b>--n-events</b> option overrides
+      this setting. Limits are ignored with a warning for multiple chunks. Grid
+      submission rejects event limits because they do not compose reliably with
+      file-based jobs. The deprecated spelling <i>n-events-max</i> remains
+      accepted.
+    <br/>
+    Default value: None (no limit)</dd>
+  <dt id="campaign"><a class="permalink" href="#campaign"><b>campaign</b>
+    (optional)</a></dt>
+  <dd>Specifies the campaign used to discover sample input files when neither a
+      per-sample input source nor a global <b>input_dir</b> is provided. Not
+      supported for grid submission. <b>prod_tag</b> is deprecated; use
+      <b>campaign</b> instead.</dd>
+  <dt id="output_dir"><a class="permalink" href="#output_dir"><b>output_dir</b>
+    (optional)</a></dt>
+  <dd>Specifies the directory for local output files. Required for
+      script-defined samples and for direct input without a single explicit
+      output file; it can also be supplied with <b>--output-dir</b>. Test mode
+      does not require it.</dd>
+  <dt id="output_format"><a class="permalink" href="#output_format"><b>output_format</b>
+    (optional)</a></dt>
+  <dd>Specifies the output ROOT file format. Accepted values are <b>ttree</b>
+      and <b>rntuple</b>.
+    <br/>
+    Default: follow the format of the events TTree or RNTuple in the first input
+      file. An explicit command-line option overrides this setting.</dd>
+  <dt id="input_dir"><a class="permalink" href="#input_dir"><b>input_dir</b>
+    (optional)</a></dt>
+  <dd>Global directory containing sample subdirectories. For grid XRootD
+      submission this must be an EOS path or XRootD directory URL; it overrides
+      campaign discovery and is overridden by a per-sample input source.</dd>
+  <dt id="input_lfn_list"><a class="permalink" href="#input_lfn_list"><b>input_lfn_list</b>
+    (optional)</a></dt>
+  <dd>Path to a <i>.txt</i> file containing DIRAC LFNs for grid submission. It
+      defines one independent input sample and cannot be combined with
+      script-defined samples or <b>input_dir</b>. Command-line input overrides
+      this setting; without an override, the local runner rejects LFN
+      configurations except in test mode, which uses a separate test file.</dd>
+  <dt id="analysis_name"><a class="permalink" href="#analysis_name"><b>analysis_name</b>
+    (optional)</a></dt>
+  <dd>Optional name for the analysis
+    <br/>
+    Default value: empty string</dd>
+  <dt id="n_threads"><a class="permalink" href="#n_threads"><b>n_threads</b>
+    (optional)</a></dt>
+  <dd>Number of threads the RDataFrame will use during processing. To use all
+      threads available on the machine specify -1.
+    <br/>
+    Default value: 1</dd>
+  <dt id="include_paths"><a class="permalink" href="#include_paths"><b>include_paths</b>
+    (optional)</a></dt>
+  <dd>Specify additional local header files to be JIT compiled. During grid
+      submission, relative paths are resolved below the analysis-script
+      directory and shipped to every worker through the input sandbox.
+    <br/>
+    Default value: None</dd>
+  <dt id="batch_queue"><a class="permalink" href="#batch_queue"><b>batch_queue</b>
+    (optional)</a></dt>
+  <dd>Batch queue name when running on HTCondor.
+    <br/>
+    Default value: &quot;longlunch&quot;</dd>
+  <dt id="comp_group"><a class="permalink" href="#comp_group"><b>comp_group</b>
+    (optional)</a></dt>
+  <dd>Computing account when running on HTCondor.
+    <br/>
+    Default value: &quot;group_u_FCC.local_gen&quot;</dd>
+  <dt id="output_dir_eos"><a class="permalink" href="#output_dir_eos"><b>output_dir_eos</b>
+    (optional)</a></dt>
+  <dd>Output directory on EOS, recognized only when submitting to HTCondor. If
+      specified files will be copied there once the batch job is done. A string
+      (<b>str</b>) or a template (<b>string.Template</b>) can be provided. In
+      case of the template only one variable is currently supported:
+      <b>$timestamp</b>.
+    <br/>
+    Default value: None</dd>
+  <dt id="eos_type"><a class="permalink" href="#eos_type"><b>eos_type</b>
+    (optional)</a></dt>
+  <dd>Type of the EOS proxy to be used.
+    <br/>
+    Default value: user</dd>
+  <dt id="test_file"><a class="permalink" href="#test_file"><b>test_file</b>
+    (optional)</a></dt>
+  <dd>Location of the file used with <b>--test</b>. Accepts a string or a
+      <b>string.Template</b> with <b>$key4hep_os</b>, <b>$key4hep_stack</b>, and
+      <b>$date</b>. The <b>--test-file</b> option overrides this setting. If
+      neither is set, test mode reports an error.</dd>
+  <dt id="graph"><a class="permalink" href="#graph"><b>graph</b>
+    (optional)</a></dt>
+  <dd>The computational graph of the analysis will be generated.
+    <br/>
+    Default value: False</dd>
+  <dt id="graph_path"><a class="permalink" href="#graph_path"><b>graph_path</b>
+    (optional)</a></dt>
+  <dd>Location where the computational graph of the analysis should be stored.
+      Only paths with <i>.dot</i> and <i>.png</i> extensions are accepted.
+    <br/>
+    Default value: empty string</dd>
+  <dt id="use_data_source"><a class="permalink" href="#use_data_source"><b>use_data_source</b>
+    (optional)</a></dt>
+  <dd>User can specify how to provide physical object collections to the
+      analyzers. If <i>True</i> the events will be loaded through the EDM4hep
+      RDataSource.
+    <br/>
+    Default value: False</dd>
+  <dt id="do_weighted"><a class="permalink" href="#do_weighted"><b>do_weighted</b>
+    (optional)</a></dt>
+  <dd>Whether to use weighted or raw events. If <i>True</i> the events will be
+      weighted with EDM4hep's EventHeader.weight and all normalisation factors
+      calculated with sum of weights accordingly.
+    <br/>
+    Default value: False</dd>
+  <dt id="n_events"><a class="permalink" href="#n_events"><b>n_events</b>
+    (optional)</a></dt>
+  <dd>Maximum number of events per sample. A per-sample <i>n-events</i> or the
+      command-line <b>--n-events</b> option takes precedence. Grid submission
+      rejects this setting. The deprecated spelling <b>n_events_max</b> remains
+      accepted.</dd>
+</dl>
+<p class="Pp">This section is under construction. You are invited to help :)</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp">fccanalysis(1), fccanalysis-run(1), fccanalysis-submit(1)</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="BUGS"><a class="permalink" href="#BUGS">BUGS</a></h1>
+<p class="Pp">Many</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="AUTHORS"><a class="permalink" href="#AUTHORS">AUTHORS</a></h1>
+<p class="Pp">There are many contributors to the FCCAnalyses framework, but the
+    principal authors are:
+  <br/>
+  Clement Helsens
+  <br/>
+  Valentin Volkl
+  <br/>
+  Gerardo Ganis</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="FCCANALYSES"><a class="permalink" href="#FCCANALYSES">FCCANALYSES</a></h1>
+<p class="Pp">Part of the FCCAnalyses framework.</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="LINKS"><a class="permalink" href="#LINKS">LINKS</a></h1>
+<p class="Pp"><a class="Lk" href="https://hep-fcc.github.io/FCCAnalyses/">FCCAnalyses
+    webpage</a></p>
+<p class="Pp"><a class="Lk" href="https://github.com/HEP-FCC/FCCAnalyses/">FCCAnalyses
+    GitHub repository</a></p>
+<p class="Pp"><a class="Lk" href="https://fccsw-forum.web.cern.ch/">FCCSW
+    Forum</a></p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="CONTACT"><a class="permalink" href="#CONTACT">CONTACT</a></h1>
+<p class="Pp"><a class="Mt" href="mailto:FCC-PED-SoftwareAndComputing-Analysis@cern.ch">FCC-PED-SoftwareAndComputing-Analysis</a></p>
+</section>
+</div>
+<table class="foot">
+  <tr>
+    <td class="foot-date">14 Sep 2026</td>
+    <td class="foot-os">0.14.0</td>
+  </tr>
+</table>
+</body>
+</html>
