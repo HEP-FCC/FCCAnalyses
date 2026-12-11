@@ -4,7 +4,11 @@ on: [push, pull_request]
 
 jobs:
   format:
+    # A newly created ref has no previous tip to compare against.
+    if: github.event_name == 'pull_request' || (!github.event.created && !github.event.deleted)
     runs-on: ubuntu-latest
+    env:
+      FORMAT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
     - uses: actions/checkout@v6
       with:
@@ -19,15 +23,16 @@ jobs:
     - name: Mount CVMFS
       run: |
         docker exec container /bin/bash -c '/mount.sh'
-    - name: Add upstream
+    - name: Prepare formatting comparison
       run: |
-        docker exec container /bin/bash -c 'cd Package; \
-          git config --global --add safe.directory /Package; \
-          git remote add upstream https://github.com/HEP-FCC/FCCAnalyses.git; \
-          git fetch upstream'
+        # The previous tip of a force-pushed branch may be absent from the checkout.
+        git cat-file -e "${FORMAT_BASE}^{commit}" || git fetch --no-tags origin "${FORMAT_BASE}"
+        docker exec container git config --global --add safe.directory /Package
     - name: Run formatter
       run: |
-        docker exec container /bin/bash -c 'cd ./Package; \
-          source /cvmfs/sw.hsf.org/key4hep/setup.sh;\
-          git clang-format --diff --style=file --extensions c,h,cc,cpp,cxx,hh,hpp,hxx $(git merge-base upstream/master HEAD)
-          git clang-format --diffstat --style=file --extensions c,h,cc,cpp,cxx,hh,hpp,hxx $(git merge-base upstream/master HEAD)'
+        docker exec -e FORMAT_BASE container /bin/bash -c '
+          cd /Package || exit
+          source /cvmfs/sw.hsf.org/key4hep/setup.sh || exit
+          git clang-format --diff --style=file --extensions c,h,cc,cpp,cxx,hh,hpp,hxx "$FORMAT_BASE"
+          git clang-format --diffstat --style=file --extensions c,h,cc,cpp,cxx,hh,hpp,hxx "$FORMAT_BASE"
+        '
