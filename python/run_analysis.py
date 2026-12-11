@@ -430,8 +430,8 @@ def run_histmaker(args, rdf_module, anapath):
 
     if 'almalinux9' in k4h_stack_env or '-el9-' in k4h_stack_env:
         key4hep_os = 'alma9'
-    elif 'ubuntu22' in k4h_stack_env:
-        key4hep_os = 'ubuntu22'
+    elif 'almalinux10' in k4h_stack_env or '-el10-' in k4h_stack_env:
+        key4hep_os = 'alma10'
     elif 'ubuntu24' in k4h_stack_env:
         key4hep_os = 'ubuntu24'
     elif 'ubuntu26' in k4h_stack_env:
