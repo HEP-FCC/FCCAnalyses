@@ -1,0 +1,76 @@
+/**
+ * \mainpage
+ *
+ * %FCCAnalyses provides C++ analyzers for FCC-ee physics studies built on
+ * [ROOT RDataFrame](https://root.cern/doc/master/classROOT_1_1RDataFrame.html).
+ * Each analyzer is a callable struct or free function you drop directly into
+ * a `Define` or `Filter` call.
+ *
+ * \section mainpage_start Where to start
+ *
+ * | Group | What it covers |
+ * |-------|----------------|
+ * | \ref grp_kinematics | pt, eta, phi, mass, charge — template getters shared by MC and reco particles |
+ * | \ref grp_mcparticle | MC truth: PDG IDs, generator/sim status, vertices, decay trees, lepton origin |
+ * | \ref grp_reconparticle | Reco particles: selection, kinematics, resonance building, recoil mass |
+ * | \ref grp_vertexing | Secondary vertex finding and track-to-vertex utilities |
+ * | \ref grp_jets | Jet clustering (FastJet interface) and jet constituent tools |
+ *
+ * \section mainpage_links Links
+ * - [FCCAnalyses website and tutorials](https://fccanalyses.web.cern.ch/)
+ * - [EDM4hep data model](https://cern.ch/edm4hep)
+ * - [Source on GitHub](https://github.com/HEP-FCC/FCCAnalyses)
+ */
+
+/**
+ * \defgroup grp_kinematics Kinematics
+ *
+ * Template kinematic getters and selections shared by any particle type that
+ * has `momentum`, `mass`, and `charge` members (edm4hep::MCParticleData and
+ * edm4hep::ReconstructedParticleData).
+ *
+ * All functions here are templated — they work on MC and reco particles without
+ * code duplication. They are also re-exported in MCParticle and
+ * ReconstructedParticle as type-specific aliases.
+ */
+
+/**
+ * \defgroup grp_mcparticle MCParticle
+ *
+ * Analyzers operating on the edm4hep::MCParticleData collection (MC truth).
+ *
+ * - **Selection**: by PDG ID, generator status, transverse momentum
+ * - **Kinematics**: pt, p, px/py/pz, eta, phi, theta, energy, mass, charge, TLorentzVector
+ * - **Vertices**: production vertex (x, y, z), end point, event primary vertex
+ * - **Decay trees**: get_indices, get_tree, get_decay, get_list_of_stable_particles_from_decay
+ * - **Parent/daughter navigation**: getMC_parent, getMC_daughter, get_MCMother1/2, get_MCDaughter1/2
+ * - **Lepton origin**: get_lepton_origin, get_leptons_origin (pre-FSR parent PDG)
+ */
+
+/**
+ * \defgroup grp_reconparticle ReconstructedParticle
+ *
+ * Analyzers operating on the edm4hep::ReconstructedParticleData collection.
+ *
+ * - **Selection**: by pT, momentum, charge, type, pseudorapidity, hemisphere
+ * - **Kinematics**: same interface as MCParticle getters
+ * - **Resonance building**: resonanceBuilder (closest-to-mass pair), recoilBuilder
+ */
+
+/**
+ * \defgroup grp_vertexing Vertexing
+ *
+ * Secondary vertex finding and track/vertex utilities.
+ *
+ * Covers track parameter computation, primary/secondary vertex fitting,
+ * and displacement observables (d0, z0, flight distance).
+ */
+
+/**
+ * \defgroup grp_jets Jets
+ *
+ * Jet clustering using the FastJet interface and jet constituent utilities.
+ *
+ * Provides access to the kt, anti-kt, C/A algorithms and tools to work with
+ * jet constituents and substructure.
+ */
