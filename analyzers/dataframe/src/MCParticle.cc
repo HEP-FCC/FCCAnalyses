@@ -9,7 +9,8 @@ namespace FCCAnalyses{
 namespace MCParticle{
 
 sel_genStatus::sel_genStatus(int arg_status) : m_status(arg_status) {};
-ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_genStatus::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<edm4hep::MCParticleData> sel_genStatus::operator()(
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::MCParticleData> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -22,7 +23,8 @@ ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_genStatus::operator() (ROOT::Ve
 }
 
 sel_pdgID::sel_pdgID(int arg_pdg, bool arg_chargeconjugate) : m_pdg(arg_pdg), m_chargeconjugate( arg_chargeconjugate )  {};
-ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_pdgID::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<edm4hep::MCParticleData>
+sel_pdgID::operator()(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::MCParticleData> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -37,10 +39,10 @@ ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_pdgID::operator() (ROOT::VecOps
   return result;
 }
 
-
-
 get_decay::get_decay(int arg_mother, int arg_daughters, bool arg_inf){m_mother=arg_mother; m_daughters=arg_daughters; m_inf=arg_inf;};
-bool get_decay::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in,  ROOT::VecOps::RVec<int> ind){
+bool get_decay::operator()(
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+    const ROOT::VecOps::RVec<int> &ind) {
 
   bool result=false;
   for (size_t i = 0; i < in.size(); ++i) {
@@ -60,7 +62,8 @@ bool get_decay::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in,  ROO
 }
 
 sel_pt::sel_pt(float arg_min_pt) : m_min_pt(arg_min_pt) {};
-ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_pt::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<edm4hep::MCParticleData>
+sel_pt::operator()(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::MCParticleData> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -72,9 +75,9 @@ ROOT::VecOps::RVec<edm4hep::MCParticleData>  sel_pt::operator() (ROOT::VecOps::R
   return result;
 }
 
-
 filter_pdgID::filter_pdgID(int arg_pdgid, bool arg_abs){m_pdgid = arg_pdgid; m_abs = arg_abs;};
-bool  filter_pdgID::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+bool filter_pdgID::operator()(
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   for (size_t i = 0; i < in.size(); ++i) {
     auto & p = in[i];
     if ((m_abs && abs(p.PDG) == m_pdgid) || (p.PDG == m_pdgid)) return true;
@@ -82,9 +85,9 @@ bool  filter_pdgID::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in) 
   return false;
 }
 
-
 get_EventPrimaryVertex::get_EventPrimaryVertex( int arg_genstatus) { m_genstatus = arg_genstatus; };
-TVector3 get_EventPrimaryVertex::operator() ( ROOT::VecOps::RVec<edm4hep::MCParticleData> in )  {
+TVector3 get_EventPrimaryVertex::operator()(
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   TVector3 result(-1e12, -1e12, -1e12);
   for (auto &p : in) {
     if (p.generatorStatus ==
@@ -100,7 +103,8 @@ TVector3 get_EventPrimaryVertex::operator() ( ROOT::VecOps::RVec<edm4hep::MCPart
 }
 
 get_EventPrimaryVertexP4::get_EventPrimaryVertexP4() {};
-TLorentzVector get_EventPrimaryVertexP4::operator() ( ROOT::VecOps::RVec<edm4hep::MCParticleData> in )  {
+TLorentzVector get_EventPrimaryVertexP4::operator()(
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   TLorentzVector result(-1e12,-1e12,-1e12,-1e12);
   Bool_t found_py8 = false;
   Bool_t found_beam = false;
@@ -143,7 +147,9 @@ TLorentzVector get_EventPrimaryVertexP4::operator() ( ROOT::VecOps::RVec<edm4hep
 }
 
 get_tree::get_tree(int arg_index) : m_index(arg_index) {};
-ROOT::VecOps::RVec<int> get_tree::operator() (ROOT::VecOps::RVec<edm4hep::MCParticleData> in, ROOT::VecOps::RVec<int> ind){
+ROOT::VecOps::RVec<int>
+get_tree::operator()(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+                     const ROOT::VecOps::RVec<int> &ind) {
   ROOT::VecOps::RVec<int> result;
   //for (unsigned j = in.at(i).parents_begin; j != in.at(i).parents_end; ++j){
   //  if
@@ -179,19 +185,19 @@ ROOT::VecOps::RVec<int> get_tree::operator() (ROOT::VecOps::RVec<edm4hep::MCPart
   return result;
 }
 
-
-
-
-
-ROOT::VecOps::RVec<float> get_pt(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
- ROOT::VecOps::RVec<float> result;
- for (size_t i = 0; i < in.size(); ++i) {
-   result.push_back(sqrt(in[i].momentum.x * in[i].momentum.x + in[i].momentum.y * in[i].momentum.y));
- }
- return result;
+ROOT::VecOps::RVec<float>
+get_pt(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
+  ROOT::VecOps::RVec<float> result;
+  for (size_t i = 0; i < in.size(); ++i) {
+    result.push_back(sqrt(in[i].momentum.x * in[i].momentum.x +
+                          in[i].momentum.y * in[i].momentum.y));
+  }
+  return result;
 }
 
-ROOT::VecOps::RVec<edm4hep::MCParticleData> mergeParticles(ROOT::VecOps::RVec<edm4hep::MCParticleData> x, ROOT::VecOps::RVec<edm4hep::MCParticleData> y) {
+ROOT::VecOps::RVec<edm4hep::MCParticleData>
+mergeParticles(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &x,
+               const ROOT::VecOps::RVec<edm4hep::MCParticleData> &y) {
   //to be keept as std::vector
   std::vector<edm4hep::MCParticleData> result;
   result.reserve(x.size() + y.size());
@@ -200,8 +206,8 @@ ROOT::VecOps::RVec<edm4hep::MCParticleData> mergeParticles(ROOT::VecOps::RVec<ed
   return ROOT::VecOps::RVec(result);
 }
 
-
-ROOT::VecOps::RVec<float> get_time(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_time(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.time);
@@ -209,7 +215,8 @@ ROOT::VecOps::RVec<float> get_time(ROOT::VecOps::RVec<edm4hep::MCParticleData> i
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_pdg(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_pdg(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.PDG);
@@ -217,7 +224,8 @@ ROOT::VecOps::RVec<float> get_pdg(ROOT::VecOps::RVec<edm4hep::MCParticleData> in
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_genStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_genStatus(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.generatorStatus);
@@ -225,7 +233,8 @@ ROOT::VecOps::RVec<float> get_genStatus(ROOT::VecOps::RVec<edm4hep::MCParticleDa
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_simStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_simStatus(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.simulatorStatus);
@@ -233,7 +242,8 @@ ROOT::VecOps::RVec<float> get_simStatus(ROOT::VecOps::RVec<edm4hep::MCParticleDa
   return result;
 }
 
-ROOT::VecOps::RVec<edm4hep::Vector3d> get_vertex(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<edm4hep::Vector3d>
+get_vertex(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::Vector3d> result;
   for (auto & p: in) {
     result.push_back(p.vertex);
@@ -241,7 +251,8 @@ ROOT::VecOps::RVec<edm4hep::Vector3d> get_vertex(ROOT::VecOps::RVec<edm4hep::MCP
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_vertex_x(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_vertex_x(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.vertex.x);
@@ -249,7 +260,8 @@ ROOT::VecOps::RVec<float> get_vertex_x(ROOT::VecOps::RVec<edm4hep::MCParticleDat
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_vertex_y(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_vertex_y(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.vertex.y);
@@ -257,7 +269,8 @@ ROOT::VecOps::RVec<float> get_vertex_y(ROOT::VecOps::RVec<edm4hep::MCParticleDat
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_vertex_z(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_vertex_z(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.vertex.z);
@@ -265,7 +278,8 @@ ROOT::VecOps::RVec<float> get_vertex_z(ROOT::VecOps::RVec<edm4hep::MCParticleDat
   return result;
 }
 
-ROOT::VecOps::RVec<edm4hep::Vector3d> get_endPoint(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<edm4hep::Vector3d>
+get_endPoint(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<edm4hep::Vector3d> result;
   for (auto & p: in) {
     result.push_back(p.endpoint);
@@ -275,8 +289,11 @@ ROOT::VecOps::RVec<edm4hep::Vector3d> get_endPoint(ROOT::VecOps::RVec<edm4hep::M
 
 // E.P : "endpoint" is currenly not filled in the Particle block :-(
 // hence retrieve the decay vertices differently :
-ROOT::VecOps::RVec<edm4hep::Vector3d> get_endPoint(ROOT::VecOps::RVec<edm4hep::MCParticleData> in, ROOT::VecOps::RVec<int> ind )  {
-        // ( carefull : if a Bs has oscillated into a Bsbar, this returns the production vertex of the Bsbar )
+ROOT::VecOps::RVec<edm4hep::Vector3d>
+get_endPoint(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+             const ROOT::VecOps::RVec<int> &ind) {
+  // ( carefull : if a Bs has oscillated into a Bsbar, this returns the
+  // production vertex of the Bsbar )
   ROOT::VecOps::RVec<edm4hep::Vector3d> result;
   for (auto & p: in) {
     edm4hep::Vector3d vertex(1e12, 1e12, 1e12);  // a default value for stable particles
@@ -292,9 +309,8 @@ ROOT::VecOps::RVec<edm4hep::Vector3d> get_endPoint(ROOT::VecOps::RVec<edm4hep::M
   return result;
 }
 
-
-
-ROOT::VecOps::RVec<float> get_endPoint_x(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_endPoint_x(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.endpoint.x);
@@ -302,7 +318,8 @@ ROOT::VecOps::RVec<float> get_endPoint_x(ROOT::VecOps::RVec<edm4hep::MCParticleD
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_endPoint_y(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_endPoint_y(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.endpoint.y);
@@ -310,7 +327,8 @@ ROOT::VecOps::RVec<float> get_endPoint_y(ROOT::VecOps::RVec<edm4hep::MCParticleD
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_endPoint_z(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+ROOT::VecOps::RVec<float>
+get_endPoint_z(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.endpoint.z);
@@ -318,7 +336,8 @@ ROOT::VecOps::RVec<float> get_endPoint_z(ROOT::VecOps::RVec<edm4hep::MCParticleD
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_mass(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_mass(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.mass);
@@ -326,7 +345,8 @@ ROOT::VecOps::RVec<float> get_mass(ROOT::VecOps::RVec<edm4hep::MCParticleData> i
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_eta(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_eta(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -336,7 +356,8 @@ ROOT::VecOps::RVec<float> get_eta(ROOT::VecOps::RVec<edm4hep::MCParticleData> in
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_phi(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_phi(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -346,7 +367,8 @@ ROOT::VecOps::RVec<float> get_phi(ROOT::VecOps::RVec<edm4hep::MCParticleData> in
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_e(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_e(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -356,7 +378,8 @@ ROOT::VecOps::RVec<float> get_e(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) 
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_p(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_p(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -366,7 +389,8 @@ ROOT::VecOps::RVec<float> get_p(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) 
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_px(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_px(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.momentum.x);
@@ -374,7 +398,8 @@ ROOT::VecOps::RVec<float> get_px(ROOT::VecOps::RVec<edm4hep::MCParticleData> in)
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_py(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_py(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.momentum.y);
@@ -382,7 +407,8 @@ ROOT::VecOps::RVec<float> get_py(ROOT::VecOps::RVec<edm4hep::MCParticleData> in)
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_pz(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_pz(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.momentum.z);
@@ -390,7 +416,8 @@ ROOT::VecOps::RVec<float> get_pz(ROOT::VecOps::RVec<edm4hep::MCParticleData> in)
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_charge(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_charge(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     result.push_back(p.charge);
@@ -398,7 +425,8 @@ ROOT::VecOps::RVec<float> get_charge(ROOT::VecOps::RVec<edm4hep::MCParticleData>
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_y(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_y(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -408,7 +436,8 @@ ROOT::VecOps::RVec<float> get_y(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) 
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_theta(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<float>
+get_theta(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<float> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -418,7 +447,8 @@ ROOT::VecOps::RVec<float> get_theta(ROOT::VecOps::RVec<edm4hep::MCParticleData> 
   return result;
 }
 
-ROOT::VecOps::RVec<TLorentzVector> get_tlv(ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
+ROOT::VecOps::RVec<TLorentzVector>
+get_tlv(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
   ROOT::VecOps::RVec<TLorentzVector> result;
   for (auto & p: in) {
     TLorentzVector tlv;
@@ -428,16 +458,15 @@ ROOT::VecOps::RVec<TLorentzVector> get_tlv(ROOT::VecOps::RVec<edm4hep::MCParticl
   return result;
 }
 
-int get_n(ROOT::VecOps::RVec<edm4hep::MCParticleData> x) {
+int get_n(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &x) {
   int result =  x.size();
   return result;
 }
 
-
-
-
-
-ROOT::VecOps::RVec<int> get_parentid(ROOT::VecOps::RVec<int> mcind, ROOT::VecOps::RVec<edm4hep::MCParticleData> mc, ROOT::VecOps::RVec<int> parents){
+ROOT::VecOps::RVec<int>
+get_parentid(const ROOT::VecOps::RVec<int> &mcind,
+             const ROOT::VecOps::RVec<edm4hep::MCParticleData> &mc,
+             const ROOT::VecOps::RVec<int> &parents) {
   ROOT::VecOps::RVec<int> result;
   /*std::cout <<"================== Full Truth=================" <<std::endl;
   for (size_t i = 0; i < mc.size(); ++i) {
@@ -472,24 +501,27 @@ ROOT::VecOps::RVec<int> get_parentid(ROOT::VecOps::RVec<int> mcind, ROOT::VecOps
   return result;
 }
 
-
 // ----------------------------------------------------------------------------------------------------------------------------------
 
 // returns one MCParticle selected by its index in the particle block
-edm4hep::MCParticleData sel_byIndex( int idx, ROOT::VecOps::RVec<edm4hep::MCParticleData> in) {
-    edm4hep::MCParticleData dummy;
-    if (idx >= 0 && static_cast<std::size_t>(idx) < in.size())
-      return in.at(idx);
-    else {
-           std::cout << " !!!! in sel_byIndex : index = " << idx << " is larger than the size of the MCParticle block " << in.size() << std::endl;
-    }
-    return dummy;
+edm4hep::MCParticleData
+sel_byIndex(int idx, const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in) {
+  edm4hep::MCParticleData dummy;
+  if (idx >= 0 && static_cast<std::size_t>(idx) < in.size())
+    return in.at(idx);
+  else {
+    std::cout << " !!!! in sel_byIndex : index = " << idx
+              << " is larger than the size of the MCParticle block "
+              << in.size() << std::endl;
+  }
+  return dummy;
 }
-
 
 // ----------------------------------------------------------------------------------------------------------------------------------
 
-std::vector<int> get_list_of_stable_particles_from_decay( int i, ROOT::VecOps::RVec<edm4hep::MCParticleData> in, ROOT::VecOps::RVec<int> ind) {
+std::vector<int> get_list_of_stable_particles_from_decay(
+    int i, const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+    const ROOT::VecOps::RVec<int> &ind) {
 
   std::vector<int> res;
   // i = index of a MC particle in the Particle block
@@ -524,7 +556,9 @@ std::vector<int> get_list_of_stable_particles_from_decay( int i, ROOT::VecOps::R
 
 // ----------------------------------------------------------------------------------------------------------------------------------
 
-std::vector<int> get_list_of_particles_from_decay(int i, ROOT::VecOps::RVec<edm4hep::MCParticleData> in, ROOT::VecOps::RVec<int> ind) {
+std::vector<int> get_list_of_particles_from_decay(
+    int i, const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+    const ROOT::VecOps::RVec<int> &ind) {
 
   std::vector<int> res;
 
@@ -550,41 +584,43 @@ std::vector<int> get_list_of_particles_from_decay(int i, ROOT::VecOps::RVec<edm4
   return res;
 }
 
-
 // ----------------------------------------------------------------------------------------------------------------------------------
 
 // obsolete: keep for the while, for backward compatibility
 
-std::vector<int> list_of_stable_particles_from_decay( int i, ROOT::VecOps::RVec<edm4hep::MCParticleData> in, ROOT::VecOps::RVec<int> ind) {
-   std::cout << " -------- OBSOLETE -----   call to get_list_of_stable_particles_from_decay , please update your code ----- " << std::endl;
-   return get_list_of_stable_particles_from_decay( i, in, ind );
+std::vector<int> list_of_stable_particles_from_decay(
+    int i, const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+    const ROOT::VecOps::RVec<int> &ind) {
+  std::cout << " -------- OBSOLETE -----   call to "
+               "get_list_of_stable_particles_from_decay , please update your "
+               "code ----- "
+            << std::endl;
+  return get_list_of_stable_particles_from_decay(i, in, ind);
 }
 
-std::vector<int> list_of_particles_from_decay(int i, ROOT::VecOps::RVec<edm4hep::MCParticleData> in, ROOT::VecOps::RVec<int> ind) {
-   std::cout << " -------- OBSOLETE -----   call to get_list_of_particles_from_decay , please update your code ----- " << std::endl;
+std::vector<int> list_of_particles_from_decay(
+    int i, const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+    const ROOT::VecOps::RVec<int> &ind) {
+  std::cout
+      << " -------- OBSOLETE -----   call to get_list_of_particles_from_decay "
+         ", please update your code ----- "
+      << std::endl;
   return get_list_of_particles_from_decay( i, in, ind );
 }
 
-
-
-
-
-
 // ----------------------------------------------------------------------------------------------------------------------------------
 
-ROOT::VecOps::RVec<int>  get_indices_MotherByIndex ( int imother,
-						     std::vector<int> m_pdg_daughters,
-						     bool m_stableDaughters,
-						     bool m_chargeConjugateDaughters,
-						     bool m_inclusiveDecay,
-						     ROOT::VecOps::RVec<edm4hep::MCParticleData> in,
-						     ROOT::VecOps::RVec<int> ind) {
+ROOT::VecOps::RVec<int> get_indices_MotherByIndex(
+    int imother, std::vector<int> m_pdg_daughters, bool m_stableDaughters,
+    bool m_chargeConjugateDaughters, bool m_inclusiveDecay,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+    const ROOT::VecOps::RVec<int> &ind) {
 
-   // Look for a specific decay specified by the mother index in the Particle block,
-   // and by the PDG_ids of the daughters
-   // If m_inclusiveDecay is true, then at least this list of daughters must be included in the decay
-   // Returns a vector with the indices, in the Particle block, of the mother and of
-   // the daughters - in the order defined by std::vector<int> pdg_daughters.
+  // Look for a specific decay specified by the mother index in the Particle
+  // block, and by the PDG_ids of the daughters If m_inclusiveDecay is true,
+  // then at least this list of daughters must be included in the decay Returns
+  // a vector with the indices, in the Particle block, of the mother and of the
+  // daughters - in the order defined by std::vector<int> pdg_daughters.
 
 
   ROOT::VecOps::RVec<int>  result;
@@ -619,14 +655,12 @@ ROOT::VecOps::RVec<int>  get_indices_MotherByIndex ( int imother,
     }
 
   return result;
-
 }
 
-ROOT::VecOps::RVec<int>  get_indices_ExclusiveDecay_MotherByIndex( int imother,
-								     std::vector<int> m_pdg_daughters,
-								     bool m_stableDaughters,
-                     ROOT::VecOps::RVec<edm4hep::MCParticleData> in ,
-								     ROOT::VecOps::RVec<int> ind) {
+ROOT::VecOps::RVec<int> get_indices_ExclusiveDecay_MotherByIndex(
+    int imother, std::vector<int> m_pdg_daughters, bool m_stableDaughters,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+    const ROOT::VecOps::RVec<int> &ind) {
   return get_indices_MotherByIndex(
      imother,
 	   m_pdg_daughters,
@@ -647,31 +681,39 @@ get_indices::get_indices( int pdg_mother, std::vector<int> pdg_daughters, bool s
   m_inclusiveDecay = inclusiveDecay;
 } ;
 
-ROOT::VecOps::RVec<int>  get_indices::operator() ( ROOT::VecOps::RVec<edm4hep::MCParticleData> in, ROOT::VecOps::RVec<int> ind) {
+ROOT::VecOps::RVec<int>
+get_indices::operator()(const ROOT::VecOps::RVec<edm4hep::MCParticleData> &in,
+                        const ROOT::VecOps::RVec<int> &ind) {
 
-   // Look for a specific decay specified by the mother PDG_id and
-   // the PDG_ids of the daughters
-   // Returns a vector with the indices, in the Particle block, of the mother and of
-   // the daughters - in the order defined by std::vector<int> pdg_daughters.
-   //
-   // In case there are several such decays in the event, keep only the first one.
+  // Look for a specific decay specified by the mother PDG_id and
+  // the PDG_ids of the daughters
+  // Returns a vector with the indices, in the Particle block, of the mother and
+  // of the daughters - in the order defined by std::vector<int> pdg_daughters.
+  //
+  // In case there are several such decays in the event, keep only the first
+  // one.
 
-   ROOT::VecOps::RVec<int>  result;
+  ROOT::VecOps::RVec<int> result;
 
-   for (std::size_t imother = 0; imother < in.size(); imother++) {
-     int pdg = in[imother].PDG ;
-     bool found_a_mother = false;
-     if ( ! m_chargeConjugateMother ) found_a_mother = ( pdg == m_pdg_mother );
-     if ( m_chargeConjugateMother )   found_a_mother = ( abs(pdg) == abs(m_pdg_mother) ) ;
-     if ( ! found_a_mother ) continue;
+  for (std::size_t imother = 0; imother < in.size(); imother++) {
+    int pdg = in[imother].PDG;
+    bool found_a_mother = false;
+    if (!m_chargeConjugateMother)
+      found_a_mother = (pdg == m_pdg_mother);
+    if (m_chargeConjugateMother)
+      found_a_mother = (abs(pdg) == abs(m_pdg_mother));
+    if (!found_a_mother)
+      continue;
 
-     ROOT::VecOps::RVec<int> a = get_indices_MotherByIndex( imother, m_pdg_daughters, m_stableDaughters, m_chargeConjugateDaughters, m_inclusiveDecay, in, ind );
-     if ( a.size() != 0 ) {
-        result = a;
-        break;    // return the first decay found
-     }
-   }
-   return result;
+    ROOT::VecOps::RVec<int> a = get_indices_MotherByIndex(
+        imother, m_pdg_daughters, m_stableDaughters, m_chargeConjugateDaughters,
+        m_inclusiveDecay, in, ind);
+    if (a.size() != 0) {
+      result = a;
+      break; // return the first decay found
+    }
+  }
+  return result;
 }
 
 get_indices_ExclusiveDecay::get_indices_ExclusiveDecay( int pdg_mother, std::vector<int> pdg_daughters, bool stableDaughters, bool chargeConjugate) : get_indices(pdg_mother, pdg_daughters, stableDaughters, chargeConjugate, chargeConjugate, false)  {
@@ -680,7 +722,9 @@ get_indices_ExclusiveDecay::get_indices_ExclusiveDecay( int pdg_mother, std::vec
 
 // --------------------------------------------------------------------------------------------------
 
-ROOT::VecOps::RVec<float> AngleBetweenTwoMCParticles( ROOT::VecOps::RVec<edm4hep::MCParticleData> p1, ROOT::VecOps::RVec<edm4hep::MCParticleData> p2 ) {
+ROOT::VecOps::RVec<float> AngleBetweenTwoMCParticles(
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &p1,
+    const ROOT::VecOps::RVec<edm4hep::MCParticleData> &p2) {
 
   ROOT::VecOps::RVec<float> result;
   if ( p1.size() != p2.size() ) {

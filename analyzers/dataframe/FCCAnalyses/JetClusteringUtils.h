@@ -91,7 +91,8 @@ namespace FCCAnalyses {
     struct sel_pt {
       sel_pt(float arg_min_pt);
       float m_min_pt = 1.; //> transverse momentum threshold [GeV]
-      ROOT::VecOps::RVec<fastjet::PseudoJet>  operator() (ROOT::VecOps::RVec<fastjet::PseudoJet> in);
+      ROOT::VecOps::RVec<fastjet::PseudoJet>
+      operator()(const ROOT::VecOps::RVec<fastjet::PseudoJet> &in);
     };
 
     /// Internal methods
@@ -113,13 +114,14 @@ namespace FCCAnalyses {
     struct resonanceBuilder {
       float m_resonance_mass;
       resonanceBuilder(float arg_resonance_mass);
-      ROOT::VecOps::RVec<fastjet::PseudoJet> operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> legs);
+      ROOT::VecOps::RVec<fastjet::PseudoJet>
+      operator()(const ROOT::VecOps::RVec<fastjet::PseudoJet> &legs);
     };
 
     struct recoilBuilder {
       recoilBuilder(float arg_sqrts);
       float m_sqrts = 240.0;
-      double operator() (ROOT::VecOps::RVec<fastjet::PseudoJet> in);
+      double operator()(const ROOT::VecOps::RVec<fastjet::PseudoJet> &in);
     };
   }  // namespace JetClusteringUtils
 }  // namespace FCCAnalyses

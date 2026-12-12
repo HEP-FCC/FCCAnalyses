@@ -164,7 +164,7 @@ get_theta(const ROOT::VecOps::RVec<fastjet::PseudoJet> &in) {
 
 sel_pt::sel_pt(float arg_min_pt) : m_min_pt(arg_min_pt){};
 ROOT::VecOps::RVec<fastjet::PseudoJet>
-sel_pt::operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> in) {
+sel_pt::operator()(const ROOT::VecOps::RVec<fastjet::PseudoJet> &in) {
   ROOT::VecOps::RVec<fastjet::PseudoJet> result;
   result.reserve(in.size());
   for (size_t i = 0; i < in.size(); ++i) {
@@ -293,8 +293,8 @@ fastjet::RecombinationScheme recomb_scheme(int recombination) {
 resonanceBuilder::resonanceBuilder(float arg_resonance_mass) {
   m_resonance_mass = arg_resonance_mass;
 }
-ROOT::VecOps::RVec<fastjet::PseudoJet>
-resonanceBuilder::operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> legs) {
+ROOT::VecOps::RVec<fastjet::PseudoJet> resonanceBuilder::operator()(
+    const ROOT::VecOps::RVec<fastjet::PseudoJet> &legs) {
   ROOT::VecOps::RVec<fastjet::PseudoJet> result;
   int n = legs.size();
   if (n > 1) {
@@ -329,7 +329,8 @@ resonanceBuilder::operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> legs) {
   }
 }
 recoilBuilder::recoilBuilder(float arg_sqrts) : m_sqrts(arg_sqrts){};
-double recoilBuilder::operator()(ROOT::VecOps::RVec<fastjet::PseudoJet> in) {
+double
+recoilBuilder::operator()(const ROOT::VecOps::RVec<fastjet::PseudoJet> &in) {
   double result;
   auto recoil_p4 = TLorentzVector(0, 0, 0, m_sqrts);
   for (auto &v1 : in) {

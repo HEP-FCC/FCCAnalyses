@@ -1167,13 +1167,12 @@ namespace FCCAnalyses
     }
 
     // countings
-    int count_jets(rv::RVec<FCCAnalysesJetConstituents> jets)
-    {
+    int count_jets(const rv::RVec<FCCAnalysesJetConstituents> &jets) {
       return jets.size();
     }
 
-    rv::RVec<int> count_consts(rv::RVec<FCCAnalysesJetConstituents> jets)
-    {
+    rv::RVec<int>
+    count_consts(const rv::RVec<FCCAnalysesJetConstituents> &jets) {
       rv::RVec<int> out;
       for (std::size_t i = 0; i < jets.size(); ++i) {
         out.push_back(jets.at(i).size());
@@ -1235,8 +1234,8 @@ namespace FCCAnalyses
       return std::sqrt(E * E - px * px - py * py - pz * pz);
     }
 
-
-    rv::RVec<double> all_invariant_masses(rv::RVec<TLorentzVector> AllJets) {
+    rv::RVec<double>
+    all_invariant_masses(const rv::RVec<TLorentzVector> &AllJets) {
 
       TLorentzVector tlv1;
       TLorentzVector tlv2;
@@ -1265,7 +1264,7 @@ namespace FCCAnalyses
       }
 
       return InvariantMasses;
-    }    
+    }
 
     rv::RVec<double> compute_residue_energy(const rv::RVec<TLorentzVector>& tlv_jet, const rv::RVec<TLorentzVector>& sum_tlv_jcs) {
     
