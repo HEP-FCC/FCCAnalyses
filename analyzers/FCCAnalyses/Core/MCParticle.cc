@@ -183,24 +183,24 @@ ROOT::VecOps::RVec<float> get_time(ROOT::VecOps::RVec<edm4hep::MCParticleData> i
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_pdg(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
-  ROOT::VecOps::RVec<float> result;
+ROOT::VecOps::RVec<int> get_pdg(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+  ROOT::VecOps::RVec<int> result;
   for (auto & p: in) {
     result.push_back(p.PDG);
   }
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_genStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
-  ROOT::VecOps::RVec<float> result;
+ROOT::VecOps::RVec<int> get_genStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+  ROOT::VecOps::RVec<int> result;
   for (auto & p: in) {
     result.push_back(p.generatorStatus);
   }
   return result;
 }
 
-ROOT::VecOps::RVec<float> get_simStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
-  ROOT::VecOps::RVec<float> result;
+ROOT::VecOps::RVec<int> get_simStatus(ROOT::VecOps::RVec<edm4hep::MCParticleData> in){
+  ROOT::VecOps::RVec<int> result;
   for (auto & p: in) {
     result.push_back(p.simulatorStatus);
   }
