@@ -113,7 +113,7 @@ class Analysis():
             .Define('zed_leptonic_charge',
                     'ReconstructedParticle::getCharge(zed_leptonic)')
             # Filter on at least one candidate
-            .Filter('zed_leptonic_recoil_m.size() > 0')
+            .Filter('zed_leptonic.size() > 0')
         )
 
         return dframe2

@@ -121,7 +121,7 @@ class RDFanalysis:
                 "zed_leptonic_charge", "ReconstructedParticle::get_charge(zed_leptonic)"
             )
             # Filter at least one candidate
-            .Filter("zed_leptonic_recoil_m.size()>0")
+            .Filter("zed_leptonic.size() > 0")
         )
 
         return df2
