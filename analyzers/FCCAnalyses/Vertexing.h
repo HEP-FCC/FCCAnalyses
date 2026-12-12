@@ -35,7 +35,7 @@ namespace Vertexing{
 
   /// Structure to keep useful track information that is related to the vertex
   struct FCCAnalysesVertex{
-    edm4hep::VertexData vertex;
+    edm4hep::VertexData vertex = {};
     int ntracks = 0;
     int mc_ind = -1; /// index in the MC vertex collection if any
     ROOT::VecOps::RVec<int> reco_ind;      // indices of the tracks fitted to that vertex, in the collection of all tracks

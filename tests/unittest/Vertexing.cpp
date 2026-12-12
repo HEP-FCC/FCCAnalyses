@@ -8,6 +8,14 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
 
+TEST_CASE("FCCAnalysesVertex_defaults", "[basics]") {
+  FCCAnalyses::Vertexing::FCCAnalysesVertex v;
+  REQUIRE(v.ntracks == 0);
+  REQUIRE(v.mc_ind == -1);
+  REQUIRE(v.reco_ind.empty());
+  REQUIRE(v.reco_chi2.empty());
+}
+
 TEST_CASE("dPV2DV_min", "[basics]") {
   ROOT::VecOps::RVec<float> in1 {-1, 2, -4.5, 1e30, 1e-30};
   REQUIRE(FCCAnalyses::Vertexing::get_dPV2DV_min(in1) == Catch::Approx(1e-30));
