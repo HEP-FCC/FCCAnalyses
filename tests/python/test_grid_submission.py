@@ -23,6 +23,7 @@ from grid_submission import (
     _read_lfn_input,
     _reject_sample_event_limits,
     _require_key4hep_setup,
+    _scan_cpp_quoted_includes,
     _create_analysis_instance,
     _resolve_grid_cli_input_sample,
     _resolve_grid_sample_inputs,
@@ -775,6 +776,180 @@ class GridSubmissionFrontendTest(unittest.TestCase):
                 _create_analysis_include_archive(
                     analysis_script,
                     SimpleNamespace(include_paths=['../outside.h']),
+                    root / 'includes.tar.gz',
+                )
+
+    def test_packages_transitive_local_includes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            analysis_directory = root / 'analysis'
+            helpers_directory = analysis_directory / 'helpers'
+            sub_directory = helpers_directory / 'sub'
+            shared_directory = analysis_directory / 'shared'
+            for path in (sub_directory, shared_directory):
+                path.mkdir(parents=True)
+
+            analysis_script = analysis_directory / 'analysis.py'
+            analysis_script.touch()
+            (helpers_directory / 'main.h').write_text(
+                '#include <vector>\n'
+                '#include "ROOT/RVec.hxx"\n'
+                '#include "ReconstructedParticle2MC.h"\n'
+                '#include "nested.h"\n'
+                '#include "shared/from_root.h"\n',
+                encoding='utf-8',
+            )
+            (helpers_directory / 'nested.h').write_text(
+                '#include "sub/leaf.h"\n'
+                '#include "../shared/common.h"\n',
+                encoding='utf-8',
+            )
+            (sub_directory / 'leaf.h').write_text(
+                '#include "../nested.h"\n'
+                'inline int leaf() { return 1; }\n',
+                encoding='utf-8',
+            )
+            (shared_directory / 'common.h').write_bytes(
+                b'/* Latin-1 author: M\xfcller */\n#include "from_root.h"\n'
+            )
+            (shared_directory / 'from_root.h').write_text(
+                'inline int shared_val() { return 2; }\n',
+                encoding='utf-8',
+            )
+
+            archive_path = _create_analysis_include_archive(
+                analysis_script,
+                SimpleNamespace(include_paths=['helpers/main.h', 'shared/from_root.h']),
+                root / 'includes.tar.gz',
+            )
+            with tarfile.open(archive_path) as archive:
+                self.assertEqual(
+                    archive.getnames(),
+                    [
+                        'helpers/main.h',
+                        'shared/from_root.h',
+                        'helpers/nested.h',
+                        'helpers/sub/leaf.h',
+                        'shared/common.h',
+                    ],
+                )
+
+    def test_scan_cpp_quoted_includes_ignores_comments_and_strings(self) -> None:
+        source = (
+            '// #include "../commented.h"\n'
+            'int x = 1; /* multi\n'
+            '   line */ # /* inline */ include \\\n'
+            '   "kept_a.h" // trailing\n'
+            '/* unterminated block\n'
+        )
+        self.assertEqual(_scan_cpp_quoted_includes(source), ['kept_a.h'])
+
+        literals_source = (
+            '#include <cmath>\n'
+            'const char* s = "\\n#include \\"fake1.h\\"\\n";\n'
+            "char c = '\\'';\n"
+            'const char* r = R"TAG(\n'
+            '#include "fake2.h"\n'
+            ')TAG";\n'
+            'const char* u = R"(\n'
+            '#include "fake3.h"\n'
+            ')";\n'
+            '#  include  "kept_b.h"\n'
+        )
+        self.assertEqual(_scan_cpp_quoted_includes(literals_source), ['kept_b.h'])
+
+        unterminated = (
+            'const char* broken_raw = R"(\n#include "ignored_raw.h"\n'
+        )
+        self.assertEqual(_scan_cpp_quoted_includes(unterminated), [])
+        unterminated_str = 'const char* broken = "unterminated'
+        self.assertEqual(_scan_cpp_quoted_includes(unterminated_str), [])
+        unterminated_directive_comment = '#include "kept_c.h" /* unclosed'
+        self.assertEqual(
+            _scan_cpp_quoted_includes(unterminated_directive_comment), ['kept_c.h']
+        )
+
+    def test_rejects_invalid_or_escaping_nested_includes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            analysis_directory = root / 'analysis'
+            helpers_directory = analysis_directory / 'helpers'
+            helpers_directory.mkdir(parents=True)
+            analysis_script = analysis_directory / 'analysis.py'
+            analysis_script.touch()
+            outside = root / 'outside.h'
+            outside.write_text('int bad();\n', encoding='utf-8')
+            header = helpers_directory / 'main.h'
+
+            invalid_cases = [
+                ('#include "../../outside.h"\n', 'outside the analysis directory'),
+                (
+                    '#include "../../missing_outside.h"\n',
+                    'outside the analysis directory',
+                ),
+                ('#include "/tmp/absolute.h"\n', 'absolute path'),
+                ('#include ""\n', 'invalid #include path'),
+                ('#include "./missing.h"\n', 'missing local file'),
+                ('#include "../missing_inside.h"\n', 'missing local file'),
+            ]
+            for content, pattern in invalid_cases:
+                with self.subTest(content=content.strip()):
+                    header.write_text(content, encoding='utf-8')
+                    with self.assertRaisesRegex(GridSubmissionError, pattern):
+                        _create_analysis_include_archive(
+                            analysis_script,
+                            SimpleNamespace(include_paths=['helpers/main.h']),
+                            root / 'includes.tar.gz',
+                        )
+
+            (helpers_directory / 'subdir').mkdir()
+            header.write_text('#include "subdir"\n', encoding='utf-8')
+            with self.assertRaisesRegex(GridSubmissionError, 'not a file'):
+                _create_analysis_include_archive(
+                    analysis_script,
+                    SimpleNamespace(include_paths=['helpers/main.h']),
+                    root / 'includes.tar.gz',
+                )
+
+            escaping_link = helpers_directory / 'escape.h'
+            escaping_link.symlink_to(outside)
+            header.write_text('#include "escape.h"\n', encoding='utf-8')
+            with self.assertRaisesRegex(GridSubmissionError, 'missing or outside'):
+                _create_analysis_include_archive(
+                    analysis_script,
+                    SimpleNamespace(include_paths=['helpers/main.h']),
+                    root / 'includes.tar.gz',
+                )
+
+            broken_link = helpers_directory / 'broken.h'
+            broken_link.symlink_to(helpers_directory / 'does_not_exist.h')
+            header.write_text('#include "broken.h"\n', encoding='utf-8')
+            with self.assertRaisesRegex(GridSubmissionError, 'missing or outside'):
+                _create_analysis_include_archive(
+                    analysis_script,
+                    SimpleNamespace(include_paths=['helpers/main.h']),
+                    root / 'includes.tar.gz',
+                )
+
+            header.write_text('int ok();\n', encoding='utf-8')
+            with self.assertRaisesRegex(GridSubmissionError, 'duplicate path'):
+                _create_analysis_include_archive(
+                    analysis_script,
+                    SimpleNamespace(include_paths=['helpers/main.h', 'helpers/main.h']),
+                    root / 'includes.tar.gz',
+                )
+
+            with (
+                patch.object(
+                    Path, 'read_bytes', side_effect=OSError('permission denied')
+                ),
+                self.assertRaisesRegex(
+                    GridSubmissionError, 'Cannot read analysis include'
+                ),
+            ):
+                _create_analysis_include_archive(
+                    analysis_script,
+                    SimpleNamespace(include_paths=['helpers/main.h']),
                     root / 'includes.tar.gz',
                 )
 

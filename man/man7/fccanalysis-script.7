@@ -245,7 +245,8 @@ Default value: 1
 \fBinclude_paths\fR (optional)
 Specify additional local header files to be JIT compiled\&.
 During grid submission, relative paths are resolved below the analysis-script
-directory and shipped to every worker through the input sandbox\&.
+directory, validated including transitive local header includes, and shipped to
+every worker through the input sandbox\&.
 .br
 Default value: None
 .TP
