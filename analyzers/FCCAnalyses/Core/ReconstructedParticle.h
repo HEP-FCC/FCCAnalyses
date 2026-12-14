@@ -21,6 +21,9 @@
 #include <iostream>
 
 namespace FCCAnalyses::Core::ReconstructedParticle {
+
+/** \addtogroup grp_reconparticle @{ */
+
 /**
  * @brief Build the two particle resonances from an arbitrary list of input
  * ReconstructedPartilces. Keep the closest to the mass given as input.
@@ -384,6 +387,8 @@ namespace FCCAnalyses::Core::ReconstructedParticle {
 
   /// return the momenta of the input ReconstructedParticles
   float get_p(edm4hep::ReconstructedParticleData in);
+
+/** @} */
 
 } // namespace FCCAnalyses::Core::ReconstructedParticle
 

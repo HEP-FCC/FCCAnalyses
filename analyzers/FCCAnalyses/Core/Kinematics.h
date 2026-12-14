@@ -13,6 +13,8 @@
  */
 namespace FCCAnalyses::Core::Kinematics {
 
+/** \addtogroup grp_kinematics @{ */
+
 /// Transverse momenta of the input particles
 template <typename T>
 ROOT::VecOps::RVec<float> get_pt(const ROOT::VecOps::RVec<T> &in) {
@@ -156,6 +158,8 @@ template <typename T> struct sel_pt {
     return result;
   }
 };
+
+/** @} */
 
 } // namespace FCCAnalyses::Core::Kinematics
 
