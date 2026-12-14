@@ -156,7 +156,7 @@ VertexFitter_Tk(int Primary, ROOT::VecOps::RVec<edm4hep::TrackState> tracks,
   // final results :
   Vertexing::FCCAnalysesVertex TheVertex;
 
-  edm4hep::VertexData result;
+  edm4hep::VertexData result = {};
   ROOT::VecOps::RVec<float> reco_chi2;
   ROOT::VecOps::RVec<TVectorD> updated_track_parameters;
   ROOT::VecOps::RVec<int> reco_ind;

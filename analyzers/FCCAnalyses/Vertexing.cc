@@ -324,7 +324,7 @@ get_VertexData(ROOT::VecOps::RVec<FCCAnalysesVertex> TheVertexColl) {
 
 edm4hep::VertexData
 get_VertexData(ROOT::VecOps::RVec<FCCAnalysesVertex> TheVertexColl, int index) {
-  edm4hep::VertexData result;
+  edm4hep::VertexData result = {};
   if (index >= 0 && static_cast<std::size_t>(index) < TheVertexColl.size())
     result = TheVertexColl.at(index).vertex;
   return result;

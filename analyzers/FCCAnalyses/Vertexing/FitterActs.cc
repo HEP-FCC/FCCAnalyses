@@ -156,7 +156,7 @@ Vertexing::FCCAnalysesVertex VertexFitterFullBilloir(ROOT::VecOps::RVec<edm4hep:
   }
 
   Vertexing::FCCAnalysesVertex TheVertex;
-  edm4hep::VertexData edm4hep_vertex;
+  edm4hep::VertexData edm4hep_vertex = {};
   ROOT::VecOps::RVec<float> reco_chi2;
   ROOT::VecOps::RVec< TVectorD >  updated_track_parameters;
   ROOT::VecOps::RVec<int> reco_ind;

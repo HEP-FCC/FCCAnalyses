@@ -14,9 +14,9 @@ namespace FCCAnalyses::HeavyFlavour {
 
   struct FCCAnalysesComposite2{
     TLorentzVector particle;
-    int vertex; //index in the vertex collection
-    int charge;
-    int mc_index;
+    int vertex = -1;   ///< index in the vertex collection; -1 = not set
+    int charge = 0;
+    int mc_index = -1; ///< index in the MC particle collection; -1 = not set
   };
 
   struct sel_tau23pi {
