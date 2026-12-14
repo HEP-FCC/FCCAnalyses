@@ -139,8 +139,9 @@ target_link_libraries(FCCAnalyses PUBLIC
 
 # Prefer the RPATH over LD_LIBRARY_PATH, so that a different FastJet build
 # (e.g. the copy bundled with Delphes) found earlier on the search path is not
-# picked up.
-target_link_options(FCCAnalyses PRIVATE -Wl,--disable-new-dtags)
+# picked up. Bind own functions locally, so that the FastJet templates are not
+# resolved into the copy bundled with Delphes.
+target_link_options(FCCAnalyses PRIVATE -Wl,--disable-new-dtags -Wl,-Bsymbolic-functions)
 
 if(WITH_DD4HEP)
   target_link_libraries(FCCAnalyses PUBLIC DD4hep::DDCore)
