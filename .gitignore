@@ -115,3 +115,6 @@ benchmark*json
 # Graphviz graphs
 *.dot
 *.png
+
+# Exception for the logo to be included in doxygen page 
+!doc/FCC-Circle_Main_RGB_Black.png
