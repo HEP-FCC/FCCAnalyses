@@ -1335,7 +1335,7 @@ HTML_EXTRA_FILES       = @DOXYGEN_HTML_EXTRA_FILES@
 # AUTO_DARK automatically set the mode according to the user preference, use
 # dark mode if no preference is set and TOGGLE allow to user to switch between
 # light and dark mode via a button.
-# The default value is: AUTO_LIGHT.
+# The default value is: AUTO_LIGHT. Set to LIGHT for doxygen-awesome.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
 HTML_COLORSTYLE        = LIGHT
@@ -1643,7 +1643,7 @@ DISABLE_INDEX          = NO
 # shows how to put an image at the root of the tree instead of the PROJECT_NAME.
 # Since the tree basically has the same information as the tab index, you could
 # consider setting DISABLE_INDEX to YES when enabling this option.
-# The default value is: NO.
+# The default value is: NO. Set to YES for doxygen-awesome sidebar.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
 GENERATE_TREEVIEW      = YES
