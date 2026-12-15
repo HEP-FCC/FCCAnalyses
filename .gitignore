@@ -46,6 +46,7 @@ MANIFEST
 
 # Output
 outputs/
+man/html/
 
 # Batch submission
 BatchOutputs/
