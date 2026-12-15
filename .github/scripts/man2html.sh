@@ -26,7 +26,7 @@ sidebar() {
     fi
   done
   printf '</ul></div>\n'
-  printf '<div class="sidebar-section"><h3>Other</h3><ul>\n'
+  printf '<div class="sidebar-section"><h3>Script Reference</h3><ul>\n'
   for cmd in "${OTHER[@]}"; do
     if [ "$cmd" = "$current" ]; then
       printf '<li class="active"><a href="%s.html">%s</a></li>\n' "$cmd" "$cmd"
@@ -38,13 +38,13 @@ sidebar() {
   printf '</nav>\n'
 }
 
-# Make known subcommand names into links within the body HTML
+# Rewrite existing permalink anchors in <dt> to link to the page instead of an id.
+# mandoc outputs: <dt><a class="permalink" href="#name"><b>name</b></a></dt>
+# We rewrite the href to name.html — no new anchor needed, avoids nested <a>.
 linkify() {
   local html="$1"
   for page in "${ALL_PAGES[@]}"; do
-    # Only linkify inside <dt> tags to avoid touching prose text
-    html=$(printf '%s' "$html" | sed "s|<dt id=\"${page}\">|<dt id=\"${page}-cmd\">|g")
-    html=$(printf '%s' "$html" | sed "s|<b>${page}</b>\(</a>\)\?</dt>|<a href=\"${page}.html\"><b>${page}</b></a></dt>|g")
+    html=$(printf '%s' "$html" | sed "s|<a class=\"permalink\" href=\"#${page}\">|<a class=\"permalink\" href=\"${page}.html\">|g")
   done
   printf '%s' "$html"
 }
@@ -68,42 +68,11 @@ generate() {
     printf '<header class="site-header">\n<div class="header-inner">\n'
     printf '<a class="brand" href="https://fccanalyses.web.cern.ch/">FCCAnalyses</a>\n'
     printf '<nav class="breadcrumb">\n'
-    printf '<a href="index.html">Manual Pages</a>\n'
+    printf '<a href="../">Manual Pages</a>\n'
     printf '<span>›</span>\n'
     printf '<span class="current">%s</span>\n' "$base"
     printf '</nav>\n'
-    printf '<div class="ver-pick">\n'
-    printf '<label for="ver-select">Version</label>\n'
-    printf '<select id="ver-select">\n'
-    printf '<option value="latest">Latest</option>\n'
-    printf '<option value="dev">Dev</option>\n'
-    printf '<option value="pre-edm4hep1">pre-edm4hep1</option>\n'
-    printf '</select>\n'
-    printf '</div>\n'
     printf '</div>\n</header>\n'
-    printf '<script>\n'
-    printf '(function(){\n'
-    printf '  var KEY="fccanalyses-man-ver";\n'
-    printf '  var sel=document.getElementById("ver-select");\n'
-    printf '  var m=location.pathname.match(/\\/man\\/(latest|dev|pre-edm4hep1)\\//);\n'
-    printf '  var ver;\n'
-    printf '  if(m){\n'
-    printf '    ver=m[1];\n'
-    printf '    try{localStorage.setItem(KEY,ver);}catch(e){}\n'
-    printf '  } else {\n'
-    printf '    try{ver=localStorage.getItem(KEY)||"latest";}catch(e){ver="latest";}\n'
-    printf '  }\n'
-    printf '  sel.value=ver;\n'
-    printf '  sel.addEventListener("change",function(){\n'
-    printf '    var newVer=this.value;\n'
-    printf '    try{localStorage.setItem(KEY,newVer);}catch(e){}\n'
-    printf '    var m2=location.pathname.match(/\\/man\\/(?:latest|dev|pre-edm4hep1)\\/(.*)/);\n'
-    printf '    var file=m2?(m2[1]||"fccanalysis.html"):"fccanalysis.html";\n'
-    printf '    if(!file||file==="index.html") file="fccanalysis.html";\n'
-    printf '    location.href=location.origin+"/FCCAnalyses/man/"+newVer+"/"+file;\n'
-    printf '  });\n'
-    printf '})();\n'
-    printf '</script>\n'
     printf '<div class="layout">\n'
     sidebar "$base"
     printf '<main class="content">\n%s\n</main>\n</div>\n</body>\n</html>\n' "$body"
@@ -116,5 +85,5 @@ for f in *.1; do generate "$f" 1; done
 cd "$REPO_ROOT/man/man7"
 for f in *.7; do generate "$f" 7; done
 
-# index.html = fccanalysis landing page (listed first in sidebar)
-cp "$OUT/fccanalysis.html" "$OUT/index.html"
+# index.html redirects to fccanalysis.html so the version root has a landing page
+printf '<!DOCTYPE html>\n<html><head><meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url=fccanalysis.html">\n</head><body></body></html>\n' > "$OUT/index.html"
