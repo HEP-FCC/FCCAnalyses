@@ -20,7 +20,7 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / 'doc/migration'))
+sys.path.insert(0, str(REPO / 'doc/analyzer-reorganisation'))
 from symbols import module_symbols  # noqa: E402
 
 OLD_DIRS = ('analyzers/dataframe/FCCAnalyses', 'addons')
@@ -58,13 +58,15 @@ def old_tree_symbols(ref: str):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.strip().split('\n')[0])
     parser.add_argument('--map', type=Path,
-                        default=REPO / 'doc/migration/v0.15.0.yaml')
-    parser.add_argument('--old-ref', default='v0.14.0',
-                        help='git ref before the reorganisation (default: %(default)s)')
+                        default=REPO / 'doc/analyzer-reorganisation/analyzer-reorganisation.yaml')
+    parser.add_argument('--old-ref',
+                        help="git ref before the reorganisation (default: the map's old_version)")
     args = parser.parse_args()
 
     with open(args.map) as f:
         doc = yaml.safe_load(f)
+    if args.old_ref is None:
+        args.old_ref = doc['old_version']
     new = new_tree_symbols()
     errors = []
 
@@ -83,12 +85,12 @@ def main():
                 errors.append(f'header map {old_h}: {h} not found')
 
     md = args.map.with_suffix('.md')
-    generated = subprocess.run([sys.executable, str(REPO / 'doc/migration/generate_md.py'),
+    generated = subprocess.run([sys.executable, str(REPO / 'doc/analyzer-reorganisation/generate_md.py'),
                                 str(args.map)], check=True, capture_output=True,
                                text=True).stdout
     if not md.is_file() or md.read_text() != generated:
         errors.append(f'{md.name} is out of date: regenerate it with '
-                      'doc/migration/generate_md.py')
+                      'doc/analyzer-reorganisation/generate_md.py')
 
     old = old_tree_symbols(args.old_ref)
     if old is None:

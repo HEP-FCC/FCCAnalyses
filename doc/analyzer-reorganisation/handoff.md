@@ -1,9 +1,9 @@
-# Analyzer library reorganisation (v0.15.0): plan, decisions and handoff
+# Analyzer library reorganisation: plan, decisions and handoff
 
 This page records why and how the analyzer library was reorganised on the
 `dev` branch, the decisions taken along the way, and what is left to do. The
-per-symbol record of what moved where is in [`v0.15.0.yaml`](v0.15.0.yaml),
-with a readable version in [`v0.15.0.md`](v0.15.0.md).
+per-symbol record of what moved where is in [`analyzer-reorganisation.yaml`](analyzer-reorganisation.yaml),
+with a readable version in [`analyzer-reorganisation.md`](analyzer-reorganisation.md).
 
 ## Motivation
 
@@ -147,7 +147,7 @@ python python/migrate_analysis.py my_analysis/
 python python/migrate_analysis.py -i my_analysis/
 
 # regenerate the guide after editing the map, and check the map
-python doc/migration/generate_md.py doc/migration/v0.15.0.yaml > doc/migration/v0.15.0.md
+python doc/analyzer-reorganisation/generate_md.py doc/analyzer-reorganisation/analyzer-reorganisation.yaml > doc/analyzer-reorganisation/analyzer-reorganisation.md
 python tests/scripts/check_migration_map.py
 ```
 

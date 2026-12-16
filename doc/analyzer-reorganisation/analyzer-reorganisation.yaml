@@ -1,4 +1,5 @@
-version: v0.15.0
+old_version: v0.14.0
+new_version: null  # next release, number to be decided
 notes:
 - Analyzers live in analyzers/FCCAnalyses/, where the directory mirrors the namespace; headers are included
   as "FCCAnalyses/<path>.h".
