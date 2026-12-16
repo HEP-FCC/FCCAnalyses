@@ -59,8 +59,8 @@ ONNXRuntime::ONNXRuntime(const std::string& model_path, const std::vector<std::s
 ONNXRuntime::~ONNXRuntime() {}
 
 template <typename T>
-ONNXRuntime::Tensor<T> ONNXRuntime::run(Tensor<T>& input,
-                                        const Tensor<long>& input_shapes,
+ONNXRuntime::Tensor<T> ONNXRuntime::run(Tensor<T> &input,
+                                        const Tensor<int64_t> &input_shapes,
                                         unsigned long long batch_size) const {
   std::vector<Ort::Value> tensors_in;
   for (const auto& name : input_node_strings_) {
@@ -119,6 +119,8 @@ size_t ONNXRuntime::variablePos(const std::string& name) const {
   return iter - input_names_.begin();
 }
 
-template ONNXRuntime::Tensor<float> ONNXRuntime::run(Tensor<float>&, const Tensor<long>&, unsigned long long) const;
+template ONNXRuntime::Tensor<float> ONNXRuntime::run(Tensor<float> &,
+                                                     const Tensor<int64_t> &,
+                                                     unsigned long long) const;
 
 } // namespace FCCAnalyses::ML
