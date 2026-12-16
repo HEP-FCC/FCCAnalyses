@@ -71,6 +71,22 @@ jobs:
           source ${{ matrix.STACK }}; \
           cd build; \
           ninja -k0 && ctest --output-on-failure'
+    - name: Smoke-test the installed Higgs tutorial
+      if: >-
+        matrix.OS == 'alma9' &&
+        matrix.STACK == '/cvmfs/sw.hsf.org/key4hep/setup.sh' &&
+        vars.HIGGS_TUTORIAL_FIXTURE_BASE_URL != '' &&
+        (github.base_ref == 'dev' || github.base_ref == 'master' ||
+         github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/master')
+      timeout-minutes: 10
+      env:
+        HIGGS_TUTORIAL_FIXTURE_BASE_URL: ${{ vars.HIGGS_TUTORIAL_FIXTURE_BASE_URL }}
+      run: >-
+        docker exec --workdir /Package --env HIGGS_TUTORIAL_FIXTURE_BASE_URL container /bin/bash -c '
+          source ${{ matrix.STACK }} &&
+          source ./setup.sh &&
+          python3 tests/integration/smoke_higgs_tutorial.py install/share/tutorials/3-1-higgs-analysis
+        '
     - name: Test using local Setup.sh
       run: |
         docker exec container /bin/bash -c 'cd ./Package; \

@@ -261,9 +261,7 @@ class JetFlavourHelper:
             self.get_weight_str += "{},".format(var)
         self.get_weight_str = "{})".format(self.get_weight_str[:-1])
 
-        from ROOT import JetFlavourUtils
-
-        weaver = JetFlavourUtils.setup_weaver(
+        ROOT.FCCAnalyses.Jets.Flavour.setup_weaver(
             onnxCfg,  # name of the trained model exported
             jsonCfg,  # .json file produced by weaver during training
             initvars,

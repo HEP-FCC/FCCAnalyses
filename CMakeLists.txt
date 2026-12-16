@@ -165,6 +165,7 @@ file(GLOB _man_files_7 man/man7/*.7)
 install(FILES ${_man_files_7} DESTINATION ${CMAKE_INSTALL_PREFIX}/share/man/man7)
 
 install(DIRECTORY examples DESTINATION ${CMAKE_INSTALL_PREFIX}/share/examples)
+install(DIRECTORY tutorials/ DESTINATION "${CMAKE_INSTALL_PREFIX}/share/tutorials")
 
 #--- Descend into subdirectories ----------------------------------------------
 
