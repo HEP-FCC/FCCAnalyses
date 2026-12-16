@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 '''
-Rewrite analysis scripts and headers for the analyzer library reorganisation
-of FCCAnalyses v0.15.0.
+Rewrite analysis scripts and headers written for FCCAnalyses v0.14.0 for the
+analyzer library reorganisation.
 
 Rewrites qualified analyzer names, `#include`s, add-on Python imports and
 `using namespace` lines according to the migration map, and reports symbols
@@ -35,11 +35,11 @@ OLD_LIBS = ('libFastJet', 'libONNXRuntime', 'libTMVAHelper', 'libWeaver')
 def default_map() -> Path:
     '''Locate the migration map in a source checkout or an installation.'''
     base = Path(__file__).resolve().parent.parent
-    for cand in (base / 'doc/migration/v0.15.0.yaml',
-                 base / 'share/migration/v0.15.0.yaml'):
+    for cand in (base / 'doc/analyzer-reorganisation/analyzer-reorganisation.yaml',
+                 base / 'share/migration/analyzer-reorganisation.yaml'):
         if cand.is_file():
             return cand
-    return base / 'doc/migration/v0.15.0.yaml'
+    return base / 'doc/analyzer-reorganisation/analyzer-reorganisation.yaml'
 
 
 class Migrator:
