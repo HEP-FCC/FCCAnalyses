@@ -134,7 +134,6 @@ target_link_libraries(FCCAnalyses PUBLIC
                       TBB::tbb
                       ${FASTJET_LIBRARIES}
                       ${DELPHES_LIBRARY}
-                      gfortran # todo: why necessary?
 )
 
 # Prefer the RPATH over LD_LIBRARY_PATH, so that a different FastJet build

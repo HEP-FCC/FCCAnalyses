@@ -36,7 +36,7 @@ set(filter_tests "")
 
 add_executable(bench algorithms.cpp myutils.cpp)
 add_dependencies(bench FCCAnalyses)
-target_link_libraries(bench PUBLIC FCCAnalyses gfortran PRIVATE Catch2::Catch2WithMain)
+target_link_libraries(bench PUBLIC FCCAnalyses PRIVATE Catch2::Catch2WithMain)
 
 include(Catch)
 catch_discover_tests(bench
