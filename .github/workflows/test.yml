@@ -78,7 +78,6 @@ jobs:
         vars.HIGGS_TUTORIAL_FIXTURE_BASE_URL != '' &&
         (github.base_ref == 'dev' || github.base_ref == 'master' ||
          github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/master')
-      continue-on-error: true
       timeout-minutes: 10
       env:
         HIGGS_TUTORIAL_FIXTURE_BASE_URL: ${{ vars.HIGGS_TUTORIAL_FIXTURE_BASE_URL }}
