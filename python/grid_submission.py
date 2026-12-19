@@ -10,6 +10,7 @@ import logging
 import math
 import os
 from pathlib import Path, PurePosixPath
+import re
 import subprocess
 import tarfile
 import tempfile
@@ -46,6 +47,8 @@ from submission import (
 
 LOGGER = logging.getLogger('FCCAnalyses.grid_submission')
 KEY4HEP_ROOT = Path('/cvmfs/sw.hsf.org/key4hep')
+_RAW_STRING_START_RE = re.compile(r'(?:u8|u|U|L)?R"([^\s()\\]{0,16})\(')
+_QUOTED_INCLUDE_RE = re.compile(r'^#\s*include\s*"([^"\r\n]*)"')
 
 class GridSubmissionError(ValueError):
     '''Raised when frontend grid-submission validation fails.'''
@@ -359,12 +362,191 @@ def _require_grid_urls(input_urls: list[str]) -> None:
             )
 
 
+def _consume_raw_string_end(text: str, start: int, delimiter: str) -> int:
+    '''Return the index right after a raw string closing delimiter, or len(text).'''
+    closing = f'){delimiter}"'
+    end = text.find(closing, start)
+    return end + len(closing) if end != -1 else len(text)
+
+
+def _scan_cpp_quoted_includes(text: str) -> list[str]:
+    '''Extract quoted #include targets outside C/C++ comments and literals.'''
+    collapsed = text.replace('\\\r\n', '').replace('\\\n', '')
+    includes: list[str] = []
+    index = 0
+    length = len(collapsed)
+    at_line_start = True
+
+    while index < length:
+        char = collapsed[index]
+        if char == '\n':
+            at_line_start = True
+            index += 1
+            continue
+        if char in (' ', '\t', '\r'):
+            index += 1
+            continue
+        if collapsed.startswith('//', index):
+            newline = collapsed.find('\n', index + 2)
+            index = newline if newline != -1 else length
+            continue
+        if collapsed.startswith('/*', index):
+            end = collapsed.find('*/', index + 2)
+            segment = collapsed[index + 2:] if end == -1 else collapsed[index + 2:end]
+            if '\n' in segment:
+                at_line_start = True
+            index = end + 2 if end != -1 else length
+            continue
+
+        if char == '#' and at_line_start:
+            directive_chars = ['#']
+            index += 1
+            while index < length and collapsed[index] != '\n':
+                if collapsed.startswith('//', index):
+                    newline = collapsed.find('\n', index + 2)
+                    index = newline if newline != -1 else length
+                    break
+                if collapsed.startswith('/*', index):
+                    end = collapsed.find('*/', index + 2)
+                    if end == -1:
+                        index = length
+                        break
+                    directive_chars.append(' ')
+                    index = end + 2
+                    continue
+                directive_chars.append(collapsed[index])
+                index += 1
+            match = _QUOTED_INCLUDE_RE.match(''.join(directive_chars))
+            if match is not None:
+                includes.append(match.group(1))
+            at_line_start = False
+            continue
+
+        raw_match = _RAW_STRING_START_RE.match(collapsed, index)
+        if raw_match is not None and (
+            index == 0
+            or not (collapsed[index - 1].isalnum() or collapsed[index - 1] == '_')
+        ):
+            index = _consume_raw_string_end(
+                collapsed, raw_match.end(), raw_match.group(1)
+            )
+            at_line_start = False
+            continue
+
+        if char in ('"', "'"):
+            quote = char
+            index += 1
+            while index < length:
+                current = collapsed[index]
+                if current == '\\':
+                    index += 2
+                    continue
+                index += 1
+                if current == quote or current == '\n':
+                    break
+            at_line_start = False
+            continue
+
+        at_line_start = False
+        index += 1
+
+    return includes
+
+
+def _normalize_relative_posix(
+    base_dir: PurePosixPath,
+    target: str,
+) -> PurePosixPath | None:
+    '''Normalize target relative to base_dir under analysis root, or None on escape.'''
+    parts = [part for part in base_dir.parts if part != '.']
+    for part in PurePosixPath(target).parts:
+        if part == '..':
+            if not parts:
+                return None
+            parts.pop()
+            continue
+        parts.append(part)
+    return PurePosixPath(*parts) if parts else None
+
+
+def _validate_include_target_file(
+    analysis_directory: Path,
+    candidate_path: Path,
+    display_name: str,
+) -> Path:
+    '''Resolve one local helper file and ensure it stays within analysis_directory.'''
+    try:
+        source_path = candidate_path.resolve(strict=True)
+        source_path.relative_to(analysis_directory)
+    except (FileNotFoundError, OSError, ValueError) as error:
+        raise GridSubmissionError(
+            f'Analysis include file is missing or outside the analysis directory: '
+            f'{display_name}'
+        ) from error
+    if not source_path.is_file():
+        raise GridSubmissionError(f'Analysis include is not a file: {display_name}')
+    return source_path
+
+
+def _resolve_nested_local_include(
+    analysis_directory: Path,
+    including_rel: str,
+    target: str,
+) -> tuple[str, Path] | None:
+    '''Validate a quoted #include target and return (arcname, path) if local.'''
+    if not target or '\x00' in target:
+        raise GridSubmissionError(
+            f'Analysis helper {including_rel} contains an invalid '
+            f'#include path: {target!r}'
+        )
+    if PurePosixPath(target).is_absolute() or Path(target).is_absolute():
+        raise GridSubmissionError(
+            f'Analysis helper {including_rel} includes an absolute path, '
+            f'which is not supported for grid submission: {target}'
+        )
+
+    including_dir_rel = PurePosixPath(including_rel).parent
+    normalized_rel = _normalize_relative_posix(including_dir_rel, target)
+    if normalized_rel is None:
+        raise GridSubmissionError(
+            f'Analysis helper {including_rel} includes a path outside '
+            f'the analysis directory: {target}'
+        )
+
+    target_posix = PurePosixPath(target)
+    enclosing_candidate = analysis_directory / including_dir_rel / target_posix
+    if enclosing_candidate.is_symlink() or enclosing_candidate.exists():
+        resolved = _validate_include_target_file(
+            analysis_directory, enclosing_candidate, f'{including_rel}: {target}'
+        )
+        return normalized_rel.as_posix(), resolved
+
+    is_explicit_relative = (
+        target == '.'
+        or target.startswith(('./', '../'))
+        or '..' in target_posix.parts
+    )
+    if is_explicit_relative:
+        raise GridSubmissionError(
+            f'Analysis helper {including_rel} includes a missing local file: {target}'
+        )
+
+    root_candidate = analysis_directory / target_posix
+    if root_candidate.is_symlink() or root_candidate.exists():
+        resolved = _validate_include_target_file(
+            analysis_directory, root_candidate, f'{including_rel}: {target}'
+        )
+        return target_posix.as_posix(), resolved
+
+    return None
+
+
 def _create_analysis_include_archive(
     analysis_script: Path,
     analysis_class: Any,
     archive_path: Path | None,
 ) -> Path | None:
-    '''Archive Analysis.include_paths while preserving analysis-relative paths.'''
+    '''Archive Analysis.include_paths and transitive local helper includes.'''
     include_paths = getattr(analysis_class, 'include_paths', None)
     if not include_paths:
         return None
@@ -372,8 +554,11 @@ def _create_analysis_include_archive(
         raise GridSubmissionError('Analysis.include_paths must be a list of paths.')
 
     analysis_directory = analysis_script.parent.resolve()
-    resolved_includes = []
-    seen_paths = set()
+    resolved_includes: list[tuple[str, Path]] = []
+    explicit_paths: set[str] = set()
+    staged_paths: set[str] = set()
+    pending: list[tuple[str, Path]] = []
+
     for value in include_paths:
         if not isinstance(value, str) or not value:
             raise GridSubmissionError(
@@ -385,22 +570,42 @@ def _create_analysis_include_archive(
                 f'Analysis include path must stay below the analysis directory: {value}'
             )
         normalized_path = relative_path.as_posix()
-        if normalized_path in seen_paths:
+        if normalized_path in explicit_paths:
             raise GridSubmissionError(
                 f'Analysis.include_paths contains a duplicate path: {value}'
             )
-        seen_paths.add(normalized_path)
+        explicit_paths.add(normalized_path)
+        source_path = _validate_include_target_file(
+            analysis_directory,
+            analysis_directory / relative_path,
+            value,
+        )
+        staged_paths.add(normalized_path)
+        entry = (normalized_path, source_path)
+        resolved_includes.append(entry)
+        pending.append(entry)
+
+    index = 0
+    while index < len(pending):
+        current_rel, current_path = pending[index]
+        index += 1
         try:
-            source_path = (analysis_directory / relative_path).resolve(strict=True)
-            source_path.relative_to(analysis_directory)
-        except (FileNotFoundError, ValueError) as error:
+            header_text = current_path.read_bytes().decode('utf-8', errors='replace')
+        except OSError as error:
             raise GridSubmissionError(
-                f'Analysis include file is missing or outside the analysis directory: '
-                f'{value}'
+                f'Cannot read analysis include file {current_rel}: {error}'
             ) from error
-        if not source_path.is_file():
-            raise GridSubmissionError(f'Analysis include is not a file: {value}')
-        resolved_includes.append((normalized_path, source_path))
+        for target in _scan_cpp_quoted_includes(header_text):
+            nested = _resolve_nested_local_include(
+                analysis_directory, current_rel, target
+            )
+            if nested is None:
+                continue
+            nested_rel = nested[0]
+            if nested_rel not in staged_paths:
+                staged_paths.add(nested_rel)
+                resolved_includes.append(nested)
+                pending.append(nested)
 
     try:
         with tarfile.open(archive_path, 'w:gz') as archive:
