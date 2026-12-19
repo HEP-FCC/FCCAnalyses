@@ -13,8 +13,12 @@ from inspect import signature
 import ROOT  # type: ignore
 import cppyy
 from anascript import get_element, get_element_dict, get_attribute
+from input_resolver import (
+    InputResolutionError, read_input_file_list, redact_input_query, resolve_inputs,
+)
 from sample import get_process_info, get_process_dict
-from sample import get_subfile_list, get_chunk_list
+from sample import (get_subfile_list, get_chunk_list, get_event_entries,
+                    convert_eos_path_to_xrootd)
 from utils import generate_graph, save_benchmark
 from run_fccanalysis import run_fccanalysis
 
@@ -158,34 +162,6 @@ def run_rdf(rdf_module,
 
 
 # _____________________________________________________________________________
-def apply_filepath_rewrites(filepath: str) -> str:
-    '''
-    Apply path rewrites if applicable.
-    '''
-    # Stripping leading and trailing white spaces
-    filepath_stripped = filepath.strip()
-    # Stripping leading and trailing slashes
-    filepath_stripped = filepath_stripped.strip('/')
-
-    # Splitting the path along slashes
-    filepath_splitted = filepath_stripped.split('/')
-
-    if len(filepath_splitted) > 1 and filepath_splitted[0] == 'eos':
-        if filepath_splitted[1] == 'experiment':
-            filepath = 'root://eospublic.cern.ch//' + filepath_stripped
-        elif filepath_splitted[1] == 'user':
-            filepath = 'root://eosuser.cern.ch//' + filepath_stripped
-        elif 'home-' in filepath_splitted[1]:
-            filepath = 'root://eosuser.cern.ch//eos/user/' + \
-                       filepath_stripped.replace('eos/home-', '')
-        else:
-            LOGGER.warning('Unknown EOS path type!\nPlease check with the '
-                           'developers as this might impact performance of '
-                           'the analysis.')
-    return filepath
-
-
-# _____________________________________________________________________________
 def run_local(rdf_module, infile_list, args):
     '''
     Run analysis locally.
@@ -200,15 +176,17 @@ def run_local(rdf_module, infile_list, args):
     nevents_local = 0
     for filepath in infile_list:
 
-        filepath = apply_filepath_rewrites(filepath)
+        filepath = convert_eos_path_to_xrootd(filepath)
 
         file_list.push_back(filepath)
-        info_msg += f'\t- {filepath}\n'
+        display_path = redact_input_query(filepath)
+        info_msg += f'\t- {display_path}\n'
         try:
             infile = ROOT.TFile.Open(filepath, 'READ')
         except OSError as excp:
             LOGGER.error('While opening input file:\n%s\nan error '
-                         'occurred:\n%s\nAborting...', filepath, excp)
+                         'occurred:\n%s\nAborting...', display_path,
+                         str(excp).replace(filepath, display_path))
             sys.exit(3)
 
         try:
@@ -217,10 +195,10 @@ def run_local(rdf_module, infile_list, args):
             pass
 
         try:
-            nevents_local += infile.Get("events").GetEntries()
-        except AttributeError:
-            LOGGER.error('Input file:\n%s\nis missing events TTree!\n'
-                         'Aborting...', filepath)
+            nevents_local += get_event_entries(infile)
+        except KeyError:
+            LOGGER.error('Input file:\n%s\nis missing events TTree or RNTuple!\n'
+                         'Aborting...', display_path)
             infile.Close()
             sys.exit(3)
         infile.Close()
@@ -330,12 +308,20 @@ def run_stages(args, rdf_module, anapath):
 
     # Check if files are specified, and if so run the analysis on it/them (this
     # will exit after)
-    if len(args.files_list) > 0:
+    if args.input is not None or args.input_file_list is not None:
+        try:
+            if args.input is not None:
+                input_files = resolve_inputs(args.input)
+            else:
+                input_files = read_input_file_list(args.input_file_list)
+        except InputResolutionError as error:
+            LOGGER.error('%s\nAborting...', error)
+            sys.exit(3)
         LOGGER.info('Running over files provided in command line argument...')
         directory, _ = os.path.split(args.output)
         if directory:
             os.system(f'mkdir -p {directory}')
-        run_local(rdf_module, args.files_list, args)
+        run_local(rdf_module, input_files, args)
         sys.exit(0)
 
     # Check if the process list is specified
@@ -432,7 +418,8 @@ def run_histmaker(args, rdf_module, anapath):
         LOGGER.error('Key4hep stack not setup!\nAborting...')
         sys.exit(3)
     k4h_stack_env = os.environ['KEY4HEP_STACK']
-    if 'sw-nightlies.hsf.org' in k4h_stack_env:
+    if ('sw-nightlies.hsf.org' in k4h_stack_env
+            or 'sft-nightlies.cern.ch' in k4h_stack_env):
         key4hep_stack = 'nightlies'
     elif 'sw.hsf.org' in k4h_stack_env:
         key4hep_stack = 'release'
@@ -440,12 +427,14 @@ def run_histmaker(args, rdf_module, anapath):
         LOGGER.error('Key4hep stack not recognized!\nAborting...')
         sys.exit(3)
 
-    if 'almalinux9' in k4h_stack_env:
+    if 'almalinux9' in k4h_stack_env or '-el9-' in k4h_stack_env:
         key4hep_os = 'alma9'
-    elif 'ubuntu22' in k4h_stack_env:
-        key4hep_os = 'ubuntu22'
+    elif 'almalinux10' in k4h_stack_env or '-el10-' in k4h_stack_env:
+        key4hep_os = 'alma10'
     elif 'ubuntu24' in k4h_stack_env:
         key4hep_os = 'ubuntu24'
+    elif 'ubuntu26' in k4h_stack_env:
+        key4hep_os = 'ubuntu26'
     else:
         LOGGER.error('Key4hep OS not recognized!\nAborting...')
         sys.exit(3)
@@ -529,15 +518,20 @@ def run_histmaker(args, rdf_module, anapath):
         nevents_meta = 0
         for file_name in file_list:
             if not args.use_data_source:
-                file_name = apply_filepath_rewrites(file_name)
+                file_name = convert_eos_path_to_xrootd(file_name)
             file_list_root.push_back(file_name)
             # Skip check for processed events in case of first stage
             if get_element(rdf_module, "prodTag") is None:
                 infile = ROOT.TFile.Open(str(file_name), 'READ')
-                for key in infile.GetListOfKeys():
-                    if 'eventsProcessed' == key.GetName():
-                        nevents_meta += infile.eventsProcessed.GetVal()
-                        break
+                
+                # Fetch parameter directly to bypass PyROOT dynamic lookup
+                events_param = infile.Get("eventsProcessed")
+                
+                if events_param:
+                    nevents_meta += events_param.GetVal()
+                else:
+                    LOGGER.debug('Missing "eventsProcessed" in %s! Cross-section scaling may fall back to filtered event count.', file_name)
+                
                 infile.Close()
             if args.test:
                 break
@@ -683,18 +677,10 @@ def run_histmaker(args, rdf_module, anapath):
     LOGGER.info(info_msg)
 
 
-def run(parser):
+def run(args):
     '''
     Set things in motion.
     '''
-
-    try:
-        dash_dash_index = sys.argv.index('--')
-        args = parser.parse_args(sys.argv[1:dash_dash_index])
-        args.remaining = sys.argv[dash_dash_index+1:]
-    except ValueError:
-        args = parser.parse_args()
-        args.remaining = []
 
     if not hasattr(args, 'command'):
         LOGGER.error('Error occurred during sub-command routing!\nAborting...')
@@ -703,6 +689,20 @@ def run(parser):
     if args.command != 'run':
         LOGGER.error('Unknown sub-command "%s"!\nAborting...')
         sys.exit(3)
+
+    if args.test:
+        if args.input is not None:
+            LOGGER.warning('--input has no effect with --test.')
+        elif args.input_file_list is not None:
+            LOGGER.warning('--input-file-list has no effect with --test.')
+
+    if args.deprecated_no_filepath_rewrites:
+        LOGGER.warning('--no-filepath-rewrites is deprecated; '
+                       'use --use-eos-mount instead.')
+        args.use_xrootd = False
+    elif args.deprecated_apply_filepath_rewrites:
+        LOGGER.warning('--apply-filepath-rewrites is deprecated. Supported EOS '
+                       'paths are converted to XRootD URLs by default.')
 
     # Work with absolute path of the analysis script
     anapath = os.path.abspath(args.anascript_path)
@@ -735,6 +735,10 @@ def run(parser):
         if verbosity:
             LOGGER.debug('Setting verbosity level "kDebug+10" for '
                          'RDataFrame...')
+
+    # Load real FastJet before Delphes gets pulled in via libFCCAnalyses,
+    # so ClusterSequence calls don't resolve into Delphes' bundled copy.
+    ROOT.gSystem.Load("libFastJet")
 
     # Load the pre-compiled analyzers
     LOGGER.info('Loading analyzers from libFCCAnalyses...')
@@ -782,9 +786,6 @@ def run(parser):
     # Adjustments for the old approaches
     if args.progress_bar is None:
         args.progress_bar = True
-
-    if args.files_list is None:
-        args.files_list = []
 
     if get_element(rdf_module, 'graph', False):
         args.graph = True

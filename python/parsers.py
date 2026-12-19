@@ -3,6 +3,61 @@ Parsers for the fccanalysis sub-commands
 '''
 
 import argparse
+import sys
+
+
+def parse_command_arguments(parser: argparse.ArgumentParser) -> argparse.Namespace:
+    '''Parse the command once and retain custom analysis arguments after --.'''
+    arguments = sys.argv[1:]
+    framework_arguments = arguments[:arguments.index('--')] if '--' in arguments else arguments
+    if 'submit' in framework_arguments and any(
+        argument == '--where' or argument.startswith(('--where=', '-w'))
+        for argument in framework_arguments
+    ):
+        parser.error(
+            "'fccanalysis submit --where' (or '-w') is no longer supported.\n"
+            'Select the backend as a subcommand:\n'
+            '  fccanalysis submit ht-condor analysis.py\n'
+            '  fccanalysis submit grid analysis.py [grid options]\n'
+            "See 'fccanalysis submit --help' for available backends."
+        )
+    args = parser.parse_args(framework_arguments)
+    if args.command == 'run' and args.test_file is not None and not args.test:
+        parser.error('--test-file requires --test')
+
+    try:
+        separator_index = arguments.index('--')
+    except ValueError:
+        if not hasattr(args, 'remaining'):
+            args.remaining = []
+        return args
+
+    args.remaining = arguments[separator_index + 1:]
+    accepts_custom_arguments = args.command in {'run', 'submit'}
+    if args.remaining and not accepts_custom_arguments:
+        parser.error('arguments after -- are only supported by run and submit')
+    return args
+
+
+def _positive_integer(value):
+    '''Parse a positive integer command-line value.'''
+    try:
+        parsed = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(
+            f'expected an integer, got {value!r}'
+        ) from error
+    if parsed <= 0:
+        raise argparse.ArgumentTypeError('value must be greater than zero')
+    return parsed
+
+
+def _nonzero_integer(value):
+    '''Parse a nonzero integer command-line value.'''
+    parsed = int(value)
+    if parsed == 0:
+        raise argparse.ArgumentTypeError('thread count must not be zero')
+    return parsed
 
 
 def setup_build_parser(parser):
@@ -81,17 +136,154 @@ def setup_submit_parser(parser):
     '''
     Define command line arguments for the submit sub-command.
     '''
-    parser.add_argument('anascript_path',
-                        type=str,
-                        help='path to the analysis script')
-    parser.add_argument('-w', '--where',
-                        type=str,
-                        choices=['ht-condor', 'slurm', 'grid'],
-                        default='ht-condor',
-                        help='where to submit the analysis')
-    parser.add_argument('remaining', nargs=argparse.REMAINDER)
+    submit_parsers = parser.add_subparsers(
+        title='submission backends',
+        dest='where',
+        required=True
+    )
 
+    # Sub-parser for HTCondor
+    htcondor_parser = submit_parsers.add_parser(
+        'ht-condor',
+        help='submit through HTCondor',
+        description='Submit an FCCAnalyses run through HTCondor.',
+        epilog=(
+            'Arguments after -- are passed as custom arguments to Analysis '
+            'on every planned worker job.'
+        ),
+    )
+    htcondor_parser.add_argument(
+        'anascript_path',
+        type=str,
+        help='path to the analysis script'
+    )
 
+    # Sub-parser for DIRAC-managed grid
+    grid_parser = submit_parsers.add_parser(
+        'grid',
+        help='submit through the DIRAC-managed grid',
+        description='Submit an FCCAnalyses run to the DIRAC-managed grid.',
+        epilog=(
+            'Arguments after -- are passed as custom arguments to Analysis '
+            'on every planned worker job.'
+        ),
+    )
+    setup_grid_submit_parser(grid_parser)
+
+    # Sub-parser for Slurm (not yet implemented)
+    submit_parsers.add_parser(
+        'slurm',
+        help='submit through Slurm (not yet implemented)',
+        description='Submission through Slurm is not yet implemented.'
+    )
+# _____________________________________________________________________________
+def setup_grid_submit_parser(parser):
+    '''Define arguments accepted by the DIRAC grid backend.'''
+    parser.add_argument('anascript_path', help='path to analysis script')
+    parser.add_argument(
+        '--force', action='store_true',
+        help='automatically confirm grid submission and deletion of conflicting '
+             'output files; use with caution'
+    )
+    input_mode = parser.add_mutually_exclusive_group()
+    input_mode.add_argument(
+        '--input',
+        default=None,
+        nargs='+',
+        metavar='INPUT_PATH',
+        help='remote file or directory path(s)'
+    )
+    input_mode.add_argument(
+        '--input-file-list',
+        default=None,
+        metavar='LIST_FILE',
+        help='text file containing physical remote input paths'
+    )
+    input_mode.add_argument(
+        '--input-lfn-list',
+        default=None,
+        metavar='LFN_LIST',
+        help='text file containing one DIRAC LFN per line'
+    )
+    parser.add_argument(
+        '-o', '--output',
+        type=str,
+        metavar='OUTPUT_FILE',
+        default='output.root',
+        help='base output ROOT filename (suffixed per job)'
+    )
+    parser.add_argument(
+        '--output-dir',
+        metavar='OUTPUT_DIR',
+        default=None,
+        help='output directory relative to your DIRAC catalogue root (default: root)'
+    )
+    parser.add_argument(
+        '--output-se',
+        default=None,
+        metavar='STORAGE_ELEMENT',
+        help='override the DIRAC-selected storage element for output files'
+    )
+    grouping = parser.add_mutually_exclusive_group()
+    grouping.add_argument(
+        '--files-per-job',
+        type=_positive_integer,
+        default=None,
+        metavar='COUNT',
+        help='number of input files processed by each grid job; overrides '
+            'sample n-chunks when supplied'
+    )
+    grouping.add_argument(
+        '--n-chunks',
+        dest='n_chunks',
+        type=_positive_integer,
+        default=None,
+        metavar='COUNT',
+        help='requested number of jobs/output chunks; overrides '
+            'sample n-chunks when supplied'
+    )
+    parser.add_argument(
+        '--sample-name',
+        default=None,
+        metavar='NAME',
+        help='optional label for a direct CLI input sample and its output file'
+    )
+    parser.add_argument(
+        '--site',
+        default=None,
+        metavar='SITE',
+        help='restrict jobs to this DIRAC computing site'
+    )
+    parser.add_argument(
+        '--mode',
+        choices=('wms', 'local'),
+        default='wms',
+        help='submit to the WMS or execute through local DIRAC mode (default: wms)'
+    )
+    parser.add_argument(
+        '--ship-local-build',
+        action='store_true',
+        help='ship the active locally built FCCAnalyses installation'
+    )
+    parser.add_argument(
+        '--output-format',
+        choices=('ttree', 'rntuple'),
+        default=None,
+        help='choose the output ROOT file format used by each worker'
+    )
+    parser.add_argument(
+        '-j', '--ncpus', '--n-threads',
+        type=_nonzero_integer,
+        default=None,
+        help='threads per job (currently limited to 1; default: '
+             'Analysis.n_threads, otherwise 1)'
+    )
+    parser.add_argument(
+        '--stride',
+        type=_positive_integer,
+        default=None,
+        help='stride used by each worker; overrides a sample stride'
+    )
 # _____________________________________________________________________________
 def setup_run_parser(parser):
     '''
@@ -108,6 +300,13 @@ def setup_run_parser(parser):
         help='global output directory'
     )
     parser.add_argument(
+        '--output-format',
+        choices=('ttree', 'rntuple'),
+        default=None,
+        help='choose the output ROOT file format (default: follow the events '
+             'TTree or RNTuple format in the first input file)'
+    )
+    parser.add_argument(
         '-j', '--ncpus', '--n-threads',
         type=int,
         default=None,
@@ -120,42 +319,40 @@ def setup_run_parser(parser):
         help='analysis name, mostly used for the output path'
     )
 
-    # File-path rewrites
-    filepath_rewrites_group = parser.add_mutually_exclusive_group()
-    filepath_rewrites_group.add_argument(
-        '--apply-filepath-rewrites',
-        action='store_true',
-        default=None,
-        help='Apply path rewrites for files stored on shared file systems',
-        dest='apply_filepath_rewrites'
-    )
-    filepath_rewrites_group.add_argument(
-        '--no-filepath-rewrites',
+    eos_access_group = parser.add_mutually_exclusive_group()
+    eos_access_group.add_argument(
+        '--use-eos-mount',
         action='store_false',
         default=None,
-        help='Do not apply path rewrites for files stored on shared file '
-             'systems',
-        dest='apply_filepath_rewrites'
+        help='Do not convert /eos/... paths to XRootD URLs for discovery or '
+             'processing (modern Analysis scripts only)',
+        dest='use_xrootd'
+    )
+    eos_access_group.add_argument(
+        '--no-filepath-rewrites',
+        action='store_true',
+        help=argparse.SUPPRESS,
+        dest='deprecated_no_filepath_rewrites'
+    )
+    eos_access_group.add_argument(
+        '--apply-filepath-rewrites',
+        action='store_true',
+        help=argparse.SUPPRESS,
+        dest='deprecated_apply_filepath_rewrites'
     )
 
     # Independent sample
     independent_sample_group = parser.add_argument_group('Independent sample')
-    independent_sample_group.add_argument(
+    input_source_group = independent_sample_group.add_mutually_exclusive_group()
+    input_source_group.add_argument(
         '-i', '--input',
         default=None,
         nargs='+',
-        metavar='INPUT_FILE',
+        metavar='INPUT_PATH',
         help='location(s) of the input ROOT file(s)'
     )
-    independent_sample_group.add_argument(
-        '--files-list',
-        default=None,
-        nargs='+',
-        metavar='INPUT_FILE',
-        help='[DEPRECATED] location(s) of the input ROOT file(s)'
-    )
-    independent_sample_group.add_argument(
-        '-f', '--input-file-list',
+    input_source_group.add_argument(
+        '--input-file-list',
         type=str,
         default=None,
         metavar='LIST_FILE',
@@ -174,23 +371,25 @@ def setup_run_parser(parser):
         default=None,
         help='sample name, mostly used for the output path'
     )
-    independent_sample_group.add_argument(
+    parser.add_argument(
         '--n-chunks',
-        type=int,
+        dest='n_chunks',
+        type=_positive_integer,
         default=None,
-        help='number of output chunks'
+        help='number of output chunks per sample; overrides sample n-chunks'
     )
     parser.add_argument(
-        '--nevents', '--n-events',
+        '--n-events', '--nevents',
+        dest='nevents',
         type=int,
         default=None,
         help='specify max number of events to process'
     )
     parser.add_argument(
         '--stride',
-        type=int,
+        type=_positive_integer,
         default=None,
-        help='specify how to stride through the events'
+        help='stride through events; overrides sample stride'
     )
 
     # Testing
@@ -205,7 +404,7 @@ def setup_run_parser(parser):
         '--test-file',
         type=str,
         default=None,
-        help='test file to use'
+        help='test file for modern Analysis scripts (requires --test)'
     )
 
     test_group.add_argument(

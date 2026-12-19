@@ -11,11 +11,20 @@ import argparse
 from typing import Any, Optional, Union
 
 import ROOT  # type: ignore
+from anascript import get_sample_input_source, has_script_input, validate_n_threads
 from anascript import validate_analysis_class, validate_sample_list
-from sample import get_file_list, get_subfile_list, get_chunk_list
-from sample import get_files_in_dir, get_files_in_yaml
+from input_resolver import (
+    InputResolutionError,
+    ensure_unique_inputs,
+    join_input_path,
+    normalize_input_path,
+    read_input_file_list,
+    resolve_directory,
+    resolve_inputs,
+)
+from sample import get_subfile_list, get_chunk_list, get_files_in_yaml
 from sample import get_file_quantities
-from sample import apply_filepath_rewrites
+from sample import convert_eos_path_to_xrootd
 from utils import save_benchmark
 from job import Job
 
@@ -23,6 +32,16 @@ from job import Job
 ROOT.gROOT.SetBatch(True)
 
 LOGGER = logging.getLogger('FCCAnalyses.run_analysis')
+
+
+def _require_output_dir(config: dict[str, Any]) -> None:
+    directory = config['output-dir']
+    if isinstance(directory, os.PathLike):
+        directory = os.fspath(directory)
+    if not isinstance(directory, str) or not directory.strip():
+        LOGGER.error('An output directory is required. Set Analysis.output_dir '
+                     'or pass --output-dir.\nAborting...')
+        sys.exit(3)
 
 
 # _____________________________________________________________________________
@@ -42,46 +61,54 @@ def generate_sample_jobs(config: dict[str, Any]) -> \
         file_quantities: Optional[list[dict[str,
                                             Union[int, float, str]]]] = None
 
-        # Check if input directory is provided
-        if 'input-dir' in sample_dict:
-            if isinstance(sample_dict['input-dir'], str):
-                LOGGER.info('Will inspect the sample input directory for the '
-                            'sample information.')
-                sample_file_list = get_files_in_dir(sample_dict['input-dir'])
-
-        # Check if file list is provided
-        if 'input-file-list' in sample_dict:
-            if isinstance(sample_dict['input-file-list'], str):
+        try:
+            input_source, input_value = get_sample_input_source(
+                sample_dict, config['input-dir'], config['campaign']
+            )
+            if input_source == 'input-files':
+                LOGGER.info('Will inspect directly provided input files for '
+                            'the sample information.')
+                sample_file_list = resolve_inputs(
+                    input_value,
+                    use_xrootd=config['use-xrootd'],
+                )
+            elif input_source == 'input-file-list':
                 LOGGER.info('Will inspect the sample input file list for the '
                             'sample information.')
-                sample_file_list = \
-                    get_file_list(sample_dict['input-file-list'])
-
-        # Check if files are provided
-        if 'input-files' in sample_dict:
-            if isinstance(sample_dict['input-files'], list):
-                if all(isinstance(x, str) for x in sample_dict['input-files']):
-                    LOGGER.info('Will inspect directly provided input files '
-                                'for the sample information.')
-                    sample_file_list = sample_dict['input-files']
-
-        # Using globally set input directory or campaign / production tag
-        if sample_file_list is None:
-            if config['input-dir'] is not None:
+                sample_file_list = read_input_file_list(
+                    input_value,
+                    use_xrootd=config['use-xrootd'],
+                )
+            elif input_source == 'sample-input-dir':
+                LOGGER.info('Will inspect the sample input directory for the '
+                            'sample information.')
+                sample_file_list = resolve_directory(
+                    input_value,
+                    use_xrootd=config['use-xrootd'],
+                )
+            elif input_source == 'global-input-dir':
                 LOGGER.info('Will inspect the global input directory for the '
                             'sample information.')
-                sample_file_list = get_files_in_dir(
-                    os.path.join(config['input-dir'], sample_name)
+                input_dir = join_input_path(
+                    input_value, sample_name,
+                    use_xrootd=config['use-xrootd'],
                 )
-            elif config['campaign'] is not None:
+                sample_file_list = resolve_directory(
+                    input_dir,
+                    use_xrootd=config['use-xrootd'],
+                )
+            elif input_source == 'campaign':
                 LOGGER.info('Found the sample information in the campaign: %s',
-                            config['campaign'])
+                            input_value)
                 sample_file_list, file_quantities = get_files_in_yaml(
                     sample_name,
-                    config['campaign']
+                    input_value
                 )
             else:
                 sample_file_list = None
+        except InputResolutionError as error:
+            LOGGER.error('Sample "%s": %s\nAborting...', sample_name, error)
+            sys.exit(3)
 
         if sample_file_list is None:
             LOGGER.error('Could not determine the input file list for the '
@@ -96,15 +123,25 @@ def generate_sample_jobs(config: dict[str, Any]) -> \
         info_msg += '\n - total number of files in the sample:  ' \
                     f'{len(sample_file_list):,}'
 
-        # Apply file-path rewrites
-        if config['apply-filepath-rewrites']:
-            sample_file_list = [apply_filepath_rewrites(fpath) for fpath in
+        # Campaign files do not pass through the input resolver.
+        if input_source == 'campaign' and config['use-xrootd']:
+            sample_file_list = [convert_eos_path_to_xrootd(fpath) for fpath in
                                 sample_file_list]
             if file_quantities is not None:
                 file_quantities = [
-                    fqs | {'path': apply_filepath_rewrites(fqs['path'])}
+                    fqs | {'path': convert_eos_path_to_xrootd(fqs['path'])}
                     for fqs in file_quantities
                 ]
+
+        if input_source == 'campaign':
+            try:
+                ensure_unique_inputs([
+                    normalize_input_path(path, use_xrootd=config['use-xrootd'])
+                    for path in sample_file_list
+                ])
+            except InputResolutionError as error:
+                LOGGER.error('Sample "%s": %s\nAborting...', sample_name, error)
+                sys.exit(3)
 
         # Reduce the sample by a required fraction
         if 'fraction' in sample_dict:
@@ -140,29 +177,19 @@ def generate_sample_jobs(config: dict[str, Any]) -> \
                 info_msg += '\n - number of files after reduction:  ' \
                             f'    {len(sample_file_list):,}'
 
-        # Output directory
-        output_stem = sample_name
-        if 'output' in sample_dict:
-            LOGGER.warning('[DEPRECIATED] please use \'output-stem\' instead '
-                           'of \'output\' to specify different sample output '
-                           'directory.')
-            output_stem = sample_dict['output']
-            info_msg += '\n - custom output stem set to:  ' \
-                        f'          {output_stem}'
-        if 'output-stem' in sample_dict:
-            output_stem = sample_dict['output-stem']
+        output_stem = sample_dict['output-stem']
+        if output_stem != sample_name:
             info_msg += '\n - custom output stem set to:  ' \
                         f'          {output_stem}'
 
         # Split into chunks
-        n_chunks = 1
-        if 'chunks' in sample_dict:
-            if isinstance(sample_dict['chunks'], int):
-                n_chunks = sample_dict['chunks']
-            else:
-                LOGGER.error('Provided number of output chunks is not an '
-                             'integer!\nAborting...')
-                sys.exit(3)
+        sample_chunks = sample_dict['n-chunks']
+        n_chunks = sample_chunks or 1
+        if config['n-chunks'] is not None:
+            if sample_chunks is not None:
+                LOGGER.debug('--n-chunks=%s overrides sample n-chunks=%s for %s.',
+                             config['n-chunks'], sample_chunks, sample_name)
+            n_chunks = config['n-chunks']
 
         if n_chunks > len(sample_file_list):
             LOGGER.warning('Can\'t split input sample of %i files into '
@@ -178,19 +205,31 @@ def generate_sample_jobs(config: dict[str, Any]) -> \
                     f'            {len(chunks_list):,}'
 
         # Maximum number of events
-        n_events_max = None
-        if sample_dict['n-events-max'] is not None:
+        sample_nevents = sample_dict['n-events']
+        script_nevents = (sample_nevents if sample_nevents is not None
+                          else config['script-nevents'])
+        cli_nevents = config['cli-nevents']
+        n_events_max = cli_nevents if cli_nevents is not None else script_nevents
+        if n_events_max is not None:
             if n_chunks > 1:
                 LOGGER.warning('Specifying maximum number of events is '
                                'not supported in case of multiple output '
                                'chunks.\nIgnoring the setting...')
+                n_events_max = None
             else:
-                n_events_max = sample_dict['n-events-max']
+                if cli_nevents is not None and script_nevents is not None:
+                    LOGGER.debug('--n-events=%s overrides the script event limit '
+                                 '%s for sample %s.',
+                                 cli_nevents, script_nevents, sample_name)
                 info_msg += '\n - Maximum number of events:  ' \
                             f'           {n_events_max}'
 
         # Stride through the sample
-        stride = sample_dict['stride']
+        stride = (config['stride'] if config['stride'] is not None
+                  else sample_dict['stride'])
+        if config['stride'] is not None and sample_dict['stride'] is not None:
+            LOGGER.debug('--stride=%s overrides sample stride=%s for %s.',
+                         stride, sample_dict['stride'], sample_name)
         if stride is not None:
             info_msg += '\n - Number of events to stride:  ' \
                         f'         {stride}'
@@ -223,10 +262,11 @@ def generate_jobs(config: dict[str, Any]) -> list[dict[str, Any]]:
     # Test job
     if config['test-file'] is not None:
         LOGGER.info('Generating test job...')
-
-        if config['samples'] is not None:
-            LOGGER.warning('Samples/processes defined in your analysis script '
-                           'will be ignored...')
+        cli_nevents = config['cli-nevents']
+        script_nevents = config['script-nevents']
+        if cli_nevents is not None and script_nevents is not None:
+            LOGGER.debug('--n-events=%s overrides Analysis.n_events=%s.',
+                         cli_nevents, script_nevents)
 
         job: dict[str, Any] = {}
         job['name'] = 'test'
@@ -243,19 +283,15 @@ def generate_jobs(config: dict[str, Any]) -> list[dict[str, Any]]:
     if config['input-file-list'] is not None:
         LOGGER.info('Generating jobs for independent sample...')
 
-        if config['samples'] is not None:
-            LOGGER.warning('Samples/processes defined in your analysis script '
-                           'will be ignored...')
-
-        # Apply file-path rewrites
-        if config['apply-filepath-rewrites']:
-            input_file_list = [apply_filepath_rewrites(fpath) for fpath in
-                               config['input-file-list']]
-        else:
-            input_file_list = config['input-file-list']
+        input_file_list = config['input-file-list']
 
         # Only one output chunk
-        if config['n-chunks'] is None:
+        if config['n-chunks'] in (None, 1):
+            cli_nevents = config['cli-nevents']
+            script_nevents = config['script-nevents']
+            if cli_nevents is not None and script_nevents is not None:
+                LOGGER.debug('--n-events=%s overrides Analysis.n_events=%s.',
+                             cli_nevents, script_nevents)
             job = {}
             if config['sample-name'] is not None:
                 sample_name = config['sample-name']
@@ -267,6 +303,7 @@ def generate_jobs(config: dict[str, Any]) -> list[dict[str, Any]]:
             if config['output-file'] is not None:
                 job['output-file'] = config['output-file']
             else:
+                _require_output_dir(config)
                 job['output-file'] = os.path.join(
                     config['output-dir'],
                     sample_name,
@@ -279,6 +316,7 @@ def generate_jobs(config: dict[str, Any]) -> list[dict[str, Any]]:
 
         # Multiple output chunks
         n_chunks = config['n-chunks']
+        _require_output_dir(config)
 
         if n_chunks > len(input_file_list):
             LOGGER.error('Can\'t split input sample of %i files into '
@@ -326,6 +364,13 @@ def generate_jobs(config: dict[str, Any]) -> list[dict[str, Any]]:
         LOGGER.info('Could not find sample definitions to run!\nAborting...')
         sys.exit(3)
 
+    if config['sample-name'] is not None:
+        LOGGER.warning('--sample-name has no effect for script-defined samples.')
+    if config['output-file'] is not None:
+        LOGGER.warning('The explicit output file has no effect for '
+                       'script-defined samples; use output-stem instead.')
+    _require_output_dir(config)
+
     if len(config['samples']) == 1:
         LOGGER.info('Found one sample defined in the analysis.')
     else:
@@ -344,11 +389,13 @@ def merge_config(args: argparse.Namespace,
     '''
     config: dict[str, Any] = {}
 
-    # Deprecations
-    if args.files_list is not None:
-        LOGGER.error('--files-list CLI argument is no longer supported, use '
-                     '--i/--input instead!\nAborting...')
+    try:
+        config['n-threads'] = validate_n_threads(analysis_class, args.ncpus)
+    except ValueError as error:
+        LOGGER.error('%s\nAborting...', error)
         sys.exit(3)
+
+    # Deprecations
     if hasattr(analysis_class, 'process_list'):
         LOGGER.warning('[DEPRECATED] Please use "samples" instead of '
                        '"process_list"!')
@@ -362,7 +409,8 @@ def merge_config(args: argparse.Namespace,
         LOGGER.error('Key4hep stack not setup!\nAborting...')
         sys.exit(3)
     k4h_stack_env = os.environ['KEY4HEP_STACK']
-    if 'sw-nightlies.hsf.org' in k4h_stack_env:
+    if ('sw-nightlies.hsf.org' in k4h_stack_env
+            or 'sft-nightlies.cern.ch' in k4h_stack_env):
         config['key4hep-stack'] = 'nightlies'
     elif 'sw.hsf.org' in k4h_stack_env:
         config['key4hep-stack'] = 'release'
@@ -370,14 +418,14 @@ def merge_config(args: argparse.Namespace,
         LOGGER.error('Key4hep stack not recognized!\nAborting...')
         sys.exit(3)
 
-    if 'almalinux9' in k4h_stack_env:
+    if 'almalinux9' in k4h_stack_env or '-el9-' in k4h_stack_env:
         config['key4hep-os'] = 'alma9'
-    elif 'almalinux10' in k4h_stack_env:
+    elif 'almalinux10' in k4h_stack_env or '-el10-' in k4h_stack_env:
         config['key4hep-os'] = 'alma10'
-    elif 'ubuntu22' in k4h_stack_env:
-        config['key4hep-os'] = 'ubuntu22'
     elif 'ubuntu24' in k4h_stack_env:
         config['key4hep-os'] = 'ubuntu24'
+    elif 'ubuntu26' in k4h_stack_env:
+        config['key4hep-os'] = 'ubuntu26'
     else:
         LOGGER.error('Key4hep OS not recognized!\nAborting...')
         sys.exit(3)
@@ -390,12 +438,26 @@ def merge_config(args: argparse.Namespace,
         os.path.abspath(args.anascript_path)
     )
 
+    # Resolve the rewrite policy once for discovery and processing.
+    config['use-xrootd'] = args.use_xrootd is not False
+
     # Input file list
     config['input-file-list'] = None
-    if args.input_file_list is not None:
-        config['input-file-list'] = get_file_list(args.input_file_list)
-    if args.input is not None:
-        config['input-file-list'] = args.input
+    if args.test is None:
+        try:
+            if args.input_file_list is not None:
+                config['input-file-list'] = read_input_file_list(
+                    args.input_file_list,
+                    use_xrootd=config['use-xrootd'],
+                )
+            elif args.input is not None:
+                config['input-file-list'] = resolve_inputs(
+                    args.input,
+                    use_xrootd=config['use-xrootd'],
+                )
+        except InputResolutionError as error:
+            LOGGER.error('%s\nAborting...', error)
+            sys.exit(3)
 
     # Check for sample name
     config['sample-name'] = None
@@ -404,10 +466,11 @@ def merge_config(args: argparse.Namespace,
 
     # Check for sample list
     config['samples'] = None
-    if hasattr(analysis_class, 'process_list'):
-        config['samples'] = validate_sample_list(analysis_class.process_list)
-    if hasattr(analysis_class, 'samples'):
-        config['samples'] = validate_sample_list(analysis_class.samples)
+    if args.test is None:
+        if hasattr(analysis_class, 'process_list'):
+            config['samples'] = validate_sample_list(analysis_class.process_list)
+        if hasattr(analysis_class, 'samples'):
+            config['samples'] = validate_sample_list(analysis_class.samples)
 
     if config['samples'] == {}:
         LOGGER.warning('Provided samples dictionary contains no elements!')
@@ -425,6 +488,12 @@ def merge_config(args: argparse.Namespace,
     if hasattr(analysis_class, 'input_dir'):
         config['input-dir'] = analysis_class.input_dir
 
+    if config['input-file-list'] is not None and (
+        has_script_input(analysis_class) or config['campaign'] is not None
+    ):
+        LOGGER.debug('Command-line input overrides the analysis script input '
+                     'configuration, including any sample settings.')
+
     # Check whether a test is run
     config['test-file'] = None
     if args.test is not None:
@@ -436,6 +505,15 @@ def merge_config(args: argparse.Namespace,
         if config['test-file'] is None:
             LOGGER.error('Could not find a test file!\nAborting...')
             sys.exit(3)
+        if isinstance(config['test-file'], str):
+            try:
+                config['test-file'] = normalize_input_path(
+                    config['test-file'],
+                    use_xrootd=config['use-xrootd'],
+                )
+            except InputResolutionError as error:
+                LOGGER.error('%s\nAborting...', error)
+                sys.exit(3)
 
     # Check include header files
     config['include-paths'] = None
@@ -463,34 +541,47 @@ def merge_config(args: argparse.Namespace,
     if args.output_dir is not None:
         config['output-dir'] = args.output_dir
 
+    # Check output ROOT file format
+    config['output-format'] = None
+    if hasattr(analysis_class, 'output_format'):
+        config['output-format'] = analysis_class.output_format
+    if args.output_format is not None:
+        config['output-format'] = args.output_format
+
     # Check for number of output chunks
     config['n-chunks'] = None
     if args.n_chunks is not None:
         config['n-chunks'] = args.n_chunks
 
     # Check number of events to be run over
-    config['n-events-max'] = None
-    if args.nevents is not None:
-        config['n-events-max'] = args.nevents
+    script_nevents = getattr(analysis_class, 'n_events', None)
+    old_nevents = getattr(analysis_class, 'n_events_max', None)
+    if old_nevents is not None:
+        LOGGER.warning('[DEPRECATED] Use Analysis.n_events instead of '
+                       'Analysis.n_events_max.')
+        if script_nevents is not None:
+            LOGGER.error('Specify only one of Analysis.n_events and '
+                         'Analysis.n_events_max.\nAborting...')
+            sys.exit(3)
+        script_nevents = old_nevents
+    for value in (script_nevents, args.nevents):
+        if value is not None and (type(value) is not int or value < 0):
+            LOGGER.error('The event limit must be a non-negative integer.\nAborting...')
+            sys.exit(3)
+    config['cli-nevents'] = args.nevents
+    config['script-nevents'] = script_nevents
+    config['n-events-max'] = (args.nevents if args.nevents is not None
+                              else script_nevents)
 
     # Check if stride through the sample
     config['stride'] = None
     if args.stride is not None:
         config['stride'] = args.stride
 
-    # Check number of requested threads
-    config['n-threads'] = 1
-    if hasattr(analysis_class, "n_threads"):
-        config['n-threads'] = analysis_class.n_threads
-    if args.ncpus is not None:
-        config['n-threads'] = args.ncpus
-
     # Check whether to use PODIO DataSource to load the events
-    config['use-data-source'] = False
-    if hasattr(analysis_class, 'use_data_source'):
-        config['use-data-source'] = True
-    if args.use_data_source:
-        config['use-data-source'] = True
+    config['use-data-source'] = (
+        getattr(analysis_class, 'use_data_source', False) or args.use_data_source
+    )
 
     # Check if the progress-bar is enabled
     config['enable-progress-bar'] = True
@@ -517,11 +608,6 @@ def merge_config(args: argparse.Namespace,
     config['readout-name'] = None
     if hasattr(analysis_class, 'readout_name'):
         config['readout-name'] = analysis_class.readout_name
-
-    # Check whether to apply file-path rewrites
-    config['apply-filepath-rewrites'] = True
-    if args.apply_filepath_rewrites is not None:
-        config['apply-filepath-rewrites'] = args.apply_filepath_rewrites
 
     # Check whether to save benchmark results
     config['bench'] = False
@@ -602,12 +688,31 @@ def run_fccanalysis(args, anascript_module) -> None:
     # Get analysis class out of the module
     # Also, execute the "constructor" of the analysis class
     LOGGER.info('Initializing analysis class...')
-    config |= validate_analysis_class(anascript_module.Analysis(vars(args)))
+    analysis_class = anascript_module.Analysis(vars(args))
+    cli_input_override = args.input is not None or args.input_file_list is not None
+    if args.test is None and not cli_input_override:
+        if getattr(analysis_class, 'input_lfn_list', None) is not None:
+            LOGGER.error('Analysis.input_lfn_list is supported only by grid '
+                         'submission.\nAborting...')
+            sys.exit(3)
+        for attribute in ('samples', 'process_list'):
+            samples = getattr(analysis_class, attribute, None)
+            if isinstance(samples, dict) and any(
+                isinstance(sample, dict) and sample.get('input-lfn-list') is not None
+                for sample in samples.values()
+            ):
+                LOGGER.error('Sample input-lfn-list is supported only by grid '
+                             'submission.\nAborting...')
+                sys.exit(3)
+    try:
+        config |= validate_analysis_class(analysis_class)
+    except ValueError as error:
+        LOGGER.error('%s\nAborting...', error)
+        sys.exit(3)
 
     LOGGER.info('Setting run parameters...')
     # Merge configuration from command line arguments and analysis class
     config |= merge_config(args, config['analysis-class'])
-
     # Set number of threads, load header files, ...
     global_setup(config)
 
@@ -633,10 +738,12 @@ def run_fccanalysis(args, anascript_module) -> None:
 
         dframe_job = Job(job['input-file-list'],
                          config['analysis-chain'],
-                         config['use-data-source'])
+                         config['use-data-source']
+        )
 
         dframe_job.setup_output(job['output-file'],
-                                config['output-variables'])
+                                config['output-variables'],
+                                config['output-format'])
 
         if config['enable-progress-bar']:
             dframe_job.enable_progress_bar()

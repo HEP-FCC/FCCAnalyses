@@ -16,16 +16,19 @@ def main():
     # Not part of the example (needed for the CI tests)
     k4h_stack_env = os.environ['KEY4HEP_STACK']
     k4h_os_stack_type = ""
-    if 'almalinux9' in k4h_stack_env:
+    if 'almalinux9' in k4h_stack_env or '-el9-' in k4h_stack_env:
         k4h_os_stack_type += 'alma9'
-    elif 'ubuntu22' in k4h_stack_env:
-        k4h_os_stack_type += 'ubuntu22'
+    elif 'almalinux10' in k4h_stack_env or '-el10-' in k4h_stack_env:
+        k4h_os_stack_type += 'alma10'
     elif 'ubuntu24' in k4h_stack_env:
         k4h_os_stack_type += 'ubuntu24'
+    elif 'ubuntu26' in k4h_stack_env:
+        k4h_os_stack_type += 'ubuntu26'
 
     k4h_os_stack_type += '/'
 
-    if 'sw-nightlies.hsf.org' in k4h_stack_env:
+    if ('sw-nightlies.hsf.org' in k4h_stack_env
+            or 'sft-nightlies.cern.ch' in k4h_stack_env):
         k4h_os_stack_type += 'nightlies'
     elif 'sw.hsf.org' in k4h_stack_env:
         k4h_os_stack_type += 'release'

@@ -1,7 +1,10 @@
 #include "FCCAnalyses/VertexingUtils.h"
 #include "FCCAnalyses/VertexFitterSimple.h"
+#include <cstddef>
 
 #include "TrkUtil.h" // from delphes
+
+#include <iostream>
 
 namespace FCCAnalyses {
 
@@ -303,7 +306,7 @@ FCCAnalysesVertex
 get_FCCAnalysesVertex(ROOT::VecOps::RVec<FCCAnalysesVertex> TheVertexColl,
                       int index) {
   FCCAnalysesVertex result;
-  if (index < TheVertexColl.size())
+  if (index >= 0 && static_cast<std::size_t>(index) < TheVertexColl.size())
     result = TheVertexColl.at(index);
   return result;
 }
@@ -328,7 +331,7 @@ get_VertexData(ROOT::VecOps::RVec<FCCAnalysesVertex> TheVertexColl) {
 edm4hep::VertexData
 get_VertexData(ROOT::VecOps::RVec<FCCAnalysesVertex> TheVertexColl, int index) {
   edm4hep::VertexData result;
-  if (index < TheVertexColl.size())
+  if (index >= 0 && static_cast<std::size_t>(index) < TheVertexColl.size())
     result = TheVertexColl.at(index).vertex;
   return result;
 }
@@ -354,13 +357,14 @@ ROOT::VecOps::RVec<int> get_VertexRecoParticlesInd(
 
   ROOT::VecOps::RVec<int> result;
   ROOT::VecOps::RVec<int> indices_tracks = TheVertex.reco_ind;
-  for (int i = 0; i < indices_tracks.size(); i++) {
-    int tk_index = indices_tracks[i];
-    for (int j = 0; j < reco.size(); j++) {
+  for (std::size_t i = 0; i < indices_tracks.size(); i++) {
+    const int tk_index = indices_tracks[i];
+    for (std::size_t j = 0; j < reco.size(); j++) {
       auto &p = reco[j];
       if (p.tracks_begin == p.tracks_end)
         continue;
-      if (p.tracks_begin == tk_index) {
+      if (tk_index >= 0 &&
+          p.tracks_begin == static_cast<unsigned int>(tk_index)) {
         result.push_back(j);
         break;
       }
@@ -472,8 +476,10 @@ double get_invM_pairs(FCCAnalysesVertex vertex, double m1, double m2) {
   TLorentzVector p4_vtx;
   double m[2] = {m1, m2};
   int nTr = p_tracks.size();
+  if (nTr > 2)
+    return -1; // not defined for more than two tracks
 
-  for (unsigned int i = 0; i < nTr; i++) {
+  for (int i = 0; i < nTr; i++) {
     TLorentzVector p4_tr;
     p4_tr.SetXYZM(p_tracks[i].X(), p_tracks[i].Y(), p_tracks[i].Z(), m[i]);
     p4_vtx += p4_tr;
@@ -498,8 +504,12 @@ get_invM_pairs(ROOT::VecOps::RVec<FCCAnalysesVertex> vertices, double m1,
     TLorentzVector p4_vtx;
     double m[2] = {m1, m2};
     int nTr = p_tracks.size();
+    if (nTr > 2) {
+      result.push_back(-1); // not defined for more than two tracks
+      continue;
+    }
 
-    for (unsigned int i = 0; i < nTr; i++) {
+    for (int i = 0; i < nTr; i++) {
       TLorentzVector p4_tr;
       p4_tr.SetXYZM(p_tracks[i].X(), p_tracks[i].Y(), p_tracks[i].Z(), m[i]);
       p4_vtx += p4_tr;
@@ -816,7 +826,7 @@ get_pointingangle_SV(ROOT::VecOps::RVec<FCCAnalysesVertex> vertices,
     edm4hep::Vector3f r_vtx = ivtx.vertex.position; // in mm
     edm4hep::Vector3f r_PV = PV.vertex.position;    // in mm
 
-    TVector3 r_vtx_PV(r_vtx[0] - r_vtx[0], r_vtx[1] - r_PV[1],
+    TVector3 r_vtx_PV(r_vtx[0] - r_PV[0], r_vtx[1] - r_PV[1],
                       r_vtx[2] - r_PV[2]);
 
     double pDOTr = p_sum.Dot(r_vtx_PV);
@@ -930,6 +940,24 @@ get_dR_SV_obj(ROOT::VecOps::RVec<FCCAnalysesVertex> vertices,
   return result;
 }
 
+// nSV_jet needs one entry per jet, summing to the number of vertices;
+// otherwise print a warning (on stderr) and return false
+static bool check_nSV_jet(const char *caller,
+                          const ROOT::VecOps::RVec<FCCAnalysesVertex> &vertices,
+                          const ROOT::VecOps::RVec<int> &nSV_jet,
+                          const ROOT::VecOps::RVec<fastjet::PseudoJet> &jets) {
+  const int nSV_sum = ROOT::VecOps::Sum(nSV_jet);
+  if (nSV_jet.size() == jets.size() &&
+      nSV_sum == static_cast<int>(vertices.size()))
+    return true;
+  std::cerr << "VertexingUtils::" << caller
+            << ": inconsistent inputs, returning an empty vector -- nSV_jet: "
+            << nSV_jet.size() << " entries summing to " << nSV_sum
+            << ", jets: " << jets.size() << ", vertices: " << vertices.size()
+            << std::endl;
+  return false;
+}
+
 // vector of polar angle (theta) of all reconstructed vertices wrt jet axis
 // (SV.vtx or V0.vtx)
 ROOT::VecOps::RVec<double>
@@ -938,16 +966,21 @@ get_relTheta_SV(ROOT::VecOps::RVec<FCCAnalysesVertex> vertices,
                 ROOT::VecOps::RVec<fastjet::PseudoJet> jets) {
   ROOT::VecOps::RVec<double> result;
 
-  unsigned int j = 0;
-  int nSV = nSV_jet[0];
-  for (unsigned int i = 0; i < vertices.size(); i++) {
+  // no vertices (e.g. no jets) is consistent: return quietly
+  if (!check_nSV_jet("get_relTheta_SV", vertices, nSV_jet, jets) ||
+      vertices.empty())
+    return result;
+
+  std::size_t j = 0;
+  std::size_t nSV = static_cast<std::size_t>(nSV_jet[0]);
+  for (std::size_t i = 0; i < vertices.size(); i++) {
     auto &ivtx = vertices[i];
     TVector3 xyz(ivtx.vertex.position[0], ivtx.vertex.position[1],
                  ivtx.vertex.position[2]);
 
-    if (i >= nSV) {
+    while (i >= nSV) {
       j++;
-      nSV += nSV_jet[j];
+      nSV += static_cast<std::size_t>(nSV_jet[j]);
     }
     auto &ijet = jets[j];
     double jetTheta = ijet.theta();
@@ -965,16 +998,21 @@ get_relPhi_SV(ROOT::VecOps::RVec<FCCAnalysesVertex> vertices,
               ROOT::VecOps::RVec<fastjet::PseudoJet> jets) {
   ROOT::VecOps::RVec<double> result;
 
-  unsigned int j = 0;
-  int nSV = nSV_jet[0];
-  for (unsigned int i = 0; i < vertices.size(); i++) {
+  // no vertices (e.g. no jets) is consistent: return quietly
+  if (!check_nSV_jet("get_relPhi_SV", vertices, nSV_jet, jets) ||
+      vertices.empty())
+    return result;
+
+  std::size_t j = 0;
+  std::size_t nSV = static_cast<std::size_t>(nSV_jet[0]);
+  for (std::size_t i = 0; i < vertices.size(); i++) {
     auto &ivtx = vertices[i];
     TVector3 xyz(ivtx.vertex.position[0], ivtx.vertex.position[1],
                  ivtx.vertex.position[2]);
 
-    if (i >= nSV) {
+    while (i >= nSV) {
       j++;
-      nSV += nSV_jet[j];
+      nSV += static_cast<std::size_t>(nSV_jet[j]);
     }
     auto &ijet = jets[j];
     TVector3 jetP(ijet.px(), ijet.py(), ijet.pz());
@@ -1040,13 +1078,13 @@ std::vector<std::vector<edm4hep::TrackState>> get_tracksInJets(
 
   int nJet = jets.size();
   //
-  for (unsigned int j = 0; j < nJet; j++) {
+  for (int j = 0; j < nJet; j++) {
 
     std::vector<int> i_jetconsti = jet_consti[j];
 
     for (unsigned int ip : i_jetconsti) {
       auto &p = recoparticles[ip];
-      if (p.tracks_begin >= 0 && p.tracks_begin < thetracks.size())
+      if (p.tracks_begin < thetracks.size())
         iJet_tracks.push_back(thetracks.at(p.tracks_begin));
     }
 
@@ -1352,7 +1390,7 @@ ROOT::VecOps::RVec<ROOT::VecOps::RVec<double>> get_pointingangle_SV(
 
       edm4hep::Vector3f r_vtx = ivtx.vertex.position; // in mm
 
-      TVector3 r_vtx_PV(r_vtx[0] - r_vtx[0], r_vtx[1] - r_PV[1],
+      TVector3 r_vtx_PV(r_vtx[0] - r_PV[0], r_vtx[1] - r_PV[1],
                         r_vtx[2] - r_PV[2]);
 
       double pDOTr = p_sum.Dot(r_vtx_PV);
@@ -1422,7 +1460,6 @@ get_d3d_SV(ROOT::VecOps::RVec<ROOT::VecOps::RVec<FCCAnalysesVertex>> vertices,
 ROOT::VecOps::RVec<ROOT::VecOps::RVec<TVector3>> get_position_SV(
     ROOT::VecOps::RVec<ROOT::VecOps::RVec<FCCAnalysesVertex>> vertices) {
   ROOT::VecOps::RVec<ROOT::VecOps::RVec<TVector3>> result;
-  ROOT::VecOps::RVec<TVector3> i_result;
 
   for (unsigned int i = 0; i < vertices.size(); i++) {
     ROOT::VecOps::RVec<TVector3> i_result;

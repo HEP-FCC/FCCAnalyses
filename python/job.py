@@ -13,6 +13,7 @@ from collections.abc import Callable
 
 import ROOT  # type: ignore
 import cppyy  # type: ignore
+from input_resolver import redact_input_query
 from sample import get_one_file_quantities
 from utils import generate_graph
 
@@ -81,7 +82,7 @@ class Job:
         for filepath in infile_list:
             self._input_file_list.append(filepath)
 
-            info_msg += f'  - {filepath}\n'
+            info_msg += f'  - {redact_input_query(filepath)}\n'
 
             thread = Thread(target=get_one_file_quantities,
                             args=(filepath, results))
@@ -147,11 +148,37 @@ class Job:
 
     def setup_output(self,
                      output_filepath: str,
-                     output_variables: Callable[[], list[str]]) -> None:
+                     output_variables: Callable[[], list[str]],
+                     output_format: Optional[str] = None) -> None:
         '''
         Setup output of this work unit, output variables and output file path.
+        If no format is specified, use the first input file's events format.
         '''
         self._output_file_path = output_filepath
+
+        if output_format is None:
+            # Inspect the file rather than the dataframe, which may use the
+            # podio data source for either input format.
+            input_path = self._input_file_list[0]
+            try:
+                infile = ROOT.TFile.Open(input_path)
+            except OSError:
+                infile = None
+            if not infile or infile.IsZombie():
+                if infile:
+                    infile.Close()
+                LOGGER.error('Unable to open input file:\n%s\nAborting...',
+                             redact_input_query(input_path))
+                sys.exit(3)
+            with infile:
+                key = infile.GetKey('events')
+                if not key:
+                    LOGGER.error('Input file is missing "events" TTree or '
+                                 'RNTuple!\nAborting...')
+                    sys.exit(3)
+                output_format = ('rntuple' if 'RNTuple' in key.GetClassName()
+                                 else 'ttree')
+        self._output_format: str = output_format
 
         self._output_variables = output_variables()
 
@@ -247,9 +274,19 @@ class Job:
         start_time = time.time()
         try:
             LOGGER.info('Snapshoting...')
-            final_dframe.Snapshot("events",
-                                  self._output_file_path,
-                                  self._output_variables)
+            options = ROOT.RDF.RSnapshotOptions()
+            if self._output_format == 'rntuple':
+                options.fOutputFormat = ROOT.RDF.ESnapshotOutputFormat.kRNTuple
+            elif hasattr(ROOT.RDF, 'ESnapshotOutputFormat'):
+                # Preserve TTree output if ROOT's default format changes.
+                options.fOutputFormat = ROOT.RDF.ESnapshotOutputFormat.kTTree
+
+            final_dframe.Snapshot(
+                "events",
+                self._output_file_path,
+                self._output_variables,
+                options
+            )
             LOGGER.info('Finished snapshoting...')
         except TypeError as err:
             LOGGER.error('A problem encountered during the execution of the '
