@@ -16,13 +16,15 @@
 #   --payload-archive FILE   Staged user-build archive, when one is supplied.
 #   --include-archive FILE   Staged Analysis.include_paths archive, when used.
 #
+#   -v|-vv|-vvv            Global fccanalysis verbosity on the worker.
+#
 # Arguments after `--` are opaque FCCAnalyses arguments. The first is the
 # staged analysis script; every remaining argument is forwarded unchanged to
 # `fccanalysis run`. Do not add FCCAnalyses option parsing to this wrapper.
 set -e -o pipefail
 
 usage() {
-  echo "Usage: $0 --env inherit|clean --key4hep-setup SETUP_SCRIPT [--key4hep-release ID] [--payload-archive FILE] [--include-archive FILE] -- ANALYSIS_SCRIPT [RUN_ARGUMENT ...]" >&2
+  echo "Usage: $0 --env inherit|clean --key4hep-setup SETUP_SCRIPT [--key4hep-release ID] [--payload-archive FILE] [--include-archive FILE] [-v|-vv|-vvv] -- ANALYSIS_SCRIPT [RUN_ARGUMENT ...]" >&2
 }
 
 environment_mode=""
@@ -30,9 +32,14 @@ key4hep_setup=""
 key4hep_release=""
 payload_archive=""
 include_archive=""
+verbosity=()
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    -v|-vv|-vvv)
+      verbosity=("$1")
+      shift
+      ;;
     --env)
       if [ "$#" -lt 2 ]; then
         echo "--env requires inherit or clean" >&2
@@ -160,6 +167,7 @@ if [ "${environment_mode}" = "clean" ]; then
   if [ -n "${include_archive}" ]; then
     wrapper_arguments+=(--include-archive "${include_archive}")
   fi
+  wrapper_arguments+=("${verbosity[@]}")
   exec env -i \
     HOME="${HOME:-}" \
     USER="${USER:-}" \
@@ -326,4 +334,4 @@ echo "FCCAnalyses runtime: ${runtime_description}"
 echo "fccanalysis executable: ${fccanalysis_command}"
 
 # DIRAC jobs run with one CPU, regardless of the analysis thread setting.
-"${fccanalysis_command}" run "${analysis_script}" --ncpus 1 "$@"
+"${fccanalysis_command}" "${verbosity[@]}" run "${analysis_script}" --ncpus 1 "$@"

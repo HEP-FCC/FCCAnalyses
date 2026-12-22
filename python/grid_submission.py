@@ -30,6 +30,7 @@ from input_resolver import (
     resolve_inputs,
 )
 
+from parsers import verbosity_flag
 from software_payload import (
     SoftwarePayloadError,
     create_user_build_archive,
@@ -132,6 +133,7 @@ def create_grid_submission_request(
             files_per_job=args.files_per_job,
             n_chunks=n_chunks,
             run_arguments=run_arguments,
+            worker_verbosity=verbosity_flag(vars(args)),
             worker_stride=args.stride,
             worker_output_format=args.output_format,
             worker_ncpus=ncpus,

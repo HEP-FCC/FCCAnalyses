@@ -111,6 +111,7 @@ class SubmissionTest(unittest.TestCase):
             ),),
             files_per_job=2,
             run_arguments=("--analysis-option", "value"),
+            worker_verbosity="-vv",
             worker_stride=7,
         )
 

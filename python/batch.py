@@ -12,6 +12,7 @@ import argparse
 import string
 from typing import Any
 
+from parsers import verbosity_flag
 from sample import get_process_info
 from sample import get_subfile_list, get_chunk_list
 from anascript import validate_sample_list
@@ -145,7 +146,11 @@ def create_subjob_script(config: dict[str, Any],
 
     scr += f'mkdir -p {sample_stem}\n\n'
 
-    scr += f'fccanalysis run {config["full-analysis-path"]}'
+    scr += 'fccanalysis'
+    flag = verbosity_flag(config['cli-arguments'])
+    if flag:
+        scr += f' {flag}'
+    scr += f' run {config["full-analysis-path"]}'
     scr += f' --output {sample_output_filepath}'
     scr += f' --n-threads {config["n-threads"]}'
     scr += ' --input'

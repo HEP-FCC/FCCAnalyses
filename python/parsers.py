@@ -6,6 +6,15 @@ import argparse
 import sys
 
 
+def verbosity_flag(options: dict) -> str | None:
+    '''Return the global command-line flag to pass on to a worker.'''
+    for key, flag in (('verbose', '-v'), ('more_verbose', '-vv'),
+                      ('most_verbose', '-vvv')):
+        if options.get(key):
+            return flag
+    return None
+
+
 def parse_command_arguments(parser: argparse.ArgumentParser) -> argparse.Namespace:
     '''Parse the command once and retain custom analysis arguments after --.'''
     arguments = sys.argv[1:]

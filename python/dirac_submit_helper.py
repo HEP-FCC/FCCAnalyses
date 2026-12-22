@@ -135,6 +135,8 @@ def _create_job(
         arguments.extend(['--payload-archive', user_build_archive.name])
     if analysis_include_archive is not None:
         arguments.extend(['--include-archive', analysis_include_archive.name])
+    if request.worker_verbosity is not None:
+        arguments.append(request.worker_verbosity)
     arguments.extend(['--', *planned_job.run_arguments])
     application.setArguments(shlex.join(arguments))
     job.append(application)
