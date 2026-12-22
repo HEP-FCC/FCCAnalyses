@@ -354,6 +354,7 @@ class DiracSubmitHelperTest(unittest.TestCase):
             job_group='FCCAnalysis_Run',
             submit_mode='local',
             worker_ncpus=4,
+            worker_verbosity='-vv',
             destination_site='LCG.CERN.ch',
             submission_id='20260729T150000Z',
             user_build_payload=UserBuildPayload(
@@ -413,6 +414,7 @@ class DiracSubmitHelperTest(unittest.TestCase):
                 'fccanalyses-payload.tar.gz',
                 '--include-archive',
                 'analysis-includes.tar.gz',
+                '-vv',
                 '--',
                 'analysis.py',
                 '--input-file-list',

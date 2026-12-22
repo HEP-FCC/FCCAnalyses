@@ -129,6 +129,7 @@ class SubmissionRequest:
     worker_ncpus: int | None = None
     force: bool = False
     key4hep_release: str | None = None
+    worker_verbosity: str | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -139,6 +140,7 @@ class SubmissionRequest:
             "files_per_job": self.files_per_job,
             "n_chunks": self.n_chunks,
             "run_arguments": list(self.run_arguments),
+            "worker_verbosity": self.worker_verbosity,
             "worker_stride": self.worker_stride,
             "worker_output_format": self.worker_output_format,
             "worker_ncpus": self.worker_ncpus,
@@ -193,6 +195,7 @@ class SubmissionRequest:
             files_per_job=payload["files_per_job"],
             n_chunks=payload["n_chunks"],
             run_arguments=tuple(payload["run_arguments"]),
+            worker_verbosity=payload.get("worker_verbosity"),
             worker_stride=payload["worker_stride"],
             worker_output_format=payload["worker_output_format"],
             worker_ncpus=payload["worker_ncpus"],

@@ -174,6 +174,7 @@ class GridSubmissionFrontendTest(unittest.TestCase):
                 ],
             )
 
+            args.more_verbose = True
             args.remaining = ['--output', 'custom.root', '--nevents', '100']
             with self.assertLogs('FCCAnalyses.grid_submission', level='WARNING') as logs:
                 request = create_grid_submission_request(
@@ -236,6 +237,7 @@ class GridSubmissionFrontendTest(unittest.TestCase):
         self.assertIsNone(request.user_build_payload)
         self.assertIsNotNone(request.analysis_include_archive)
         self.assertEqual(request.run_arguments, tuple(args.remaining))
+        self.assertEqual(request.worker_verbosity, '-vv')
         self.assertEqual(request.worker_stride, 5)
         self.assertEqual(request.worker_ncpus, 1)
         self.assertEqual(request.worker_output_format, 'rntuple')

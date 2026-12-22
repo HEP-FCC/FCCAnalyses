@@ -120,10 +120,10 @@ assert_file_equals "${temporary_directory}/payload-conda-prefix.txt" $'unset\n'
   unset DIRAC_JOB_PROCESSORS
   "${wrapper}" --env clean \
     --key4hep-setup "${temporary_directory}/setup.sh" \
-    --key4hep-release 2026-04-08 \
+    --key4hep-release 2026-04-08 -vvv \
     -- analysis.py -- --ncpus 99
 )
-assert_file_equals "${temporary_directory}/arguments.txt" $'run\nanalysis.py\n--ncpus\n1\n--\n--ncpus\n99\n'
+assert_file_equals "${temporary_directory}/arguments.txt" $'-vvv\nrun\nanalysis.py\n--ncpus\n1\n--\n--ncpus\n99\n'
 assert_file_equals "${temporary_directory}/setup-arguments.txt" $'-r\n2026-04-08\n'
 
 printf '%s\n' false true > "${temporary_directory}/unavailable-release.sh"
