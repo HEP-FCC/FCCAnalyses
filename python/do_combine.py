@@ -53,7 +53,6 @@ def run(script_path):
     outputDir = get_param(param, "outputDir")
 
 
-    lspace = 12
     sig_procs = get_param(param, "sig_procs")
     bkg_procs = get_param(param, "bkg_procs")
     procs_sig_names = sorted(list(sig_procs.keys()))
@@ -67,12 +66,19 @@ def run(script_path):
     hist_names = get_param(param, "hist_names")
     ncats = len(categories)
 
-    cats_str = "".join([f"{cat:{' '}{'<'}{lspace}}" for cat in categories])
-    procs_str = "".join([f"{proc:{' '}{'<'}{lspace}}" for proc in procs] * ncats)
-    cats_procs_str = "".join([f"{cat:{' '}{'<'}{lspace}}" for cat in categories for _ in range(nprocs)])
-    cats_procs_idx_str = "".join([f"{str(proc_idx):{' '}{'<'}{lspace}}" for proc_idx in procs_idx] * ncats)
-    rates_cats = "".join([f"{'-1':{' '}{'<'}{lspace}}"]*(ncats))
-    rates_procs = "".join([f"{'-1':{' '}{'<'}{lspace}}"]*(ncats*nprocs))
+    # Padding aligns the columns. Combine still needs a separator when
+    # a name or uncertainty fills the entire field.
+    width = max([11] + [len(name) for name in (*categories, *procs)])
+
+    def columns(values):
+        return " ".join(f"{value:<{width}}" for value in values).rstrip()
+
+    cats_str = columns(categories)
+    procs_str = columns(procs * ncats)
+    cats_procs_str = columns(cat for cat in categories for _ in procs)
+    cats_procs_idx_str = columns(procs_idx * ncats)
+    rates_cats = columns([-1] * ncats)
+    rates_procs = columns([-1] * (ncats * nprocs))
 
     # datacard header
     dc = "imax *\n"
@@ -97,7 +103,7 @@ def run(script_path):
         syst_type = syst['type']
         syst_val = str(syst['value'])
         procs_to_apply = syst['procs']
-        dc_tmp = f"{systName:{' '}{'<'}{15}} {syst_type:{' '}{'<'}{10}} "
+        values = []
         for cat in categories:
             for proc in procs:
                 apply_proc = (isinstance(procs_to_apply, list) and proc in procs_to_apply) or (isinstance(procs_to_apply, str) and re.search(procs_to_apply, proc))
@@ -110,8 +116,8 @@ def run(script_path):
                         val = str(syst_val)
                 else:
                     val = "-"
-                dc_tmp += f"{val:{' '}{'<'}{lspace}}"
-        dc += f"{dc_tmp}\n"
+                values.append(val)
+        dc += f"{systName:<15} {syst_type:<10} {columns(values)}\n"
 
     # auto MC stats
     if get_param(param, "mc_stats"):
