@@ -10,6 +10,7 @@ import importlib
 import copy
 import re
 import logging
+import math
 from typing import Any
 
 import ROOT  # type: ignore
@@ -91,10 +92,21 @@ def determine_lumi_scaling(config: dict[str, Any],
     '''
     scale: float = initial_scale
 
+    # Older histmaker files stored intLumi even when it was not applied.
+    # Preserve their plotting convention until the files are regenerated.
+    histmaker = config.get('ana-type') == 'histmaker'
+    if histmaker and not infile.GetKey('scaled'):
+        if config['int-lumi'] != 1.:
+            LOGGER.warning('No scaling flag in %s. Applying the legacy '
+                           'histmaker factor of %g. Use intLumi = 1 for '
+                           'already scaled files.', infile.GetName(),
+                           config['int-lumi'])
+        return scale * config['int-lumi']
+
     # Check if histograms were already scaled to lumi
     try:
         scaled: bool = infile['scaled'].GetVal()
-    except AttributeError:
+    except (AttributeError, KeyError):
         LOGGER.error('Input file does not contain scaling '
                      'information!\n  %s\nAborting...', infile.GetName())
         sys.exit(3)
@@ -102,12 +114,15 @@ def determine_lumi_scaling(config: dict[str, Any],
     if scaled:
         try:
             int_lumi_in_file: float = infile['intLumi'].GetVal()
-        except AttributeError:
+        except (AttributeError, KeyError):
             LOGGER.error('Can not load integrated luminosity '
                          'value from the input file!\n  %s\n'
                          'Aborting...', infile.GetName())
+            sys.exit(3)
 
-        if config['int-lumi'] != int_lumi_in_file:
+        # The file stores luminosity as a single-precision TParameter.
+        if not math.isclose(config['int-lumi'], int_lumi_in_file,
+                            rel_tol=1e-7):
             LOGGER.warning(
                 'Histograms are already scaled to different '
                 'luminosity value!\n'
@@ -115,14 +130,30 @@ def determine_lumi_scaling(config: dict[str, Any],
                 'luminosity requested in plots script is %s pb-1.',
                 int_lumi_in_file, config['int-lumi'])
             if config['do-scale']:
+                if int_lumi_in_file <= 0.:
+                    LOGGER.error('Cannot rescale from nonpositive luminosity '
+                                 'in %s.', infile.GetName())
+                    sys.exit(3)
                 LOGGER.warning(
                     'Rescaling from %s pb-1 to %s pb-1...',
                     int_lumi_in_file, config['int-lumi'])
                 scale *= config['int-lumi'] / int_lumi_in_file
 
-    else:
-        if config['do-scale']:
-            scale = scale * config['int-lumi']
+    elif config['do-scale']:
+        # run_histmaker skips both process and luminosity scaling when
+        # writing raw counts. Normalize each sample before combining it.
+        if histmaker:
+            try:
+                scale *= (infile['crossSection'].GetVal()
+                          * infile['kfactor'].GetVal()
+                          * infile['matchingEfficiency'].GetVal()
+                          / infile['eventsProcessed'].GetVal())
+            except (AttributeError, KeyError, ZeroDivisionError):
+                LOGGER.error('Cannot normalize raw histograms in %s. Check '
+                             'process metadata and eventsProcessed.',
+                             infile.GetName())
+                sys.exit(3)
+        scale *= config['int-lumi']
 
     return scale
 
@@ -234,8 +265,9 @@ def mapHistosFromHistmaker(config: dict[str, Any],
                 h = tf.Get(hist_name)
                 hh = copy.deepcopy(h)
                 hh.SetDirectory(0)
+                scale = determine_lumi_scaling(config, tf, scaleSig)
             LOGGER.info('ScaleSig: %g', scaleSig)
-            hh.Scale(param.intLumi*scaleSig)
+            hh.Scale(scale)
             hh.Rebin(rebin)
             if len(hsignal[s]) == 0:
                 hsignal[s].append(hh)
@@ -256,7 +288,8 @@ def mapHistosFromHistmaker(config: dict[str, Any],
                 h = tf.Get(hist_name)
                 hh = copy.deepcopy(h)
                 hh.SetDirectory(0)
-            hh.Scale(param.intLumi)
+                scale = determine_lumi_scaling(config, tf)
+            hh.Scale(scale)
             hh.Rebin(rebin)
             if len(hbackgrounds[b]) == 0:
                 hbackgrounds[b].append(hh)

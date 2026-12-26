@@ -655,6 +655,8 @@ def run_histmaker(args, rdf_module, anapath):
             param.Write()
             param = ROOT.TParameter(float)("sumOfWeights", hweight.GetValue())
             param.Write()
+            param = ROOT.TParameter(bool)("scaled", bool(do_scale))
+            param.Write()
             param = ROOT.TParameter(float)("intLumi", int_lumi)
             param.Write()
             param = ROOT.TParameter(float)("crossSection", cross_section)
