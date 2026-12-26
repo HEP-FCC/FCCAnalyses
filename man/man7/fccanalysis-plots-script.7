@@ -39,7 +39,17 @@ Default value: ['png', 'pdf']
 \fBdoScale\fR (optional)
 Whether to scale the histograms to the expected integrated luminosity\&. It is
 recommended to scale your histograms already in the \fBfinal\fR stage of the
-analysis\&.
+analysis\&. If the histograms are already scaled, setting \fBdoScale\fR to
+True adjusts them by the ratio of the requested luminosity to the stored
+luminosity\&. For raw histmaker counts this applies the same cross section,
+correction factors and event count normalization as the histmaker run\&.
+For new histmaker files, set \fBdoScale\fR to True to scale at plot time\&.
+With scaling disabled, set the luminosity label to match the input files\&.
+.br
+Older histmaker files lack the \fBscaled\fR flag\&. For these files the
+plotter always multiplies by \fBintLumi\fR, regardless of \fBdoScale\fR\&.
+Use \fBintLumi\fR = 1 and set \fBintLumiLabel\fR for plots of already
+scaled legacy files\&.
 .br
 Default value: False
 .TP

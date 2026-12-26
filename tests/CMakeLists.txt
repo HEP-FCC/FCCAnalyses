@@ -7,6 +7,13 @@ add_subdirectory(integration)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 add_test(
+  NAME plot_scaling_python
+  COMMAND ${Python3_EXECUTABLE} -m unittest test_plot_scaling
+  WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/python
+)
+set_tests_properties(plot_scaling_python PROPERTIES LABELS "unit;plots")
+
+add_test(
   NAME grid_submission_python
   COMMAND ${Python3_EXECUTABLE} -m unittest
           test_dirac_submit_helper
