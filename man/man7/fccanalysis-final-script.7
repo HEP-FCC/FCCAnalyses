@@ -20,7 +20,16 @@ fccanalysis final \fIanalysis_script.py\fR
 User can use the following global attributes to control the behavior of the
 final analysis stage\&.
 .TP
-\fBprocDict\fR (mandatory)
+\fBprocDict\fR (required by default)
+For local files, omit this variable to produce raw histograms with
+\fBdoScale\fR set to False and event weighting disabled\&.
+Without a dictionary, the output includes the original event count
+only if every input file supplies a valid \fBeventsProcessed\fR\&.
+Each count must be a positive integer at least as large as the number of
+events stored in its file\&. The process total must fit a signed 32-bit integer\&.
+Saving trees with \fBdoTree\fR requires valid counts in all files\&.
+Scaling requires \fBprocDict\fR even if \fBprocDictAdd\fR is set\&.
+.PP
 This variable controls which process dictionary will be used. It can be either
 simple file name, absolute path or url\&. In the case of a simple filename, the
 file is being searched for first in the working directory and then at the

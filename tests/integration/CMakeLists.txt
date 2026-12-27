@@ -1,4 +1,9 @@
 add_generic_test(
+  integration_local_process_dict
+  "python ${CMAKE_SOURCE_DIR}/tests/integration/test_local_process_dict.py"
+)
+
+add_generic_test(
   integration_rntuple_compatibility
   "python ${CMAKE_SOURCE_DIR}/tests/integration/test_rntuple_compatibility.py \
    --fccanalysis ${CMAKE_SOURCE_DIR}/bin/fccanalysis \

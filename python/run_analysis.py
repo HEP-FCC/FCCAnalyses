@@ -16,7 +16,8 @@ from anascript import get_element, get_element_dict, get_attribute
 from input_resolver import (
     InputResolutionError, read_input_file_list, redact_input_query, resolve_inputs,
 )
-from sample import get_process_info, get_process_dict
+from sample import (MAX_EVENTS_PROCESSED, get_process_info, get_process_dict,
+                    get_raw_entries)
 from sample import (get_subfile_list, get_chunk_list, get_event_entries,
                     convert_eos_path_to_xrootd)
 from utils import generate_graph, save_benchmark
@@ -439,24 +440,30 @@ def run_histmaker(args, rdf_module, anapath):
         LOGGER.error('Key4hep OS not recognized!\nAborting...')
         sys.exit(3)
 
-    # load process dictionary
-    proc_dict_location = get_element(rdf_module, "procDict", True)
-    if not proc_dict_location:
-        LOGGER.error('Location of the procDict not provided.\nAborting...')
+    do_scale = get_element(rdf_module, "doScale", True)
+    process_list = get_element(rdf_module, "processList")
+    prod_tag = get_element(rdf_module, "prodTag")
+    raw_local = do_scale is False and not hasattr(rdf_module, 'procDict')
+    if raw_local and prod_tag is not None and any(
+            p.get('inputDir') is None for p in process_list.values()):
+        LOGGER.error('Processes using prodTag require procDict.\nAborting...')
         sys.exit(3)
-
-    proc_dict = get_process_dict(proc_dict_location)
+    proc_dict = {}
+    if not raw_local:
+        proc_dict_location = get_element(rdf_module, "procDict", True)
+        if not proc_dict_location:
+            LOGGER.error('Location of the procDict not provided.\nAborting...')
+            sys.exit(3)
+        proc_dict = get_process_dict(proc_dict_location)
 
     # check if outputDir exist and if not create it
     output_dir = get_element(rdf_module, "outputDir")
     if not os.path.exists(output_dir) and output_dir != '':
         os.system(f'mkdir -p {output_dir}')
 
-    do_scale = get_element(rdf_module, "doScale", True)
     int_lumi = get_element(rdf_module, "intLumi", True)
 
-    # check if the process list is specified, and create graphs for them
-    process_list = get_element(rdf_module, "processList")
+    # Create graphs for the requested processes
     graph_function = getattr(rdf_module, "build_graph")
     results = []  # all the histograms
     hweights = []  # all the weights
@@ -470,6 +477,10 @@ def run_histmaker(args, rdf_module, anapath):
             process_input_dir = None
 
         if args.test:
+            if raw_local and not process_dict.get('testfile'):
+                LOGGER.error('Missing local testfile for process "%s".'
+                             '\nAborting...', process_name)
+                sys.exit(3)
             try:
                 if get_element_dict(process_dict, 'testfile') is not None:
                     testfile_path = get_element_dict(process_dict, 'testfile')
@@ -489,7 +500,7 @@ def run_histmaker(args, rdf_module, anapath):
         else:
             file_list, event_list = get_process_info(
                 process_name,
-                get_element(rdf_module, "prodTag"),
+                prod_tag,
                 get_element(rdf_module, "inputDir"),
                 process_input_dir)
             if len(file_list) == 0:
@@ -517,11 +528,20 @@ def run_histmaker(args, rdf_module, anapath):
         # stage)
         nevents_meta = 0
         for file_name in file_list:
+            if raw_local and args.test and not os.path.isfile(file_name):
+                LOGGER.error('Without procDict, testfile must be a local file.'
+                             '\nAborting...')
+                sys.exit(3)
             if not args.use_data_source:
                 file_name = convert_eos_path_to_xrootd(file_name)
             file_list_root.push_back(file_name)
-            # Skip check for processed events in case of first stage
-            if get_element(rdf_module, "prodTag") is None:
+            if raw_local:
+                count, _ = get_raw_entries(str(file_name))
+                if not count:
+                    nevents_meta = None
+                elif nevents_meta is not None:
+                    nevents_meta += count
+            elif prod_tag is None:
                 infile = ROOT.TFile.Open(str(file_name), 'READ')
                 
                 # Fetch parameter directly to bypass PyROOT dynamic lookup
@@ -535,6 +555,10 @@ def run_histmaker(args, rdf_module, anapath):
                 infile.Close()
             if args.test:
                 break
+        if raw_local and nevents_meta is not None and nevents_meta > MAX_EVENTS_PROCESSED:
+            LOGGER.warning('Omitting eventsProcessed for "%s": total exceeds %d.',
+                           process_name, MAX_EVENTS_PROCESSED)
+            nevents_meta = None
         events_processed_dict[process_name] = nevents_meta
         info_msg = f'Add process "{process_name}" with:'
         info_msg += f'\n\tfraction = {fraction}'
@@ -600,7 +624,11 @@ def run_histmaker(args, rdf_module, anapath):
                                                hweights,
                                                evtcounts):
         # get the cross-sections etc. First try locally, then the procDict
-        if 'crossSection' in process_list[process]:
+        if raw_local:
+            # Raw user graphs may contain weights without a known generator
+            # normalization. Do not advertise a cross section to the plotter.
+            cross_section = None
+        elif 'crossSection' in process_list[process]:
             cross_section = process_list[process]['crossSection']
         elif process in proc_dict and 'crossSection' in proc_dict[process]:
             cross_section = proc_dict[process]['crossSection']
@@ -627,7 +655,8 @@ def run_histmaker(args, rdf_module, anapath):
 
         events_processed = events_processed_dict[process] \
             if events_processed_dict[process] != 0 else evtcount.GetValue()
-        scale = cross_section*kfactor*matching_efficiency/events_processed
+        if not raw_local:
+            scale = cross_section*kfactor*matching_efficiency/events_processed
 
         nevents_tot += evtcount.GetValue()
 
@@ -651,14 +680,16 @@ def run_histmaker(args, rdf_module, anapath):
                 hist.Write()
 
             # write all meta info to the output file
-            param = ROOT.TParameter(int)("eventsProcessed", events_processed)
-            param.Write()
+            if events_processed is not None:
+                param = ROOT.TParameter(int)("eventsProcessed", events_processed)
+                param.Write()
             param = ROOT.TParameter(float)("sumOfWeights", hweight.GetValue())
             param.Write()
             param = ROOT.TParameter(float)("intLumi", int_lumi)
             param.Write()
-            param = ROOT.TParameter(float)("crossSection", cross_section)
-            param.Write()
+            if not raw_local:
+                param = ROOT.TParameter(float)("crossSection", cross_section)
+                param.Write()
             param = ROOT.TParameter(float)("kfactor", kfactor)
             param.Write()
             param = ROOT.TParameter(float)("matchingEfficiency",
