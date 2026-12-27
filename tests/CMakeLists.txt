@@ -29,6 +29,12 @@ set_tests_properties(
 )
 
 add_test(
+  NAME datacard_python
+  COMMAND ${Python3_EXECUTABLE} -m unittest test_datacard
+  WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/python
+)
+
+add_test(
   NAME grid_submission_worker_wrapper
   COMMAND ${CMAKE_CURRENT_LIST_DIR}/scripts/test_run_fccanalysis.sh
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
