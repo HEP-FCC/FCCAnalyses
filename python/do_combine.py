@@ -68,7 +68,7 @@ def run(script_path):
 
     # Padding aligns the columns. Combine still needs a separator when
     # a name or uncertainty fills the entire field.
-    width = max([11] + [len(name) for name in (*categories, *procs)])
+    width = max([11] + [len(str(name)) for name in (*categories, *procs)])
 
     def columns(values):
         return " ".join(f"{value:<{width}}" for value in values).rstrip()
