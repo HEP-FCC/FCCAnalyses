@@ -22,6 +22,9 @@ ROOT.gROOT.SetBatch(True)
 
 LOGGER: logging.Logger = logging.getLogger('FCCAnalyses.process_info')
 
+# eventsProcessed is stored as a ROOT TParameter<int>.
+MAX_EVENTS_PROCESSED = np.iinfo(np.int32).max
+
 
 # _____________________________________________________________________________
 def get_event_entries(infile) -> int:
@@ -38,6 +41,25 @@ def get_event_entries(infile) -> int:
     if not tree or not hasattr(tree, 'GetEntries'):
         raise KeyError('events')
     return int(tree.GetEntries())
+
+
+# _____________________________________________________________________________
+def get_raw_entries(inpath: str) -> tuple[int, int]:
+    '''Return original and selected counts, using zero for unknown originals.'''
+    with ROOT.TFile.Open(inpath, 'READ') as infile:
+        try:
+            entries = get_event_entries(infile)
+        except KeyError:
+            LOGGER.error('Missing events dataset in %s.\nAborting...',
+                         redact_input_query(inpath))
+            sys.exit(3)
+        try:
+            count = infile.Get('eventsProcessed').GetVal()
+        except AttributeError:
+            return 0, entries
+        if type(count) is not int or count <= 0 or count < entries:
+            return 0, entries
+        return count, entries
 
 
 # _____________________________________________________________________________

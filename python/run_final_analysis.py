@@ -17,7 +17,8 @@ from typing import Any, Union
 import ROOT  # type: ignore
 import cppyy  # type: ignore
 from anascript import get_element, get_attribute
-from sample import get_process_dict, get_entries_sow, get_event_entries
+from sample import (get_process_dict, get_entries_sow, get_event_entries,
+                    get_raw_entries, MAX_EVENTS_PROCESSED)
 from utils import generate_graph
 
 LOGGER = logging.getLogger('FCCAnalyses.run_final')
@@ -255,13 +256,19 @@ def run(rdf_module, config, args) -> None:
     Let's start.
     '''
     # Load process dictionary
+    do_scale = get_attribute(rdf_module, "doScale", True)
+    raw_local = do_scale is False and not hasattr(rdf_module, 'procDict')
     proc_dict_location: str = get_attribute(rdf_module, "procDict", '')
-    if not proc_dict_location:
+    if raw_local and config['do-weighted']:
+        LOGGER.error('Weighted final analysis requires procDict.'
+                     '\nAborting...')
+        sys.exit(3)
+    if not raw_local and not proc_dict_location:
         LOGGER.error(
             'Location of the process dictionary not provided!\nAborting...')
         sys.exit(3)
 
-    process_dict: dict[str, Any] = get_process_dict(proc_dict_location)
+    process_dict = {} if raw_local else get_process_dict(proc_dict_location)
 
     # Add processes into the dictionary
     process_dict_additions = get_attribute(rdf_module, "procDictAdd", {})
@@ -329,6 +336,7 @@ def run(rdf_module, config, args) -> None:
     process_list: list[str] = get_processes(rdf_module)
 
     # Find number of events per process
+    do_tree = get_element(rdf_module, "doTree", True)
     for process_name in process_list:
         process_events[process_name] = 0
         events_ttree[process_name] = 0
@@ -339,6 +347,7 @@ def run(rdf_module, config, args) -> None:
         file_list[process_name] = ROOT.vector('string')()
 
         flist = find_sample_files(input_dir, process_name)
+        complete = True
         for filepath in flist:
             # TODO: check in `get_entries()` if file is valid and remove it
             #       from the input list if it is not
@@ -348,12 +357,29 @@ def run(rdf_module, config, args) -> None:
                     get_entries_sow(filepath, weight_name="weight")
                 sow_process[process_name] += chunk_sow_process
                 sow_ttree[process_name] += chunk_sow_ttree
+            elif raw_local:
+                chunk_process_events, chunk_events_ttree = get_raw_entries(filepath)
+                if not chunk_process_events:
+                    complete = False
             else:
                 chunk_process_events, chunk_events_ttree = \
                     get_entries(filepath)
             process_events[process_name] += chunk_process_events
             events_ttree[process_name] += chunk_events_ttree
             file_list[process_name].push_back(filepath)
+        if raw_local and process_events[process_name] > MAX_EVENTS_PROCESSED:
+            LOGGER.warning('Omitting eventsProcessed for "%s": total exceeds %d.',
+                           process_name, MAX_EVENTS_PROCESSED)
+            complete = False
+        if not complete:
+            # Never publish a partial count, especially in a reusable snapshot.
+            process_events[process_name] = 0
+            if do_tree:
+                LOGGER.error('Saving trees for "%s" requires valid '
+                             'eventsProcessed in every file and a total of '
+                             'at most %d.\nAborting...', process_name,
+                             MAX_EVENTS_PROCESSED)
+                sys.exit(3)
         if len(file_list[process_name]) < 1:
             LOGGER.error('No valid input files for sample "%s" '
                          'found!\nAborting..', process_name)
@@ -395,21 +421,17 @@ def run(rdf_module, config, args) -> None:
         sys.exit(3)
 
     # Check whether to scale the results to the luminosity
-    do_scale = get_attribute(rdf_module, "doScale", True)
     if do_scale:
         int_lumi = get_attribute(rdf_module, "intLumi", 1.)
         if int_lumi < 0.:
             LOGGER.error('Integrated luminosity value not valid!\nAborting...')
             sys.exit(3)
 
-    # Check whether to save resulting TTree(s) into a file(s)
-    do_tree = get_element(rdf_module, "doTree", True)
-
     # Main loop
     for process_name in process_list:
         LOGGER.info('Running over process: %s', process_name)
 
-        if process_events[process_name] <= 0:
+        if not raw_local and process_events[process_name] <= 0:
             LOGGER.error('Can\'t scale histograms, the number of processed '
                          'events for the process "%s" seems to be zero!',
                          process_name)
@@ -661,6 +683,10 @@ def run(rdf_module, config, args) -> None:
                             hist.Scale(gen_sf * int_lumi /
                                        process_events[process_name])
                     outfile.WriteObject(hist.GetValue())
+
+                if raw_local and not process_events[process_name]:
+                    outfile.WriteObject(ROOT.TParameter(bool)("scaled", False))
+                    continue
 
                 # write all metadata info to the output file
                 param = ROOT.TParameter(int)("eventsProcessed",

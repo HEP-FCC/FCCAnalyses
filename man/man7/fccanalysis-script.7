@@ -84,6 +84,22 @@ def build_graph(df, dataset):
     ...
     results.append(df.Histo1D(("muons_p_cut0", "", *bins_p_mu), "muons_p"))
     return results, weightsum
+.PP
+For raw Histmaker histograms from local files, set \fBdoScale\fR to False
+and omit \fBprocDict\fR\&. Each process must use a local \fBinputDir\fR,
+either globally or in its \fBprocessList\fR entry\&. Processes resolved
+through \fBprodTag\fR and runs with scaling enabled (the default)
+require \fBprocDict\fR\&.
+For \fB\-\-test\fR without a dictionary, specify a local \fBtestfile\fR
+for each process\&.
+.PP
+Without a dictionary, Histmaker saves the bins filled by \fIbuild_graph\fR
+without a cross section, even if one was supplied in \fBprocessList\fR\&.
+It saves \fBeventsProcessed\fR only if every file supplies a valid count\&.
+Each count must be a positive integer at least as large as the number of
+events stored in its file\&. The process total must fit a signed 32-bit integer\&.
+To plot raw bins, set \fBdoScale\fR to False and \fBintLumi\fR to 1
+in the plot script\&.
 .TP
 \fBFinal and Plots stages\fR
 These stages do not require \fIAnalysis\fR class neither \fIbuild_graph\fR
